@@ -26,8 +26,9 @@ $vars = [ordered]@{
   GROQ_OUTPUT_COST_USD      = "0.08"
   GEMINI_INPUT_COST_USD     = "0.075"
   GEMINI_OUTPUT_COST_USD    = "0.30"
-  ADMIN_EMAILS              = "paulmspessoa@gmail.com"
 }
+# E-mails de admin vem do ambiente, nunca fixos no repositorio.
+if ($env:ADMIN_EMAILS) { $vars["ADMIN_EMAILS"] = $env:ADMIN_EMAILS }
 
 foreach ($k in $vars.Keys) {
   Write-Host "Setando secret $k"

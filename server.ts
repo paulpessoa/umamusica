@@ -347,6 +347,16 @@ function parseSongMetadata(rawText: string): SongMetadata | null {
   } as SongMetadata
 }
 
+// ─── Admin recipients ─────────────────────────────────────────
+// Comes only from ADMIN_EMAILS (comma separated). With no value set there
+// is no admin: alerts are skipped and session-based admin access is denied.
+function getAdminEmails(): string[] {
+  return (process.env.ADMIN_EMAILS || "")
+    .split(",")
+    .map((s) => s.trim())
+    .filter(Boolean)
+}
+
 // ─── Admin alert e-mail (P2.5 observability) ──────────────────
 // Small, generic wrapper around sendEmailViaBrevo shared by
 // logErrorAndNotify (per-request errors, below) and the operational
@@ -358,7 +368,11 @@ async function sendAdminAlert(params: {
   alertColor?: string
   bodyHtml: string
 }): Promise<void> {
-  const adminEmail = "paulmspessoa@gmail.com"
+  const adminEmails = getAdminEmails()
+  if (adminEmails.length === 0) {
+    console.warn("[AdminAlert] ADMIN_EMAILS not configured. Alert not sent.")
+    return
+  }
   const htmlContent = `
     <div style="font-family: 'Segoe UI', sans-serif; max-width: 650px; margin: 0 auto; padding: 24px; border: 1px solid #eaeaea; border-radius: 12px; background: #ffffff;">
       <h2 style="color: #FF5A5F; text-align: center; margin-bottom: 20px;">1Música - Central de Alertas</h2>
@@ -370,7 +384,9 @@ async function sendAdminAlert(params: {
       <p style="font-size: 11px; color: #999; text-align: center;">Este é um e-mail automático enviado pela Central de Logs do 1Música.</p>
     </div>
   `
-  await sendEmailViaBrevo({ to: adminEmail, subject: params.subject, htmlContent })
+  for (const adminEmail of adminEmails) {
+    await sendEmailViaBrevo({ to: adminEmail, subject: params.subject, htmlContent })
+  }
 }
 
 // Global logger and Brevo notifier
@@ -610,10 +626,7 @@ async function handleRateLimitHit(params: {
   // Só envia e-mail ao admin no primeiro bloqueio do dia deste usuário.
   if (!isFirstToday) return
 
-  const adminEmails = (process.env.ADMIN_EMAILS || "paulmspessoa@gmail.com")
-    .split(",")
-    .map((s) => s.trim())
-    .filter(Boolean)
+  const adminEmails = getAdminEmails()
 
   const htmlContent = `
     <div style="font-family: 'Segoe UI', sans-serif; max-width: 600px; margin: 0 auto; padding: 24px; border: 1px solid #eaeaea; border-radius: 12px; background: #ffffff;">
@@ -1189,10 +1202,7 @@ async function isAuthorizedAdmin(req: express.Request): Promise<boolean> {
       : ""
   if (!bearer) return false
 
-  const adminEmails = (process.env.ADMIN_EMAILS || "paulmspessoa@gmail.com")
-    .split(",")
-    .map((s) => s.trim().toLowerCase())
-    .filter(Boolean)
+  const adminEmails = getAdminEmails().map((s) => s.toLowerCase())
 
   const { data: adminUser } = await supabase
     .from("users")
