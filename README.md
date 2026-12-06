@@ -1,90 +1,77 @@
-# 🎵 1Música — Suas palavras viram música
+# 1Música
 
-Plataforma inovadora que transforma histórias reais, memórias e sentimentos em músicas exclusivas por apenas **R$ 1,00** através de Inteligência Artificial.
+English · [Português](README.pt-BR.md)
 
-<div align="center">
-   <a href="https://umamusica.vercel.app/" target="_blank">
-   <img src="assets/demo-umamusica.gif" alt="Demonstração do 1Música" width="1280" height="607">
-   </a>
-   <p><em>Clique na imagem acima para testar a aplicação</em></p>
-</div>
+Web app that turns a personal story into an AI generated song. The user tells the story in a chat (typed or by voice), reviews the lyrics and receives the audio. A song costs R$ 1,00 paid with Pix, or uses a free credit earned by inviting a friend. It is meant for people who want to give someone a song as a present. The interface is in Brazilian Portuguese.
 
----
+Live: https://umamusica.vercel.app · [System design](docs/SYSTEM_DESIGN.md)
 
-## 🚀 Deployments & Links Úteis
+| Home (desktop) | Home (mobile) | Login (mobile) |
+|:---:|:---:|:---:|
+| <img src="docs/screenshots/home-desktop.png" alt="Home page on desktop" width="520"> | <img src="docs/screenshots/home-mobile.png" alt="Home page on mobile" width="180"> | <img src="docs/screenshots/login-mobile.png" alt="E-mail login on mobile" width="180"> |
 
-* **Frontend (Vercel):** [https://umamusica.vercel.app](https://umamusica.vercel.app)
-* **API / Backend (Cloud Run Produção):** [https://umamusica-369350924489.us-east1.run.app](https://umamusica-369350924489.us-east1.run.app)
-* **AI Studio Preview / Dev (Cloud Run):** [https://ais-dev-nnhg6xmwqtqe6av4j4tmgt-511413117051.us-east1.run.app/](https://ais-dev-nnhg6xmwqtqe6av4j4tmgt-511413117051.us-east1.run.app/)
+<details>
+<summary>Recorded demo of the chat and profile screens (local environment)</summary>
 
----
+![Chat interview and profile screen](assets/demo-umamusica.gif)
 
-## 🛠️ O que contém e Como Funciona
+</details>
 
-A plataforma foi desenhada com foco em simplicidade, gamificação e usabilidade mobile.
+## Features
 
-1. **Compositor Inteligente por Chat & Voz:**
-   - O usuário conversa de forma dinâmica e amigável com a IA.
-   - Suporte para envio de **mensagens de voz** (estilo WhatsApp) com transcrição e entendimento de contexto automáticos.
-2. **Criação Livre com Revisor IA:**
-   - Para quem prefere escrever a história toda de uma vez.
-   - Possui o botão **"Revisar com IA"** que roda uma análise instantânea via Gemini, sugerindo melhorias como gênero musical faltante, nomes ou detalhes marcantes sem consumir a música do usuário.
-3. **Pagamento Instantâneo por PIX:**
-   - Integração com MercadoPago para compras rápidas de créditos por R$ 1,00.
-   - Liberação automatizada imediata do saldo.
-4. **Programa de Indicação Premiada:**
-   - Links amigáveis (`/convite/:code`) com máscara de segurança para proteção de dados do indicador (ex: `pau***@gmail.com`).
-   - Ao se cadastrar, tanto quem indicou quanto quem foi indicado ganham **1 música gratuita**.
-5. **Player de Música com Letra Sincronizada:**
-   - Interface premium de reprodução com controle de progresso.
-   - Letras e metadados gerados exibidos dinamicamente na tela com opção de download de áudio.
+- Chat interview that collects names, memories and style, with voice messages transcribed by Whisper on Groq.
+- Lyrics draft that the user can edit before the audio is generated.
+- Audio generation with Google Lyria. Coupon and simulated orders receive a sample file instead.
+- Pix payment through Mercado Pago, with webhook and reconciliation of pending payments.
+- Referral credits ("one friend, one song") and coupons.
+- Passwordless login with a 6 digit code sent by e-mail (Brevo).
+- Shareable page for finished songs.
+- Daily AI cost cap per user and an admin cost dashboard (`/admin/custos`).
 
----
+## Stack
 
-## 🏗️ Arquitetura do Sistema
+React 19, Vite 6, TypeScript, Tailwind CSS 4, React Router, Express 4, Supabase (Postgres and Storage), Groq, Google GenAI (Gemini and Lyria), Mercado Pago, Brevo, Playwright. Frontend on Vercel; the backend has a Render blueprint (`render.yaml`).
 
-O projeto é estruturado em duas partes principais servidas de forma integrada ou independente:
+## Running locally
 
-### Frontend
-- **Framework:** React + TypeScript + Vite.
-- **Estilização:** Tailwind CSS (v4) com animações fluídas via `motion` (Framer Motion).
-- **Icons:** `lucide-react`.
+Requirements: Node.js 24 (see `.nvmrc`) and a Supabase project.
 
-### Backend
-- **Framework:** Node.js com Express e TypeScript (`server.ts`).
-- **Bundler:** Compilado e minificado em um único arquivo CJS (`dist/server.cjs`) através do `esbuild` para facilidade de deploy em containers Docker no Cloud Run.
+```bash
+npm install
+cp .env.example .env
+npm run dev        # http://localhost:3000, API and Vite in one process
+```
 
-### Banco de Dados & Serviços
-- **Supabase (PostgreSQL):** Gerenciamento de usuários, tokens de sessão, histórico de pedidos (`orders`), músicas criadas e dados de indicação.
-- **Inteligência Artificial (Google Gemini SDK):** Utiliza o modelo `gemini-3.8-flash` para guiar a conversa interativa, transcrever áudios enviados no chat e revisar rascunhos de histórias.
-- **Nodemailer / SMTP:** Envio de e-mails para validação OTP de login sem senha (passwordless).
+Main variables:
 
----
+| Variable | Used for |
+|---|---|
+| `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY` | Database and storage (server only) |
+| `GROQ_API_KEY`, `GEMINI_API_KEY` | Chat, transcription, lyrics and audio |
+| `ML_TOKEN`, `MP_WEBHOOK_SECRET` | Pix payments and webhook signature |
+| `BREVO_API_KEY`, `BREVO_SENDER_EMAIL` | Login codes and delivery e-mails |
+| `ADMIN_EMAILS` | Admin recipients and dashboard access; no default |
+| `FRONTEND_URL`, `API_URL`, `VITE_API_URL` | Links, CORS and API address |
 
-## 💻 Como Rodar Localmente
+The repository does not contain the full database schema: `supabase/migrations/` only holds incremental changes, so a new environment cannot be created from scratch with it.
 
-### Pré-requisitos
-- Node.js (v18+) instalado
-- Banco de dados Supabase configurado (tabelas e schema disponíveis em `supabase_schema.sql`)
+## Checks
 
-### Instalação
-1. Clone o repositório e acesse a pasta.
-2. Instale as dependências:
-   ```bash
-   npm install
-   ```
-3. Crie e preencha as variáveis de ambiente no arquivo `.env` (use o `.env.example` como base).
-4. Inicie o servidor em modo de desenvolvimento (com auto-reload/watch ativado no backend):
-   ```bash
-   npm run dev
-   ```
-   *O app rodará em: [http://localhost:3000](http://localhost:3000)*
+```bash
+npm run lint       # tsc --noEmit
+npm run build
+npm test           # Playwright, needs browsers installed
+```
 
----
+CI runs the type check and the build on pull requests and on `main`.
 
-## 🗺️ Próximos Passos (Roadmap)
+## Status and next steps
 
-- [ ] **Integração Real de Geração de Áudio:** Conexão de API externa (ex: Suno AI, Udio, vAudio) para gerar a música cantada e em alta qualidade ao invés de usar o placeholder gerado de IA.
-- [ ] **Webhooks do MercadoPago:** Implementação do webhook real para aprovação automática do pagamento no backend sem simulação manual.
-- [ ] **Player de Áudio Avançado:** Suporte a reprodução em segundo plano e playlists com criações da comunidade.
-- [ ] **Feed Público:** Espaço para usuários compartilharem suas criações favoritas de forma pública na plataforma.
+The site is published. The full flow depends on external services and was not exercised while writing this document. Next:
+
+- Version the full database schema.
+- Split `server.ts` (a single file with all routes and jobs) into routes and services.
+- Stop storing request headers in the error log.
+- Add tests below the end to end level.
+
+Backlog and history of fixes: [docs/PLANO-MELHORIAS.md](docs/PLANO-MELHORIAS.md) (in Portuguese). Referral model: [docs/MODELO-UM-AMIGO-UMA-MUSICA.md](docs/MODELO-UM-AMIGO-UMA-MUSICA.md).
