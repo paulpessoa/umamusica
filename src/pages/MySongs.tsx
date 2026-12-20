@@ -214,7 +214,11 @@ export default function MySongs() {
                                   ? "Música Pronta"
                                   : order.status === "failed_safety"
                                     ? "Ajustar Letra ⚠️"
-                                    : "Processando..."}{" "}
+                                    : order.status === "lyrics_review"
+                                      ? "Revisar Letra"
+                                      : order.status === "failed"
+                                        ? "Falha na geração"
+                                        : "Processando..."}{" "}
                                 ·{" "}
                                 {new Date(
                                   order.created_at

@@ -52,7 +52,7 @@ export default function CheckoutSection({
         throw new Error("Failed to fetch order")
       })
       .then(order => {
-        if (["paid", "completed", "lyrics_review", "processing"].includes(order.status)) {
+        if (["paid", "completed", "lyrics_review", "processing", "failed_safety"].includes(order.status)) {
           onPaymentConfirmed()
           return
         }
@@ -122,7 +122,9 @@ export default function CheckoutSection({
           if (
             order.status === "paid" ||
             order.status === "completed" ||
-            order.status === "processing"
+            order.status === "processing" ||
+            order.status === "lyrics_review" ||
+            order.status === "failed_safety"
           ) {
             clearInterval(intervalId)
             onPaymentConfirmed()

@@ -1663,6 +1663,8 @@ app.get("/api/users/me", async (req, res) => {
         "paid",
         "pending_payment",
         "processing",
+        "lyrics_review",
+        "failed",
         "failed_safety"
       ])
       .eq("user_id", userId)
