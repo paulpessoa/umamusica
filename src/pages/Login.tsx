@@ -236,6 +236,13 @@ export default function Login() {
                   {loading ? (backendReady ? "Enviando..." : "Afinando os instrumentos...") : "Receber Código"}
                   {!loading && <ArrowRight className="w-5 h-5" />}
                 </button>
+
+                <p className="text-xs text-gray-500 text-center leading-relaxed">
+                  Ao continuar, você concorda com os{" "}
+                  <a href="/termos" target="_blank" rel="noopener noreferrer" className="underline">Termos de Uso</a>{" "}
+                  e com a{" "}
+                  <a href="/privacidade" target="_blank" rel="noopener noreferrer" className="underline">Política de Privacidade</a>.
+                </p>
               </div>
             </motion.div>
           ) : (
