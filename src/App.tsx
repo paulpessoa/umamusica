@@ -25,6 +25,7 @@ import NotFound from "./pages/NotFound"
 import Invite from "./pages/Invite"
 import CookieBanner from "./components/CookieBanner"
 import Terms from "./pages/Terms"
+import OccasionPage from "./pages/OccasionPage"
 import Privacy from "./pages/Privacy"
 import ChatHistory from "./pages/ChatHistory"
 import PurchaseHistory from "./pages/PurchaseHistory"
@@ -163,6 +164,7 @@ export default function App() {
             <Route path="/checkout/:id" element={<CheckoutRoute />} />
             <Route path="/musica/:id" element={<SuccessRoute />} />
             <Route path="/convite/:code" element={<Invite />} />
+            <Route path="/musica-para-mae" element={<OccasionPage occasionKey="mae" />} />
             <Route path="/termos" element={<Terms />} />
             <Route path="/privacidade" element={<Privacy />} />
             <Route path="*" element={<NotFound />} />
