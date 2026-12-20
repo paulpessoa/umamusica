@@ -44,7 +44,7 @@ app.use(
         return callback(null, true)
       }
       console.warn(`[CORS] Blocked request from origin: ${origin}`)
-      callback(new Error(`CORS blocked: ${origin}`))
+      callback(Object.assign(new Error(`CORS blocked: ${origin}`), { status: 403 }))
     },
     methods: ["GET", "POST", "PUT", "DELETE", "OPTIONS"],
     allowedHeaders: ["Content-Type", "Authorization", "x-admin-key"],
@@ -667,11 +667,25 @@ app.use("/api", (req, res, next) => {
 
 // Simple in-memory rate limiting to prevent email spam & API abuse
 const requestLimits: Record<string, { count: number; resetAt: number }> = {}
-function rateLimit(limit: number, windowMs: number) {
+// Em produção o Render fica atrás do Cloudflare, que sobrescreve este
+// cabeçalho com o IP de quem chamou. Sem ele (local), vale o IP da conexão.
+function clientIp(req: express.Request): string {
+  return (
+    (req.headers["cf-connecting-ip"] as string | undefined) ||
+    req.ip ||
+    "unknown"
+  )
+}
+
+// `keyOf` diz o que está sendo contado; sem chave, a requisição passa.
+function rateLimit(
+  limit: number,
+  windowMs: number,
+  keyOf: (req: express.Request) => string | null
+) {
   return (req: express.Request, res: express.Response, next: express.NextFunction) => {
-    const ip = req.ip || req.connection?.remoteAddress || "unknown"
-    const email = req.body?.email?.toLowerCase().trim() || "no-email"
-    const key = `${ip}-${email}`
+    const key = keyOf(req)
+    if (!key) return next()
     const now = Date.now()
 
     if (!requestLimits[key] || now > requestLimits[key].resetAt) {
@@ -1387,7 +1401,16 @@ app.get("/api/admin/cost-logs", async (req, res) => {
 })
 
 // ─── OTP Email Verification ────────────────────────────────
-app.post("/api/send-otp", rateLimit(5, 10 * 60 * 1000), async (req, res) => {
+// Dois limites separados: por IP (trocar o e-mail não escapa) e por e-mail
+// (trocar o IP não enche a caixa de ninguém).
+const otpLimitByIp = rateLimit(10, 10 * 60 * 1000, (req) => `otp-ip:${clientIp(req)}`)
+const otpLimitByEmail = rateLimit(5, 10 * 60 * 1000, (req) =>
+  typeof req.body?.email === "string"
+    ? `otp-email:${req.body.email.toLowerCase().trim()}`
+    : null
+)
+
+app.post("/api/send-otp", otpLimitByIp, otpLimitByEmail, async (req, res) => {
   try {
     const { email } = req.body
     if (!email || !email.includes("@")) {
@@ -3700,6 +3723,14 @@ reconcilePendingPayments().catch((e) =>
 // instead of just a console.error swallowed by the Railway logs.
 // eslint-disable-next-line @typescript-eslint/no-unused-vars
 app.use((err: any, req: express.Request, res: express.Response, _next: express.NextFunction) => {
+  // Erro de quem chamou (JSON quebrado, origem bloqueada, corpo grande) não
+  // vira alerta: senão qualquer pessoa gasta a cota de e-mail.
+  const status = err?.status || err?.statusCode
+  if (status >= 400 && status < 500) {
+    console.warn(`[ClientError] ${status} ${req.method} ${req.path}: ${err.message}`)
+    if (!res.headersSent) res.status(status).json({ error: "Requisição inválida." })
+    return
+  }
   logErrorAndNotify(err, req, "UNKNOWN", (req as any).userEmail || null).catch(
     (e) => console.error("[GlobalErrorHandler] logErrorAndNotify failed:", e)
   )
