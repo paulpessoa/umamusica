@@ -68,8 +68,6 @@ const exampleSongs = [
     title: "Bodas de Diamante",
     genre: "Bossa Nova",
     story: "Homenagem aos avós pelos 60 anos de união",
-    author: "Marina L.",
-    avatar: "https://i.pravatar.cc/150?img=47",
     audioUrl: "/assets/examples/bodas_de_diamante.mp3"
   },
   {
@@ -77,8 +75,6 @@ const exampleSongs = [
     title: "Amor de Faculdade",
     genre: "Pop Rock",
     story: "Canção para o namorado, celebrando a formatura",
-    author: "Ana B.",
-    avatar: "https://i.pravatar.cc/150?img=32",
     audioUrl: "/assets/examples/amor_de_faculdade.mp3"
   },
   {
@@ -86,8 +82,6 @@ const exampleSongs = [
     title: "O Sertanejo do Paizão",
     genre: "Sertanejo",
     story: "Música animada para o pai pelos 60 anos",
-    author: "Rodrigo S.",
-    avatar: "https://i.pravatar.cc/150?img=12",
     audioUrl: "/assets/examples/sertanejo-do-paizao.mp3"
   },
 ];
@@ -192,7 +186,7 @@ export default function Home() {
                         player.playTrack({
                           orderId: String(song.id),
                           title: song.title,
-                          artistName: song.author,
+                          artistName: "1Música (exemplo)",
                           src: song.audioUrl
                         })
                       }
@@ -209,14 +203,9 @@ export default function Home() {
                     <p className="text-sm font-bold text-gray-900 truncate">{song.title}</p>
                     <p className="text-[10px] text-gray-400">{song.genre} · {song.story}</p>
                   </div>
-                  <div className="shrink-0 flex items-center gap-1.5">
-                    <img
-                      src={song.avatar}
-                      alt={song.author}
-                      className="w-6 h-6 rounded-full border border-gray-200"
-                    />
-                    <span className="text-[10px] text-gray-500 font-medium">{song.author}</span>
-                  </div>
+                  <span className="shrink-0 text-[10px] text-gray-500 font-medium bg-gray-100 rounded-full px-2 py-0.5">
+                    Exemplo ilustrativo
+                  </span>
                 </div>
               ))}
             </div>
