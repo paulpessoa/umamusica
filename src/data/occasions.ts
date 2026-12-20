@@ -1,0 +1,56 @@
+// Conteúdo das páginas por ocasião (/musica-para-<slug>). Para criar outra
+// (pai, namorados, bodas...), adicione um item aqui, uma rota em App.tsx e a URL em public/sitemap.xml.
+export interface Occasion {
+  slug: string
+  path: string
+  title: string
+  description: string
+  h1: string
+  intro: string
+  questionsTitle: string
+  questions: string[]
+  faq: { q: string; a: string }[]
+}
+
+export const occasions: Record<string, Occasion> = {
+  mae: {
+    slug: "mae",
+    path: "/musica-para-mae",
+    title: "Música personalizada para o Dia das Mães, por R$ 1,00 | 1Música",
+    description:
+      "Presenteie sua mãe com uma música feita a partir da história de vocês. Conte no chat, revise a letra e receba por e-mail. R$ 1,00 via Pix ou grátis ao indicar um amigo.",
+    h1: "Uma música para a sua mãe, feita com a história de vocês",
+    intro:
+      "Conte no chat como ela é, o que vocês viveram e o que você nunca soube dizer. A letra nasce dessas respostas, você revisa antes de pagar e recebe a música por e-mail. Custa R$ 1,00 via Pix, ou sai de graça quando você indica um amigo.",
+    questionsTitle: "O chat pergunta coisas como",
+    questions: [
+      "Como você chama a sua mãe, e como ela chama você?",
+      "Qual frase ou mania dela todo mundo da família conhece?",
+      "Que comida, cheiro ou lugar lembram a casa dela?",
+      "Teve um momento em que ela fez toda a diferença para você?",
+      "O que você gostaria de agradecer e ainda não agradeceu?",
+    ],
+    faq: [
+      {
+        q: "Preciso saber escrever letra ou ser músico?",
+        a: "Não. O chat faz perguntas simples sobre a sua mãe e a história de vocês. Você só responde, por texto ou por voz.",
+      },
+      {
+        q: "Posso mudar a letra?",
+        a: "Pode. A letra aparece para revisão antes de você pagar, e você ajusta o que quiser.",
+      },
+      {
+        q: "Quanto custa?",
+        a: "R$ 1,00 via Pix por música. Quando você indica um amigo e ele cria a conta pelo seu link, vocês dois ganham uma música grátis.",
+      },
+      {
+        q: "Como ela recebe a música?",
+        a: "A música chega no seu e-mail, com um link para ouvir, baixar e compartilhar pelo WhatsApp. Você pode mandar o link para ela ou abrir juntos.",
+      },
+      {
+        q: "A música é feita por inteligência artificial?",
+        a: "Sim. A letra e o áudio são gerados por IA a partir do que você conta. Não é uma gravação de estúdio com voz de cantor profissional.",
+      },
+    ],
+  },
+}
