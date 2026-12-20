@@ -205,7 +205,7 @@ function TypingHeadline() {
   }, [charIndex, wordIndex, isDeleting])
 
   return (
-    <h1 className="text-5xl font-extrabold text-gray-950 leading-tight mb-6 tracking-tight">
+    <p className="text-5xl font-extrabold text-gray-950 leading-tight mb-6 tracking-tight">
       Suas palavras viram{" "}
       <span className="text-[#FF5A5F] relative inline-block min-w-[200px]">
         {displayedText}
@@ -216,7 +216,7 @@ function TypingHeadline() {
         />
         <span className="absolute left-0 bottom-1 w-full h-1.5 bg-[#FF5A5F]/15 rounded-full" />
       </span>
-    </h1>
+    </p>
   )
 }
 

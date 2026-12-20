@@ -10,7 +10,7 @@
 O projeto usa um sistema de auth customizado, **não** o `auth.users` do Supabase.
 
 - **Tabela `users`**: armazena `email`, `session_token`, `referral_code`, `free_songs_balance`, `status`, etc.
-- **Login**: email + OTP de 6 dígitos enviado por e-mail (Brevo). O OTP expira em 10 minutos.
+- **Login**: email + OTP de 6 dígitos enviado por e-mail (Brevo). O OTP expira em 5 minutos.
 - **Session token**: `crypto.randomUUID()` gerado a cada verify bem-sucedido. Rotacionado a cada login.
 - **Logout**: `/api/logout` anula o `session_token` (`update({ session_token: null })`).
 - **Por que não `auth.users`**: login por magic-link/OTP sem dependência de Supabase Auth; controle total sobre `session_token` e dados do usuário no schema custom.
