@@ -92,7 +92,7 @@ The Pix price is R$ 1,00. The code assumes R$ 0,20 per generated song (`LYRIA_AP
 
 ## Limits and scale
 
-With ten times more use, in likely order: provider quotas and concurrent audio generation inside the web process; in-memory rate limits and timers that assume a single instance; the single instance on a free plan. `POST /api/orders/:id/revise` does not refresh `processing_started_at`, so the reaper judges a revision by an older timestamp. The chat route reads a cost estimate from `cache_kv`, but nothing in this code writes it, so the effective cap is the one in `ai_usage_daily`.
+With ten times more use, in likely order: provider quotas and concurrent audio generation inside the web process; in-memory rate limits and timers that assume a single instance; the single instance on a free plan. The chat route reads a cost estimate from `cache_kv`, but nothing in this code writes it, so the effective cap is the one in `ai_usage_daily`.
 
 Tests are two Playwright specs; there are no unit or integration tests.
 

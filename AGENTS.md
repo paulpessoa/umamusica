@@ -26,7 +26,7 @@ e critério de aceite. Ao concluir um item, marque-o no arquivo.
 
 ## Custo por música
 - Alvo: Lyria ~R$ 0,20/música. Preço de venda MVP: R$ 1,00.
-- Instrumentação: `logCost` em `/api/chat`, `/api/speech-to-text`, `/api/orders/:id/compose-lyrics`, `/api/orders/:id/generate`, `/api/orders/:id/revise`.
+- Instrumentação: `logCost` em `/api/chat`, `/api/speech-to-text`, `/api/orders/:id/compose-lyrics`, `/api/orders/:id/generate`.
 - Dashboard: `/admin/custos` (AdminCosts.tsx) com filtros e breakdown por etapa.
 
 ## Deploy (custo zero)

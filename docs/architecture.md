@@ -289,7 +289,6 @@ stateDiagram-v2
   paid --> processing : generate
   lyrics_review --> processing : generate
   failed_safety --> processing : edit_lyrics_and_generate
-  completed --> processing : revise
   processing --> completed : audio_saved
   processing --> failed_safety : safety_block
   processing --> failed : error_with_refund
