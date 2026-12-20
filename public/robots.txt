@@ -12,4 +12,4 @@ Disallow: /amigos
 Disallow: /indicacoes
 Disallow: /login
 
-Sitemap: https://umamusica.com.br/sitemap.xml
+Sitemap: https://umamusica.vercel.app/sitemap.xml

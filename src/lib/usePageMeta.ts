@@ -13,7 +13,7 @@ export function usePageMeta({ title, description, path }: { title: string; descr
 
     const canonical = document.querySelector<HTMLLinkElement>('link[rel="canonical"]')
     const prevCanonical = canonical?.href
-    if (canonical) canonical.href = `https://umamusica.com.br${path}`
+    if (canonical) canonical.href = `https://umamusica.vercel.app${path}`
 
     return () => {
       document.title = prevTitle
