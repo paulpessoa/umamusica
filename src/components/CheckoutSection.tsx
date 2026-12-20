@@ -84,6 +84,10 @@ export default function CheckoutSection({
         )
       if (res.ok) {
         const data = await res.json()
+        if (data.alreadyPaid) {
+          onPaymentConfirmed()
+          return
+        }
         setLocalQr(data.paymentQr)
         setLocalCopiaCola(data.paymentCopiaCola)
         if (data.paymentExpiresAt) {
@@ -96,7 +100,8 @@ export default function CheckoutSection({
           setSecondsLeft(600)
         }
       } else {
-        setPixError("Erro ao gerar chave Pix. Tente novamente.")
+        const errData = await res.json().catch(() => ({}))
+        setPixError(errData.error || "Erro ao gerar chave Pix. Tente novamente.")
       }
     } catch {
       setPixError("Erro de conexão ao gerar Pix.")

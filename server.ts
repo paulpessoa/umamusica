@@ -2121,17 +2121,36 @@ app.post("/api/orders/:id/generate-pix", async (req, res) => {
         .json({ error: "Este pedido não está pendente de pagamento." })
     }
 
-    // If order already has a valid payment QR code, just return it
+    // O QR de teste só existe fora de produção e sem credencial do Mercado Pago.
+    const mpToken = process.env.ML_TOKEN || process.env.ML_TOKEN_TEST
+    const allowMockPix = !mpToken && process.env.NODE_ENV !== "production"
+
+    // Reaproveita o QR guardado só se for de verdade e ainda estiver válido.
+    const stillValid =
+      !!order.payment_expires_at &&
+      new Date(order.payment_expires_at).getTime() > Date.now()
     if (
       order.payment_qr &&
       order.payment_copia_e_cola &&
-      !order.payment_id.startsWith("pending_mp")
+      stillValid &&
+      (allowMockPix || isRealMercadoPagoPayment(order.payment_id))
     ) {
       return res.json({
         paymentId: order.payment_id,
         paymentQr: order.payment_qr,
-        paymentCopiaCola: order.payment_copia_e_cola
+        paymentCopiaCola: order.payment_copia_e_cola,
+        paymentExpiresAt: order.payment_expires_at
       })
+    }
+
+    // Antes de trocar um Pix vencido, confere se ele foi pago: o payment_id
+    // antigo some do pedido e a reconciliação não o encontraria mais.
+    if (isRealMercadoPagoPayment(order.payment_id)) {
+      const alreadyPaid = await settleMercadoPagoPaymentIfApproved(
+        order.payment_id,
+        "[Generate Pix]"
+      )
+      if (alreadyPaid) return res.json({ alreadyPaid: true })
     }
 
     let paymentId = "pay_" + Math.random().toString(36).substr(2, 15)
@@ -2139,7 +2158,6 @@ app.post("/api/orders/:id/generate-pix", async (req, res) => {
     let paymentCopiaCola = ""
     const expiresAt = new Date(Date.now() + 10 * 60 * 1000)
 
-    const mpToken = process.env.ML_TOKEN || process.env.ML_TOKEN_TEST
     if (mpToken) {
       try {
         console.log(`[MercadoPago] Creating Pix payment for order ${id}...`)
@@ -2150,7 +2168,9 @@ app.post("/api/orders/:id/generate-pix", async (req, res) => {
             headers: {
               "Content-Type": "application/json",
               Authorization: `Bearer ${mpToken}`,
-              "X-Idempotency-Key": id
+              // Muda a cada Pix novo (senão o MP devolve o vencido), mas é
+              // igual em dois cliques simultâneos.
+              "X-Idempotency-Key": `${id}:${order.payment_id}`
             },
             body: JSON.stringify({
               transaction_amount: 1.0,
@@ -2165,7 +2185,7 @@ app.post("/api/orders/:id/generate-pix", async (req, res) => {
 
         if (mpResponse.ok) {
           const mpData: any = await mpResponse.json()
-          paymentId = mpData.id?.toString() || paymentId
+          paymentId = mpData.id?.toString() || ""
           paymentQr =
             mpData.point_of_interaction?.transaction_data?.qr_code_base64 || ""
           paymentCopiaCola =
@@ -2178,17 +2198,20 @@ app.post("/api/orders/:id/generate-pix", async (req, res) => {
       } catch (e: any) {
         console.warn("[MercadoPago] Connection failed:", e.message)
       }
-    }
-
-    // Fallback QR for testing
-    if (!paymentQr) {
+    } else if (allowMockPix) {
       const mockPix = `00020126580014br.gov.bcb.pix0136unamusica-${id}52040000530398654041.005802BR`
       paymentQr = `https://api.qrserver.com/v1/create-qr-code/?size=300x300&data=${encodeURIComponent(mockPix)}`
       paymentCopiaCola = mockPix
     }
 
+    if (!paymentId || !paymentQr || !paymentCopiaCola) {
+      return res.status(502).json({
+        error: "Não foi possível gerar o Pix agora. Tente de novo em instantes."
+      })
+    }
+
     // Update order in Supabase
-    await supabase
+    const { error: updateError } = await supabase
       .from("orders")
       .update({
         payment_id: paymentId,
@@ -2197,6 +2220,8 @@ app.post("/api/orders/:id/generate-pix", async (req, res) => {
         payment_expires_at: expiresAt.toISOString()
       })
       .eq("id", id)
+      .eq("status", "pending_payment")
+    if (updateError) throw updateError
 
     res.json({
       paymentId,
