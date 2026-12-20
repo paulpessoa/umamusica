@@ -117,6 +117,15 @@ export default function Home() {
         className="flex-1 flex flex-col min-h-0 bg-white"
       >
         <div className="flex-1 overflow-y-auto scrollbar-none px-5 pb-2 space-y-6 lg:space-y-4 flex flex-col justify-center lg:justify-start lg:pt-5">
+          <div className="px-2 text-center space-y-1.5">
+            <h1 className="text-xl font-bold text-gray-900 leading-tight">
+              Uma música personalizada para quem você ama, por R$ 1,00
+            </h1>
+            <p className="text-sm text-gray-500 leading-relaxed">
+              Conte a história no chat e receba uma música feita para essa pessoa. Ou ganhe uma grátis ao indicar um amigo.
+            </p>
+          </div>
+
           <div className="lg:hidden px-2">
             <div className="relative h-48 rounded-3xl p-6 flex flex-col items-center justify-center overflow-hidden">
               <motion.div

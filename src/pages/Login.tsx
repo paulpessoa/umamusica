@@ -15,7 +15,7 @@ export default function Login() {
   const [step, setStep] = useState<"email" | "code">("email");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
-  const [timeLeft, setTimeLeft] = useState(600); // 10 minutes (600 seconds)
+  const [timeLeft, setTimeLeft] = useState(300); // 5 minutes (300 seconds), igual ao servidor
   const { login } = useAuth();
   const backendReady = useBackendReady();
   const navigate = useNavigate();
@@ -154,7 +154,7 @@ export default function Login() {
         throw new Error(data.error || "Erro ao enviar código");
       }
 
-      setTimeLeft(600); // Reset timer to 10 min
+      setTimeLeft(300); // Reset timer to 5 min
       setStep("code");
     } catch (err: any) {
       setError(err.message || "Erro de conexão");

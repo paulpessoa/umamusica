@@ -1,0 +1,15 @@
+User-agent: *
+Allow: /
+Disallow: /admin/
+Disallow: /api/
+Disallow: /chat
+Disallow: /checkout/
+Disallow: /menu
+Disallow: /minhas-musicas
+Disallow: /historico-chats
+Disallow: /historico-compras
+Disallow: /amigos
+Disallow: /indicacoes
+Disallow: /login
+
+Sitemap: https://umamusica.com.br/sitemap.xml
