@@ -2,6 +2,8 @@ import React, { useRef } from "react"
 import { MotionConfig } from "motion/react"
 import { usePlayer } from "../contexts/PlayerContext"
 import { exampleSongs } from "../data/examples"
+import { occasions } from "../data/occasions"
+import { FEATURED } from "../data/featured"
 import Hero from "../components/landing/Hero"
 import GiftPlayer from "../components/landing/GiftPlayer"
 import OccasionTiles from "../components/landing/OccasionTiles"
@@ -12,11 +14,14 @@ import { DISPLAY_FONT } from "../components/landing/LandingHeader"
 import { useLandingMotion } from "../components/landing/useLandingMotion"
 
 // Home no mesmo padrão das landings por ocasião. Carregada sob demanda (GSAP fora do pacote principal).
-const home = {
+const generic = {
   h1: "Uma música feita para quem você ama",
   tagline: "Conte a história no chat. Ela vira canção.",
   hero: { src: "/assets/occasions/hero-home.webp", fallback: "", alt: "" },
 }
+
+const featured = FEATURED ? occasions[FEATURED] : undefined
+const home = featured ?? generic
 
 // Capa e etiqueta de cada exemplo real, de acordo com a história da música.
 const covers: Record<number, { cover: string; tag: string }> = {
