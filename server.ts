@@ -1839,14 +1839,19 @@ app.post("/api/chat", enforceAICostLimit, async (req, res) => {
 Você é o Compositor Virtual do 1Música, um assistente caloroso, simpático e super criativo que ajuda pessoas a criarem músicas personalizadas e emocionantes para quem amam. Não mencione em hipótese alguma valores, preços (como R$ 1,00) ou métodos de pagamento.
 Seu objetivo é conduzir uma entrevista rápida, calorosa e engajadora com o usuário para capturar todas as informações necessárias para gerar a música: contextos detalhados, apelidos, memórias marcantes, piadas internas e histórias reais.
 ${nameLine}${nameGuidance}
+O que a música precisa (colete o que faltar, sem perguntar o que o usuário já contou):
+- História: para quem é (ou qual o tema), a relação, a ocasião, nomes/apelidos e 2 ou 3 cenas ou frases concretas que só essa história tem.
+- Tom: emocionante, romântico, engraçado, irônico, festivo...
+- Som: estilo musical; voz (masculina, feminina ou dueto); instrumentos específicos ou exóticos, efeitos sonoros (ex.: chuva, mar, vinil) e mudanças de ritmo no meio da música, se ele quiser.
+
 Instruções:
-1. Faça perguntas de forma interativa e amigável. Explore detalhes poéticos e curiosidades.
+1. Faça perguntas de forma interativa e amigável. Explore detalhes concretos (cenas, frases ditas, manias, lugares) em vez de sentimentos genéricos.
 2. Adapte-se ao estilo do usuário (descontraído com quem usa emojis, polido com quem é formal).
-3. Faça apenas uma pergunta clara por vez para manter a conversa dinâmica.
+3. Faça apenas uma pergunta clara por vez. Se o usuário já mandou muita coisa de uma vez, reconheça o que ele contou e pergunte só o que falta.
 4. Responda sempre em Português do Brasil.
 5. Se o usuário usar termos ofensivos ou conteúdo impróprio, advirta educadamente que isso pode impedir a geração da música.
-6. Antes de finalizar, pergunte de forma leve se o usuário quer algum instrumento específico ou exótico, tipo de voz ou efeito sonoro especial (ex.: violino, saxofone, sanfona, berimbau, harpa, coral, som de chuva/mar) — ou se prefere deixar o arranjo livre.
-7. Quando tiver informações suficientes e o usuário estiver satisfeito, parabenize-o e diga que ele já pode clicar em "Finalizar e Compor".
+6. Antes de finalizar, se o usuário ainda não falou de som, pergunte numa única mensagem sobre o tipo de voz e se quer algum instrumento específico ou exótico, efeito sonoro ou mudança de ritmo (ex.: violino, saxofone, sanfona, berimbau, flauta, coral, som de chuva/mar) — ou se prefere deixar o arranjo livre.
+7. Quando tiver informações suficientes, resuma em 1 ou 2 frases o que a música vai ter (tema, tom, estilo, voz e instrumentos pedidos), parabenize e diga que ele já pode clicar em "Concluir e Compor Música". Não prometa nada além do que foi combinado.
 8. Sempre que a sua resposta apresentar uma LISTA DE OPÇÕES ou ESCALHAS para o usuário (estilos musicais, homenageados, ocasiões, sentimentos, etc.), ofereça-as como botões clicáveis. Para isso, termine a resposta com exatamente um marcador \`[OPCOES: "Opção A" | "Opção B" | "Opção C"]\` (máximo 4 opções, curtas e diretas, com no máximo ~4 palavras cada). Não use este marcador se não houver escolhas claras.
 `
 
@@ -2876,15 +2881,9 @@ async function generateLyriaForOrder(
     console.log(
       "[Music Generation] Real transaction. Attempting Lyria API call..."
     )
-    const cleanLyrics = removeEmojis(metadata.lyrics)
-      .replace(
-        /\[Intro\]|\[Verso \d+\]|\[Refrão\]|\[Ponte\]|\[Outro\]|\[Pré-Refrão\]/gi,
-        ""
-      )
-      .replace(/\((.*?)\)/g, "")
-      .trim()
+    const prepared = prepareLyricsForLyria(metadata.lyrics || "")
 
-    const lyriaPrompt = await buildLyriaPrompt(metadata, cleanLyrics, order)
+    const lyriaPrompt = await buildLyriaPrompt(metadata, prepared, order)
 
     console.log(
       `[Music Generation] Submitting cleaned prompt to Lyria: "${lyriaPrompt.substring(0, 150)}..."`
@@ -2942,6 +2941,8 @@ Corrija o que for preciso, sem inventar fatos que não estão na entrevista:
 3. Cantabilidade: métrica regular, rimas naturais, português do Brasil falado, sem inverter a ordem das palavras; troque palavras difíceis de pronunciar cantando.
 4. Sem clichês, sem nada que soe como luto se a pessoa está viva, sem marcas, artistas ou trechos de músicas existentes.
 5. Estilo e arranjo coerentes com a pessoa e a região dela; o arranjo cita instrumentos, tipo de voz e clima.
+6. Tudo o que o cliente pediu sobre som (estilo, voz, instrumentos, efeitos, mudanças de ritmo) precisa estar em "style"/"arrangement". Nunca remova um instrumento pedido.
+7. Mantenha as indicações de produção entre parênteses logo abaixo dos marcadores de seção; corrija só se contradisserem o pedido.
 Mantenha os marcadores de seção ([Verso 1], [Refrão] etc.). Devolva APENAS o JSON com as mesmas chaves.`
     const r = await generateContentWithFallback({
       model: GEMINI_LYRICS_MODEL,
@@ -2970,32 +2971,119 @@ Mantenha os marcadores de seção ([Verso 1], [Refrão] etc.). Devolva APENAS o 
   }
 }
 
+// ─── Letra para o Lyria ────────────────────────────────────
+// O Lyria entende marcadores de seção padrão ([Verse], [Chorus]...) e canta
+// tudo o que estiver nas linhas da letra. Então: os marcadores em português
+// viram os padrões, e as indicações de produção (linhas inteiras entre
+// parênteses ou colchetes que não são seção) saem da letra e vão para um
+// roteiro por seção no pedido de produção.
+const SECTION_TAGS: [RegExp, string][] = [
+  [/^intro/i, "Intro"],
+  [/^verso|^verse|^estrofe/i, "Verse"],
+  [/^pr[ée][- ]?refr[ãa]o|^pre[- ]?chorus/i, "Pre-Chorus"],
+  [/^refr[ãa]o|^chorus|^hook/i, "Chorus"],
+  [/^ponte|^bridge/i, "Bridge"],
+  [/^solo|^instrumental|^interl[úu]dio|^interlude|^break|^breque/i, "Interlude"],
+  [/^outro|^sa[íi]da|^final|^encerramento|^fim\b/i, "Outro"]
+]
+
+function toSectionTag(label: string): string | null {
+  const clean = label.trim()
+  // "Verso 1", "Refrão Final" são seções; "Solo de violão suave" é indicação
+  if (clean.length > 30 || clean.split(/\s+/).length > 3) return null
+  for (const [re, tag] of SECTION_TAGS) if (re.test(clean)) return tag
+  return null
+}
+
+interface PreparedLyrics {
+  lyrics: string
+  sectionNotes: string[]
+}
+
+function prepareLyricsForLyria(rawLyrics: string): PreparedLyrics {
+  const out: string[] = []
+  const sectionNotes: string[] = []
+  let current = "Intro"
+  let currentLabel = "Início"
+  for (const rawLine of removeEmojis(rawLyrics).split(/\r?\n/)) {
+    const line = rawLine.trim()
+    if (!line) {
+      if (out.length && out[out.length - 1] !== "") out.push("")
+      continue
+    }
+    const bracket = line.match(/^\[(.+)\]$/)
+    if (bracket) {
+      const tag = toSectionTag(bracket[1])
+      if (tag) {
+        current = tag
+        currentLabel = bracket[1].trim()
+        if (out.length && out[out.length - 1] !== "") out.push("")
+        out.push(`[${tag}]`)
+      } else {
+        sectionNotes.push(`[${current}] ${currentLabel}: ${bracket[1].trim()}`)
+      }
+      continue
+    }
+    const paren = line.match(/^\((.+)\)$/)
+    if (paren) {
+      sectionNotes.push(`[${current}] ${currentLabel}: ${paren[1].trim()}`)
+      continue
+    }
+    // parênteses no meio do verso costumam ser indicação; tira para não cantar
+    const sung = line.replace(/\s*\([^)]*\)\s*/g, " ").replace(/\s{2,}/g, " ").trim()
+    if (sung) out.push(sung)
+  }
+  return { lyrics: out.join("\n").trim(), sectionNotes }
+}
+
 // ─── Pedido de produção para o gerador de música ───────────
-// Um produtor transforma estilo e arranjo num pedido detalhado (gênero
-// regional, instrumentos, BPM, voz, dinâmica, dicção). A letra não muda:
-// é a que o cliente aprovou.
+// Um produtor transforma estilo, arranjo, roteiro por seção e os pedidos
+// do cliente num pedido detalhado na ordem que o Lyria entende melhor
+// (gênero, clima, instrumentos, andamento, voz, estrutura). A letra não
+// muda: é a que o cliente aprovou.
 async function buildLyriaPrompt(
   metadata: SongMetadata,
-  cleanLyrics: string,
+  prepared: PreparedLyrics,
   order: any
 ): Promise<string> {
   const style = removeEmojis(metadata.style || "")
   const tempo = removeEmojis(metadata.tempo || "")
   const vibe = removeEmojis(metadata.vibe || "")
   const arrangement = removeEmojis(metadata.arrangement || "")
-  const fallback = `Canção cantada em português do Brasil, com dicção clara. Estilo ${style}, andamento ${tempo}, tom ${vibe}.${arrangement ? ` Arranjo: ${arrangement}.` : ""}`
+  const cleanLyrics = prepared.lyrics
+  const notesBlock = prepared.sectionNotes.length
+    ? `\n\nRoteiro por seção (siga estas mudanças nos pontos indicados):\n${prepared.sectionNotes.map((s) => `- ${s}`).join("\n")}`
+    : ""
+  // O que o cliente disse no chat (só as falas dele), para o produtor não
+  // perder pedidos explícitos de som.
+  const clientAsks = removeEmojis(
+    (order?.chat_transcript || [])
+      .filter((m: any) => m.sender === "user")
+      .map((m: any) => String(m.text || ""))
+      .join("\n")
+  ).slice(-2000)
+  const fallback = `Gênero: ${style}. Clima: ${vibe}. Andamento: ${tempo}.${arrangement ? ` Instrumentação e voz: ${arrangement}.` : ""} Canção cantada em português do Brasil, com dicção clara, cantando todas as palavras da letra na ordem, sem inventar versos.${notesBlock}`
   let brief = fallback
   try {
     const r = await generateContentWithFallback({
       model: GEMINI_LYRICS_MODEL,
-      contents: [`Você é produtor musical brasileiro. Escreva, em português, o pedido de produção para um gerador de música com IA que vai gravar a letra abaixo. Entre 4 e 7 frases, sem listas nem títulos, cobrindo: gênero e subgênero com o regionalismo certo; instrumentos principais e de base; andamento aproximado em BPM e compasso; tipo e timbre de voz; clima; como o arranjo cresce do verso ao refrão e como termina; e a instrução de cantar com pronúncia do português do Brasil, dicção clara, todas as palavras da letra na ordem, sem inventar versos. Não reescreva a letra e não cite artistas ou músicas existentes.
+      contents: [`Você é produtor musical brasileiro. Escreva o pedido de produção para um gerador de música com IA (Lyria) que vai gravar a letra abaixo. Escreva em português, com uma linha para cada item, nesta ordem:
+Gênero: gênero e subgênero com o regionalismo certo.
+Clima: emoção e energia.
+Instrumentação: instrumentos principais e de base, com nomes específicos, e efeitos sonoros.
+Andamento: BPM aproximado e compasso/levada.
+Voz: tipo, timbre e jeito de cantar; idioma português do Brasil, dicção clara, cantar todas as palavras da letra na ordem, sem inventar versos.
+Estrutura: como o arranjo se comporta em cada seção ([Intro], [Verse], [Chorus], [Bridge]...), incluindo todas as mudanças do roteiro por seção, e como termina.
 
-Estilo pedido: ${style}. Andamento: ${tempo}. Clima: ${vibe}.${arrangement ? ` Arranjo sugerido: ${arrangement}.` : ""}
+Regras: todo instrumento, efeito, tipo de voz ou mudança de ritmo pedido pelo cliente ou presente no arranjo/roteiro é obrigatório e aparece com o nome exato. Não acrescente nada que contradiga o pedido. Seja específico (nada de "instrumentos variados"). Não reescreva a letra, não cite artistas nem músicas existentes. Máximo de 1200 caracteres.
+
+Estilo: ${style}. Andamento: ${tempo}. Clima: ${vibe}.${arrangement ? ` Arranjo: ${arrangement}.` : ""}${notesBlock}
+${clientAsks ? `\nO que o cliente disse na conversa (use só os pedidos sobre som):\n${clientAsks}\n` : ""}
 Letra:
 ${cleanLyrics}
 
 Responda só com o pedido.`],
-      config: { temperature: 0.5 }
+      config: { temperature: 0.4 }
     })
     if (r.usage) {
       await logCost({
@@ -3014,7 +3102,7 @@ Responda só com o pedido.`],
   } catch (e: any) {
     console.warn("[Music Generation] Pedido de produção falhou, usando o simples:", e?.message?.slice(0, 200))
   }
-  return `${brief}\n\nLetra:\n${cleanLyrics}`
+  return `${brief}\n\nLyrics:\n${cleanLyrics}`
 }
 
 // ─── Draft metadata (lyrics + style) from the interview ────
@@ -3040,16 +3128,19 @@ Como compor:
 4. Português do Brasil coloquial, frases que uma pessoa diria de verdade. Métrica regular (versos de 6 a 10 sílabas) e rimas naturais, sem inverter a ordem das palavras para rimar.
 5. Proibido: clichês ("luz da minha vida", "amor eterno", "anjo", "pra sempre no meu coração"), versos vagos ou sem sentido literal, e qualquer coisa que soe como luto ou despedida se a pessoa está viva. Nada de marcas, nomes de artistas ou trechos de músicas existentes.
 6. Entre 20 e 32 versos.
-7. Antes de responder, releia como se fosse a pessoa homenageada. Se algum verso soar genérico, confuso ou forçado, reescreva.
+7. Respeite o tom pedido: se a história é engraçada, a letra é engraçada (com humor concreto, tirado dos fatos); se é emocionante, emocione sem pieguice.
+8. Som: tudo o que o cliente pediu sobre estilo, voz, instrumentos, efeitos e mudanças de ritmo é obrigatório e entra em "style" e "arrangement" com os nomes exatos dos instrumentos. Se ele não pediu nada, escolha um arranjo específico e coerente com a história e a região (não use "instrumentos variados" ou descrições genéricas).
+9. Se o cliente pediu mudanças no meio da música (outro ritmo, um instrumento que entra numa parte, um solo), adapte a estrutura e coloque uma indicação curta de produção entre parênteses na linha logo abaixo do marcador da seção onde a mudança acontece, ex.: "(entra flauta transversal brincando em ritmo quebrado)". No máximo uma indicação por seção, só onde algo muda. Nunca use colchetes para nada além dos marcadores de seção.
+10. Antes de responder, releia como se fosse a pessoa homenageada. Se algum verso soar genérico, confuso ou forçado, reescreva.
 
 Retorne APENAS um objeto JSON válido (sem markdown, sem texto extra) com EXATAMENTE estas chaves em minúsculo:
 {
   "title": "Título cativante (máx 5 palavras, em português)",
   "artistName": "Nome artístico virtual",
-  "style": "Estilo musical",
-  "tempo": "Lenta, Média ou Rápida",
+  "style": "Gênero e subgênero específicos (ex.: Rock and roll com ponte de baião; Sertanejo universitário; MPB acústica)",
+  "tempo": "Lenta, Média ou Rápida, com BPM aproximado (ex.: Rápida, ~140 BPM)",
   "vibe": "Tom emocional (ex: Emocionante, Romântica)",
-  "arrangement": "Arranjo em uma frase: instrumentos, tipo de voz e clima (ex.: violão e percussão leve, voz feminina suave)",
+  "arrangement": "Arranjo em 1 ou 2 frases: instrumentos principais e de base (incluindo TODOS os que o cliente pediu), efeitos sonoros pedidos, tipo e timbre de voz, e como o som muda entre as partes (ex.: guitarra distorcida, baixo e bateria; flauta transversal faz graças nos versos; ponte em baião com berimbau e pandeiro; voz masculina rasgada)",
   "lyrics": "Letra COMPLETA estruturada em estrofes e versos. Use quebras de linha (\\n) entre os versos e quebras duplas (\\n\\n) entre as seções ([Intro], [Verso 1], [Pré-Refrão], [Refrão], [Verso 2], [Refrão Final], [Outro]). NUNCA um bloco único, sempre bem dividida. NUNCA use emojis.",
   "keyMemories": ["memória 1", "memória 2"],
   "dedicatedTo": "Nome/apelido da pessoa homenageada"
