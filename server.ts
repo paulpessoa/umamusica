@@ -531,6 +531,11 @@ const TOKEN_PRICES_USD = {
   gemini: {
     input: parseFloat(process.env.GEMINI_INPUT_COST_USD || "0.25"),
     output: parseFloat(process.env.GEMINI_OUTPUT_COST_USD || "1.50")
+  },
+  // modelos "pro" (letra e produção): bem mais caros por token
+  geminiPro: {
+    input: parseFloat(process.env.GEMINI_PRO_INPUT_COST_USD || "2.00"),
+    output: parseFloat(process.env.GEMINI_PRO_OUTPUT_COST_USD || "12.00")
   }
 }
 
@@ -538,9 +543,11 @@ const TOKEN_PRICES_USD = {
 function tokensToBRL(
   provider: string | null | undefined,
   inputTokens: number | null | undefined,
-  outputTokens: number | null | undefined
+  outputTokens: number | null | undefined,
+  model?: string | null
 ): number {
-  const p = (provider || "groq").toLowerCase()
+  let p = (provider || "groq").toLowerCase()
+  if (p === "gemini" && /pro/i.test(model || "")) p = "geminiPro"
   const prices =
     (TOKEN_PRICES_USD as any)[p] || TOKEN_PRICES_USD.groq
   const inTok = Number(inputTokens || 0)
@@ -813,7 +820,7 @@ const PREFER_GROQ = process.env.PREFER_GROQ === "true"
 const GEMINI_CHAT_MODEL = process.env.GEMINI_CHAT_MODEL || "gemini-3.1-flash-lite"
 
 // A letra é o que o cliente lê e julga: vai num modelo melhor (uma vez por pedido).
-const GEMINI_LYRICS_MODEL = process.env.GEMINI_LYRICS_MODEL || "gemini-3.8-flash"
+const GEMINI_LYRICS_MODEL = process.env.GEMINI_LYRICS_MODEL || "gemini-3.1-pro-preview"
 const GEMINI_VOICE_MODEL = process.env.GEMINI_VOICE_MODEL || "gemini-3.1-flash-lite"
 
 // Nomes antigos ou inexistentes → modelo atual
@@ -2835,11 +2842,8 @@ async function generateLyriaForOrder(
       .replace(/\((.*?)\)/g, "")
       .trim()
 
-    const cleanStyle = removeEmojis(metadata.style || "")
-    const cleanTempo = removeEmojis(metadata.tempo || "")
-    const cleanVibe = removeEmojis(metadata.vibe || "")
+    const lyriaPrompt = await buildLyriaPrompt(metadata, cleanLyrics, order)
 
-    const lyriaPrompt = `Uma canção em português no estilo ${cleanStyle}, andamento ${cleanTempo}, tom ${cleanVibe}. Letra: ${cleanLyrics}`
     console.log(
       `[Music Generation] Submitting cleaned prompt to Lyria: "${lyriaPrompt.substring(0, 150)}..."`
     )
@@ -2874,6 +2878,103 @@ async function generateLyriaForOrder(
   return audioStoragePath
 }
 
+// ─── Revisão da letra antes de o cliente ler ───────────────
+// Um editor relê o rascunho com a entrevista ao lado e devolve a versão
+// corrigida no mesmo formato. Se falhar, fica o rascunho.
+async function reviewSongDraft(
+  draft: SongMetadata,
+  transcriptText: string,
+  order: any
+): Promise<SongMetadata | null> {
+  try {
+    const prompt = `Você é editor de letras de música brasileira. Revise a composição abaixo, feita a partir desta entrevista:
+---
+${transcriptText}
+---
+Composição (JSON):
+${JSON.stringify({ title: draft.title, artistName: draft.artistName, style: draft.style, tempo: draft.tempo, vibe: draft.vibe, arrangement: draft.arrangement, lyrics: draft.lyrics, keyMemories: draft.keyMemories, dedicatedTo: draft.dedicatedTo })}
+
+Corrija o que for preciso, sem inventar fatos que não estão na entrevista:
+1. Coerência: a letra conta UMA história com começo, virada e fecho; cada verso faz sentido sozinho e na sequência. Troque versos vagos, sem sentido literal, palavras soltas e listas de objetos.
+2. O refrão diz a ideia central com uma frase-gancho, em 4 versos.
+3. Cantabilidade: métrica regular, rimas naturais, português do Brasil falado, sem inverter a ordem das palavras; troque palavras difíceis de pronunciar cantando.
+4. Sem clichês, sem nada que soe como luto se a pessoa está viva, sem marcas, artistas ou trechos de músicas existentes.
+5. Estilo e arranjo coerentes com a pessoa e a região dela; o arranjo cita instrumentos, tipo de voz e clima.
+Mantenha os marcadores de seção ([Verso 1], [Refrão] etc.). Devolva APENAS o JSON com as mesmas chaves.`
+    const r = await generateContentWithFallback({
+      model: GEMINI_LYRICS_MODEL,
+      contents: [prompt],
+      config: { responseMimeType: "application/json", temperature: 0.4 }
+    })
+    if (r.usage) {
+      await logCost({
+        orderId: order.id,
+        email: order.email,
+        stage: "compose_lyrics",
+        notes: "revisao-da-letra",
+        provider: r.provider,
+        inputTokens: r.usage.inputTokens ?? null,
+        outputTokens: r.usage.outputTokens ?? null,
+        model: r.model
+      })
+      await addAICost(order.email, tokensToBRL(r.provider, r.usage.inputTokens, r.usage.outputTokens, r.model))
+    }
+    const reviewed = parseSongMetadata(r.text || "")
+    if (!reviewed?.lyrics || reviewed.lyrics.length < draft.lyrics.length * 0.5) return null
+    return { ...draft, ...reviewed }
+  } catch (e: any) {
+    console.warn("[Compose] Revisão da letra falhou, mantendo rascunho:", e?.message?.slice(0, 200))
+    return null
+  }
+}
+
+// ─── Pedido de produção para o gerador de música ───────────
+// Um produtor transforma estilo e arranjo num pedido detalhado (gênero
+// regional, instrumentos, BPM, voz, dinâmica, dicção). A letra não muda:
+// é a que o cliente aprovou.
+async function buildLyriaPrompt(
+  metadata: SongMetadata,
+  cleanLyrics: string,
+  order: any
+): Promise<string> {
+  const style = removeEmojis(metadata.style || "")
+  const tempo = removeEmojis(metadata.tempo || "")
+  const vibe = removeEmojis(metadata.vibe || "")
+  const arrangement = removeEmojis(metadata.arrangement || "")
+  const fallback = `Canção cantada em português do Brasil, com dicção clara. Estilo ${style}, andamento ${tempo}, tom ${vibe}.${arrangement ? ` Arranjo: ${arrangement}.` : ""}`
+  let brief = fallback
+  try {
+    const r = await generateContentWithFallback({
+      model: GEMINI_LYRICS_MODEL,
+      contents: [`Você é produtor musical brasileiro. Escreva, em português, o pedido de produção para um gerador de música com IA que vai gravar a letra abaixo. Entre 4 e 7 frases, sem listas nem títulos, cobrindo: gênero e subgênero com o regionalismo certo; instrumentos principais e de base; andamento aproximado em BPM e compasso; tipo e timbre de voz; clima; como o arranjo cresce do verso ao refrão e como termina; e a instrução de cantar com pronúncia do português do Brasil, dicção clara, todas as palavras da letra na ordem, sem inventar versos. Não reescreva a letra e não cite artistas ou músicas existentes.
+
+Estilo pedido: ${style}. Andamento: ${tempo}. Clima: ${vibe}.${arrangement ? ` Arranjo sugerido: ${arrangement}.` : ""}
+Letra:
+${cleanLyrics}
+
+Responda só com o pedido.`],
+      config: { temperature: 0.5 }
+    })
+    if (r.usage) {
+      await logCost({
+        orderId: order.id,
+        email: order.email,
+        stage: "compose_lyrics",
+        notes: "pedido-de-producao",
+        provider: r.provider,
+        inputTokens: r.usage.inputTokens ?? null,
+        outputTokens: r.usage.outputTokens ?? null,
+        model: r.model
+      })
+    }
+    const text = (r.text || "").trim()
+    if (text.length > 80 && text.length < 2500) brief = text
+  } catch (e: any) {
+    console.warn("[Music Generation] Pedido de produção falhou, usando o simples:", e?.message?.slice(0, 200))
+  }
+  return `${brief}\n\nLetra:\n${cleanLyrics}`
+}
+
 // ─── Draft metadata (lyrics + style) from the interview ────
 // Generates the song metadata (title, artist, style, tempo, vibe, lyrics) and
 // attaches a stable `seed`, `style_tags` and `instrumental_metadata`. These are
@@ -2885,10 +2986,19 @@ async function generateDraftMetadata(order: any): Promise<SongMetadata | null> {
     .join("\n")
 
   const analysisPrompt = `
-Gere as informações completas para uma música personalizada baseada nesta entrevista:
+Você é um compositor brasileiro profissional. Escreva uma música personalizada a partir desta entrevista:
 ---
 ${transcriptText}
 ---
+
+Como compor:
+1. Escolha UMA ideia central tirada da história (de preferência uma frase, mania ou cena que só essa pessoa tem) e faça a música inteira desenvolvê-la. Verso 1 apresenta a cena; Pré-Refrão prepara a virada; Refrão diz a ideia central; Verso 2 aprofunda com outra cena real; Ponte traz a virada emocional (o que essa pessoa ensinou, mudou ou significa); Refrão Final fecha.
+2. Use os detalhes reais da entrevista (nomes, apelidos, frases ditas, lugares, comidas, objetos, horários), mas só os que servem à ideia central. Não liste detalhes soltos: cada verso precisa fazer sentido sozinho e na sequência.
+3. O refrão tem 4 versos, é fácil de cantar junto e gira em torno de uma frase-gancho. Não é uma lista de objetos.
+4. Português do Brasil coloquial, frases que uma pessoa diria de verdade. Métrica regular (versos de 6 a 10 sílabas) e rimas naturais, sem inverter a ordem das palavras para rimar.
+5. Proibido: clichês ("luz da minha vida", "amor eterno", "anjo", "pra sempre no meu coração"), versos vagos ou sem sentido literal, e qualquer coisa que soe como luto ou despedida se a pessoa está viva. Nada de marcas, nomes de artistas ou trechos de músicas existentes.
+6. Entre 20 e 32 versos.
+7. Antes de responder, releia como se fosse a pessoa homenageada. Se algum verso soar genérico, confuso ou forçado, reescreva.
 
 Retorne APENAS um objeto JSON válido (sem markdown, sem texto extra) com EXATAMENTE estas chaves em minúsculo:
 {
@@ -2897,6 +3007,7 @@ Retorne APENAS um objeto JSON válido (sem markdown, sem texto extra) com EXATAM
   "style": "Estilo musical",
   "tempo": "Lenta, Média ou Rápida",
   "vibe": "Tom emocional (ex: Emocionante, Romântica)",
+  "arrangement": "Arranjo em uma frase: instrumentos, tipo de voz e clima (ex.: violão e percussão leve, voz feminina suave)",
   "lyrics": "Letra COMPLETA estruturada em estrofes e versos. Use quebras de linha (\\n) entre os versos e quebras duplas (\\n\\n) entre as seções ([Intro], [Verso 1], [Pré-Refrão], [Refrão], [Verso 2], [Refrão Final], [Outro]). NUNCA um bloco único, sempre bem dividida. NUNCA use emojis.",
   "keyMemories": ["memória 1", "memória 2"],
   "dedicatedTo": "Nome/apelido da pessoa homenageada"
@@ -2916,6 +3027,7 @@ Retorne APENAS um objeto JSON válido (sem markdown, sem texto extra) com EXATAM
           style: { type: Type.STRING },
           tempo: { type: Type.STRING },
           vibe: { type: Type.STRING },
+          arrangement: { type: Type.STRING },
           lyrics: {
             type: Type.STRING,
             description:
@@ -2955,13 +3067,16 @@ Retorne APENAS um objeto JSON válido (sem markdown, sem texto extra) com EXATAM
       tokensToBRL(
         modelResponse.provider,
         modelResponse.usage.inputTokens,
-        modelResponse.usage.outputTokens
+        modelResponse.usage.outputTokens,
+        modelResponse.model
       )
     )
   }
 
-  const base = parseSongMetadata(modelResponse.text || "")
-  if (!base || !base.lyrics) return null
+  const draft = parseSongMetadata(modelResponse.text || "")
+  if (!draft || !draft.lyrics) return null
+  // segunda leitura: um editor corrige coerência, sentido e cantabilidade
+  const base = (await reviewSongDraft(draft, transcriptText, order)) ?? draft
 
   return {
     ...base,

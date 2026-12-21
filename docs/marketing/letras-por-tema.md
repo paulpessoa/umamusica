@@ -2,9 +2,10 @@
 
 Simuladas com os prompts do app (não são clientes reais). Histórias e nomes fictícios. Servem para as páginas e para gerar áudios de exemplo.
 
-## mae: Café de Dona Cida
+## mae: Leva blusa
 
 Estilo: MPB acústica
+Arranjo: violão e percussão leve, voz feminina suave e afetuosa
 
 ### Conversa
 
@@ -21,37 +22,56 @@ Estilo: MPB acústica
 
 ```
 [Verso 1]
-O rádio de pilha acorda a cozinha
-Antes do sol bater no manjericão
-Alfinete no pulso, a tesoura e a linha
-Seu jeito firme de tocar o chão
-Quando o plantão me devolve sem voz
-Já tem queijo coalho chiando pra nós
+Faz trinta graus em Recife
+e você me para no portão:
+leva blusa, que o vento vira,
+eu rio e guardo sem dar atenção.
+
+[Pré-refrão]
+Três da manhã no hospital,
+o ar gelado de doer,
+eu tiro a blusa da mochila
+e começo a entender.
 
 [Refrão]
-Cinco e meia o coador pingou
-Cuscuz quente pra quem chegou
-Leva blusa que o vento virou
-Dona Cida, em mim você ficou
+Leva blusa, que o vento vira,
+e virou, mãe, você tinha razão.
+Dona Cida, a sua voz me tira
+o frio da noite de plantão.
 
 [Verso 2]
-Na sala pequena a máquina gira
-Costura o bairro inteiro sem pressa
-Pergunta se eu jantei, já suspira
-E dobra meu jaleco antes que eu peça
-Em cada bainha, em cada café
-Você me ensinou a ficar de pé
+Volto quando o sol tá nascendo,
+o rádio de pilha já ligou,
+tem cuscuz com coalho derretendo
+e o café que o pano coou.
+No pulso, o alfinete de sempre,
+na janela, o manjericão,
+você remenda a minha roupa
+e de quebra o meu coração.
 
 [Refrão]
-Cinco e meia o coador pingou
-Cuscuz quente pra quem chegou
-Leva blusa que o vento virou
-Dona Cida, em mim você ficou
+Leva blusa, que o vento vira,
+e virou, mãe, você tinha razão.
+Dona Cida, a sua voz me tira
+o frio da noite de plantão.
+
+[Ponte]
+Desde pequena eu te vejo costurar,
+ponto por ponto, sem reclamar,
+e hoje eu sei, no hospital, de onde vem
+esse meu jeito de cuidar de alguém.
+
+[Refrão]
+Leva blusa, que o vento vira,
+e virou, mãe, você tinha razão.
+Dona Cida, a sua voz me tira
+o frio da noite de plantão.
 ```
 
-## pai: Lápis atrás da orelha
+## pai: Mede duas vezes
 
 Estilo: Sertanejo raiz com viola caipira
+Arranjo: viola caipira ponteada e violão, voz masculina grave e calma, sem bateria
 
 ### Conversa
 
@@ -68,37 +88,56 @@ Estilo: Sertanejo raiz com viola caipira
 
 ```
 [Verso 1]
-Na oficina dos fundos a serra já canta
-Cheiro de cedro e café no bule
-A mão calejada que o peso aguenta
-Não faz barulho, mas nunca se ilude
-Sem muito discurso, sem grande recado
-De manhã cedo meu carro tá lavado
+Meu pai não é homem de discurso,
+fala pouco, de camisa xadrez,
+mas a cadeira que eu deixei bamba
+amanheceu firme outra vez.
+Quando eu chego, o carro tá lavado,
+na mesa, goiaba do quintal,
+ele finge que não fez nada
+e volta pra oficina, normal.
+
+[Pré-refrão]
+Se eu conto um plano apressado,
+ele tira o lápis da orelha,
+risca a tábua devagarinho
+e me repete a frase velha:
 
 [Refrão]
-Mede duas vezes antes de cortar
-Goiaba no bolso e camisa xadrez
-Seu Toninho chega pra consertar
-O que eu quebrei pela décima vez
+Mede duas vezes antes de cortar,
+que a madeira não volta atrás.
+Seu Toninho, eu demorei a escutar,
+mas hoje eu meço e corto em paz.
 
 [Verso 2]
-Lápis atrás da orelha, calma no olhar
-A cadeira bamba já firmou no chão
-Com arame e paciência no jeito de lidar
-Você segura a casa na palma da mão
-Na viola ponteada eu mando o abraço
-Pai, o que eu sei vem de cada passo
+Teve um ano que eu quis largar tudo,
+liguei sem saber o que fazer,
+ele ouviu calado do outro lado
+e disse: filho, mede antes de escolher.
 
 [Refrão]
-Mede duas vezes antes de cortar
-Goiaba no bolso e camisa xadrez
-Seu Toninho chega pra consertar
-O que eu quebrei pela décima vez
+Mede duas vezes antes de cortar,
+que a madeira não volta atrás.
+Seu Toninho, eu demorei a escutar,
+mas hoje eu meço e corto em paz.
+
+[Ponte]
+Nunca ouvi dele um eu te amo,
+mas ouvi martelo a tarde inteira:
+cada coisa que eu quebrei voltava,
+é assim que ele ama, na madeira.
+
+[Refrão]
+Mede duas vezes antes de cortar,
+que a madeira não volta atrás.
+Seu Toninho, eu demorei a escutar,
+mas hoje eu meço e corto em paz.
 ```
 
-## namorados: Meia grossa e bilhete torto
+## namorados: Põe o pé gelado aqui
 
-Estilo: Indie pop acústico
+Estilo: Indie pop acústico de inverno
+Arranjo: Indie pop acústico de inverno, intimista e caseiro, com violão de aço dedilhado, ukulele, piano elétrico suave, glockenspiel discreto, baixo macio e bateria de vassourinha, em torno de 90 BPM. Voz feminina jovem, leve e próxima, cantando como quem conversa no sofá, com pronúncia do português do Brasil e dicção clara. O verso fica só no violão e na voz, o pré-refrão traz o piano elétrico e o refrão abre com palmas suaves, baixo e uma segunda voz em harmonia. Clima de casa quente em noite fria, terminando com violão sozinho e a última frase do refrão quase sussurrada.
 
 ### Conversa
 
@@ -115,37 +154,56 @@ Estilo: Indie pop acústico
 
 ```
 [Verso 1]
-Curitiba marca oito graus na janela
-Beto chega e larga a mochila no corredor
-Na geladeira um recado em caneta amarela
-Diz que o risoto é arroz, mas é feito com amor
-Eu finjo que acredito na panela
-E raspo o fundo pedindo, por favor
+Faz oito graus em Curitiba,
+e eu de novo com a sua meia,
+você resmunga e jura que é risoto
+o arroz grudado na panela cheia.
+
+[Pré-refrão]
+De noite, no sofá da sala,
+a Fumaça deitada entre nós,
+eu encosto o pé congelado
+e você abaixa a voz:
 
 [Refrão]
-Põe o pé gelado aqui, vem cá
-Roubou minha meia de novo, né
-Com a Fumaça no nosso sofá
-E sonho de creme pro nosso café
+Põe o pé gelado aqui, vai,
+que o frio aqui não tem vez.
+Um ano nesse apê pequeno
+e cabe tudo em nós três.
 
 [Verso 2]
-Sábado a gata acorda antes das sete
-E pisa no seu rosto pedindo ração
-Você levanta torto, resmunga e promete
-Que hoje a louça não fica de montão
-Volta da padaria com o saco quentinho
-E eu guardo o seu lado no nosso colchão
+No sábado a gente vai a pé
+na garoa até a padaria,
+você resmunga o caminho inteiro
+e divide o sonho que eu queria.
+Tem bilhete torto na geladeira,
+a sua letra que ninguém lê:
+pode ficar com a minha meia,
+que eu fico aqui com você.
 
 [Refrão]
-Põe o pé gelado aqui, vem cá
-Roubou minha meia de novo, né
-Com a Fumaça no nosso sofá
-E sonho de creme pro nosso café
+Põe o pé gelado aqui, vai,
+que o frio aqui não tem vez.
+Um ano nesse apê pequeno
+e cabe tudo em nós três.
+
+[Ponte]
+Faz um ano que a gente abriu as caixas,
+eu com medo de não ter lugar,
+meu resmungão, hoje eu já sei:
+casa é onde o pé pode esquentar.
+
+[Refrão]
+Põe o pé gelado aqui, vai,
+que o frio aqui não tem vez.
+Um ano nesse apê pequeno
+e cabe tudo em nós três.
 ```
 
 ## aniversario: Escute só, Tia Nilda
 
-Estilo: Samba de roda alegre
+Estilo: Samba de roda do Recôncavo
+Arranjo: Samba de roda do Recôncavo baiano, festivo e de quintal, com viola machete ponteada, pandeiro, prato e faca, atabaque leve, timbal e muita palma marcada, em torno de 104 BPM. Voz masculina aberta, alegre e sorridente, com coro misto de vizinhos respondendo cada verso do refrão, pronúncia do português do Brasil com sotaque baiano e dicção clara. O verso entra só com viola, pandeiro e palma, o pré-refrão segura a percussão para a virada e o refrão explode com a roda inteira cantando junto. Final em roda acelerada, palmas sozinhas e o coro gritando o nome da Tia Nilda.
 
 ### Conversa
 
@@ -162,37 +220,56 @@ Estilo: Samba de roda alegre
 
 ```
 [Verso 1]
-Áudio comprido no meio do dia
-Quatro minutos pra contar novidade
-Sai do plantão trazendo alegria
-E o cheiro da moqueca invade a cidade
-Quando ela passa, o riso é dobrado
-Ninguém fica quieto do seu lado
+Meio da tarde, o celular vibra,
+quatro minutos de áudio pra escutar,
+e começa sempre do mesmo jeito:
+escute só, que eu tenho o que contar.
+A tia chega puxando cadeira,
+pergunta do gelo antes do olá,
+tira o sapato, fica de chinelo
+e ninguém fica sem sambar.
+
+[Pré-refrão]
+Mas nesse sábado, minha tia,
+a conversa vai virar:
+a rua inteira juntou na varanda
+e agora é você quem vai escutar:
 
 [Refrão]
-Escute só, cinquenta chegou
-Puxa a cadeira, traz o gelo aí
-De chinelo na varanda ela sambou
-Com a carteira na mão ela sorriu
+Escute só, Tia Nilda,
+hoje o recado é da gente:
+chegou nos cinquenta sambando
+e de carteira pra ir em frente.
 
 [Verso 2]
-Aos quarenta e nove entrou no volante
-Mostrou pra todo mundo que nunca é tarde
-Pandeiro na roda, passo elegante
-A rua inteira batendo palma que arde
-Levanta o copo pra essa mulher
-Tia Nilda vai aonde quiser
+Com quarenta e nove tirou carteira
+e buzina toda vez no portão,
+o braço pra fora, toda faceira,
+levando a moqueca do domingão.
 
 [Refrão]
-Escute só, cinquenta chegou
-Puxa a cadeira, traz o gelo aí
-De chinelo na varanda ela sambou
-Com a carteira na mão ela sorriu
+Escute só, Tia Nilda,
+hoje o recado é da gente:
+chegou nos cinquenta sambando
+e de carteira pra ir em frente.
+
+[Ponte]
+Cinquenta anos não é pouca coisa,
+e você nem pensa em diminuir:
+pega a estrada, puxa a roda,
+escute só o que vem por aí.
+
+[Refrão]
+Escute só, Tia Nilda,
+hoje o recado é da gente:
+chegou nos cinquenta sambando
+e de carteira pra ir em frente.
 ```
 
 ## natal: Só depois da meia-noite
 
-Estilo: Folk acústico alegre
+Estilo: Folk gaúcho com vanerinha
+Arranjo: Folk acústico gaúcho com levada de vanerinha, alegre e de mesa cheia, com gaita ponto (acordeão diatônico) puxando as frases, violão de aço em batida firme, baixo acústico, bombo leguero leve e palmas, em torno de 112 BPM. Voz masculina calorosa e bem-humorada, com coro de família (adultos e crianças) entrando no refrão, pronúncia do português do Brasil com sotaque gaúcho leve e dicção clara. O verso começa com violão e gaita, o pré-refrão segura o ritmo como quem espera o relógio, e o refrão vem com coro, palmas e gaita em festa. Final com a gaita repetindo a melodia do refrão e risadas de família ao fundo.
 
 ### Conversa
 
@@ -209,37 +286,56 @@ Estilo: Folk acústico alegre
 
 ```
 [Verso 1]
-Cadeira emprestada vem lá do vizinho
-Criança no pátio com luz no pescoço
-Chega primo atrasado trazendo salgadinho
-E o cachorro rondando de olho no osso
-No amigo secreto já começa a zoeira
-Caneca e meia rodando a sala inteira
+Vem cadeira emprestada do vizinho
+pra caber três gerações na sala,
+criança correndo lá no pátio,
+todo mundo fala e ninguém se cala.
+O Tio Mauro acendeu o carvão
+ainda com sol, cedo demais,
+a sala encheu de fumaça
+e ele jura que é assim que se faz.
+
+[Pré-refrão]
+Atrás da geladeira tem travessa
+que a Vó Lurdes jura que não existia,
+mas basta um primo chegar perto
+pra ouvir a mesma cantoria:
 
 [Refrão]
-Só depois da meia-noite, guri
-A rabanada a vó esconde ali
-Tio Mauro faz fumaça no quintal
-E a mesa cheia vira o Natal
+Só depois da meia-noite, guri!
+É a vó guardando a rabanada.
+E a gente espera junto aqui,
+que o Natal é essa casa lotada.
 
 [Verso 2]
-Atrás da geladeira tá o prato guardado
-Todo mundo espiando a hora passar
-Três gerações falando tudo misturado
-E o violão puxa a gente pra cantar
-Quando dá doze, o abraço estoura
-Família Almeida faz a festa agora
+No amigo secreto é sempre igual:
+um ganha caneca, outro ganha meia,
+e a gente vigia o relógio
+contando os minutos pra ceia.
 
 [Refrão]
-Só depois da meia-noite, guri
-A rabanada a vó esconde ali
-Tio Mauro faz fumaça no quintal
-E a mesa cheia vira o Natal
+Só depois da meia-noite, guri!
+É a vó guardando a rabanada.
+E a gente espera junto aqui,
+que o Natal é essa casa lotada.
+
+[Ponte]
+Bateu meia-noite, veio a travessa,
+e eu entendi sem ela falar:
+esconder a rabanada é o jeito
+de manter a família no lugar.
+
+[Refrão]
+Só depois da meia-noite, guri!
+É a vó guardando a rabanada.
+E a gente espera junto aqui,
+que o Natal é essa casa lotada.
 ```
 
-## casamento: Argila no tênis branco
+## casamento: Barro que vira chão
 
-Estilo: Bossa nova suave
+Estilo: Bossa nova mineira
+Arranjo: Bossa nova mineira, delicada e solar, com violão de nylon em batida de bossa e acordes abertos, contrabaixo acústico, vassourinha na caixa, flauta transversal fazendo contracanto e um piano leve no refrão, em torno de 78 BPM. Voz masculina suave e próxima, quase falada, com uma segunda voz feminina em harmonia no refrão, pronúncia do português do Brasil com sotaque mineiro leve e dicção clara. O verso fica no violão e na voz, o pré-refrão ganha o baixo e a flauta, e o refrão se abre com piano e as duas vozes juntas. Clima de almoço no quintal num dia claro, terminando com violão sozinho num acorde suspenso e a flauta fechando.
 
 ### Conversa
 
@@ -256,37 +352,56 @@ Estilo: Bossa nova suave
 
 ```
 [Verso 1]
-Uma aula de barro, um esbarrão sem querer
-Tênis branco manchado e um riso no ar
-No café da esquina já deu pra saber
-Que aquela conversa não ia acabar
-Vieram os livros, as plantas, o lar
-Pipoca e Paçoca correndo sem parar
+Numa aula de cerâmica,
+a Camila esbarrou sem ver,
+o barro caiu no tênis novo
+da Duda, branquinho de doer.
+Era pra ter dado briga,
+mas as duas caíram no riso,
+e o café de pedir desculpa
+durou mais do que era preciso.
+
+[Pré-refrão]
+A Duda esfregou o tênis,
+lavou três vezes, desistiu:
+ficou um tom de terra no branco
+que até hoje não sumiu.
 
 [Refrão]
-Da argila no tênis até o altar
-Chave no vaso, vinil pra girar
-Debaixo do pé de jabuticaba
-Um sim que começa e nunca acaba
+Foi argila no tênis branco,
+mancha que não sai mais, não.
+Camila e Duda, ainda bem,
+tem barro que vira chão.
 
 [Verso 2]
-Na samambaia a chave escondida
-Pra quando a Duda trancar o portão
-Camila ri da pressa na saída
-E abre a porta com um café na mão
-Mesa no quintal, taça pra erguer
-Camila e Duda, lindo de ver
+A Duda esquece a chave dentro,
+a Camila nem se atrapalha:
+tem uma cópia escondida
+no vaso da samambaia.
 
 [Refrão]
-Da argila no tênis até o altar
-Chave no vaso, vinil pra girar
-Debaixo do pé de jabuticaba
-Um sim que começa e nunca acaba
+Foi argila no tênis branco,
+mancha que não sai mais, não.
+Camila e Duda, ainda bem,
+tem barro que vira chão.
+
+[Ponte]
+Debaixo da jabuticabeira,
+Pipoca e Paçoca no quintal,
+a chave agora é das duas
+e o sim tem papel passado, afinal.
+
+[Refrão]
+Foi argila no tênis branco,
+mancha que não sai mais, não.
+Camila e Duda, ainda bem,
+tem barro que vira chão.
 ```
 
 ## formatura: Falta pouco, mãe
 
-Estilo: Pop rock acústico
+Estilo: Pop rock com guitarrada paraense
+Arranjo: Pop rock acústico paraense, pra cima e emocionante, com violão de aço marcante, guitarra fazendo frases de guitarrada paraense, baixo cheio, bateria com levada que lembra o carimbó no refrão, curimbó e maracas, em torno de 116 BPM. Voz feminina madura, forte e calorosa, de mãe orgulhosa, com pronúncia do português do Brasil, sotaque paraense leve e dicção clara. O verso começa só no violão e na voz, o pré-refrão traz baixo e bateria crescendo, e o refrão abre com guitarra, palmas e coro de família. Final em festa, com a guitarrada repetindo a melodia do refrão e um último 'falta pouco, mãe' cantado só pela voz.
 
 ### Conversa
 
@@ -303,37 +418,56 @@ Estilo: Pop rock acústico
 
 ```
 [Verso 1]
-Quatro da manhã o caminhão encosta
-Caixa de fruta, teu ombro sem reclamar
-A alça rasgou, eu dei ponto nas costas
-Linha grossa feita pra aguentar
-Saía da feira pro ponto na avenida
-Levando nos livros o sonho da vida
+Quatro da manhã, caixa de fruta,
+você descarregando o caminhão,
+e ia da feira direto pra aula
+com o cheiro de manga na mão.
+
+[Pré-refrão]
+De noite, na mesa da cozinha,
+estudando com açaí e farinha,
+eu pedia: filho, vai dormir,
+e você ficava até o sol sair.
 
 [Refrão]
-Falta pouco, mãe, você dizia
-Mochila azul, tigela de açaí
-Caderno aberto até raiar o dia
-Lucas formado, enfim chegou aqui
+Falta pouco, mãe, você dizia,
+de madrugada, sem reclamar.
+Hoje o pouco virou diploma
+e eu vim te ver se formar.
 
 [Verso 2]
-Na mesa da cozinha o caderno deitado
-Farinha, café e folha de anatomia
-O primeiro nome da casa chamado
-No palco que a nossa família queria
-Veste o jaleco, segura o canudo
-Belém te aplaude, você venceu tudo
+A alça da mochila azul
+rasgou de tanto livro pesado,
+eu remendei com linha grossa
+e aguentou firme do seu lado.
+Na nossa família ninguém antes
+tinha um diploma pra mostrar,
+hoje chamam o seu nome no palco
+e eu sou a primeira a levantar.
 
 [Refrão]
-Falta pouco, mãe, você dizia
-Mochila azul, tigela de açaí
-Caderno aberto até raiar o dia
-Lucas formado, enfim chegou aqui
+Falta pouco, mãe, você dizia,
+de madrugada, sem reclamar.
+Hoje o pouco virou diploma
+e eu vim te ver se formar.
+
+[Ponte]
+Agora quem diz sou eu, Lucas,
+quando o plantão for de virar:
+lembra da mesa da cozinha,
+falta pouco, filho, vai dar.
+
+[Refrão]
+Falta pouco, mãe, você dizia,
+de madrugada, sem reclamar.
+Hoje o pouco virou diploma
+e eu vim te ver se formar.
 ```
 
-## ano-novo: Uva verde e varanda pronta
+## ano-novo: A promessa da Tati
 
-Estilo: Pagode alegre
+Estilo: Pagode de mesa carioca
+Arranjo: Pagode de mesa carioca, roda de amigos em volta da mesa, alegre e festiva. Cavaquinho em primeiro plano, banjo, violão de 7 cordas fazendo as baixarias, pandeiro, tantã, surdo e repique de mão, com palmas e coro de roda no refrão. Andamento por volta de 96 BPM. Voz masculina média, calorosa e sorridente, com leve gingado. Verso só com cavaquinho, pandeiro e violão; o surdo entra no pré-refrão; refrão cheio com coro de amigos e palmas; ponte com breque; último refrão em coro e final com breque seco. Pronúncia do português do Brasil com sotaque carioca, dicção clara.
 
 ### Conversa
 
@@ -350,37 +484,58 @@ Estilo: Pagode alegre
 
 ```
 [Verso 1]
-Balde na sala aparando a goteira
-Massa corrida secando no chão
-A gente olhava praquela poeira
-E fazia plano de colher na mão
-Quando a primeira encomenda saiu
-Tati, o nosso sorriso se abriu
+Em janeiro tinha balde na sala
+aparando a goteira do teto,
+pó de obra em cima do sofá
+e a varanda era só um projeto.
+Toda sexta a gente virava a noite
+fechando marmita de feijoada,
+e você contava pote por pote
+com a camiseta toda manchada.
+
+[Pré-refrão]
+Chegou dezembro, a obra acabou,
+a marmitaria tem fila no portão,
+você enxuga a última panela
+e me diz com o pano na mão:
 
 [Refrão]
-Teve pó de obra e panela cheia
-Marmita pronta toda sexta-feira
-Agora o pé encontra a areia
-E o ano novo entra de primeira
+Esse ano a gente descansa,
+diz a Tati, rindo, toda vez;
+doze uvas, a mesa na varanda,
+brinde ao tanto que a gente fez.
 
 [Verso 2]
-No ônibus cheio descendo pro mar
-Caixa térmica, uva verde na mão
-A varanda pronta pra gente jantar
-E as crianças pulando no chão
-Tati diz: ano que vem eu descanso
-E já abraça a virada de manso
+Hoje é trinta e um, ônibus lotado,
+caixa térmica e criança pro mar,
+na areia a uva verde contada,
+doze pra cada um desejar,
+e antes dos fogos, no celular,
+já tem encomenda pra entregar.
 
 [Refrão]
-Teve pó de obra e panela cheia
-Marmita pronta toda sexta-feira
-Agora o pé encontra a areia
-E o ano novo entra de primeira
+Esse ano a gente descansa,
+diz a Tati, rindo, toda vez;
+doze uvas, a mesa na varanda,
+brinde ao tanto que a gente fez.
+
+[Ponte]
+Pode vir goteira, pode vir fila,
+pode a sexta virar madrugada,
+se for com você, eu topo de novo
+outro ano de mão calejada.
+
+[Refrão]
+Esse ano a gente descansa,
+diz a Tati, rindo, toda vez;
+doze uvas, a mesa na varanda,
+brinde ao tanto que a gente fez.
 ```
 
-## bebe: O tamanho desse pezinho
+## bebe: Olha o tamanho desse pezinho
 
-Estilo: Canção de ninar acústica
+Estilo: Acalanto em guarânia
+Arranjo: Acalanto em ritmo de guarânia do Centro-Oeste, compasso ternário lento como uma valsa de ninar. Violão de nylon dedilhado e harpa paraguaia bem suave na base, caixinha de música discreta no refrão e um violoncelo leve na ponte, sem bateria. Andamento por volta de 66 BPM. Voz feminina doce, perto do microfone, quase sussurrada, sem vibrato exagerado. Começa só com violão e voz, a harpa entra no refrão, a ponte respira com o violoncelo e o último refrão termina em diminuendo, bem baixinho. Pronúncia do português do Brasil, dicção clara.
 
 ### Conversa
 
@@ -397,37 +552,52 @@ Estilo: Canção de ninar acústica
 
 ```
 [Verso 1]
-Terça de chuva, três da madrugada
-O berço montado na terceira vez
-Fralda de pano em cadeira espalhada
-A casa inteira virou de vocês
-No dedo mindinho da mãe se agarrou
-E o silêncio da sala enfim sossegou
+Terça de chuva lá em Goiânia,
+três da manhã você quis chegar.
+O Pedro montou o berço ao contrário
+duas vezes antes de acertar.
+
+[Pré-refrão]
+Agora tem fralda em toda cadeira,
+cheiro de camomila no ar,
+e o papai rodando pela sala
+numa valsa torta de embalar:
 
 [Refrão]
-Olha o tamanho desse pezinho
-Cheiro de banho e camomila no ar
-O pai ensaia o passo de mansinho
-Pro seu Heitor poder descansar
+Olha o tamanho desse pezinho,
+cabe na palma da minha mão.
+Dorme, Heitor, devagarinho,
+que a chuva lá fora faz a canção.
 
 [Verso 2]
-Mariana sorri com calma no olhar
-Pedro inventa uma valsa no chão
-A sala inteira aprende a falar
-Quase sussurro, quase canção
-Dorme, pequeno, que o dia já vem
-Teu berço agora te abraça tão bem
+Na primeira noite você dormiu
+no mindinho da mamãe agarrado,
+e a Mariana ficou acordada
+sem mexer a mão pra nenhum lado.
 
 [Refrão]
-Olha o tamanho desse pezinho
-Cheiro de banho e camomila no ar
-O pai ensaia o passo de mansinho
-Pro seu Heitor poder descansar
+Olha o tamanho desse pezinho,
+cabe na palma da minha mão.
+Dorme, Heitor, devagarinho,
+que a chuva lá fora faz a canção.
+
+[Ponte]
+Um dia esse pé vai correr no mundo,
+vai subir em árvore, vai ganhar o chão,
+mas hoje ele dorme no berço,
+quentinho, embrulhado em algodão.
+
+[Refrão]
+Olha o tamanho desse pezinho,
+cabe na palma da minha mão.
+Dorme, Heitor, devagarinho,
+que a chuva lá fora faz a canção.
 ```
 
 ## avos: Traz meu pote de volta
 
-Estilo: Seresta de violão
+Estilo: Seresta caipira
+Arranjo: Seresta caipira do interior paulista, valsa seresteira em compasso ternário, nostálgica e calorosa. Violão de 7 cordas fazendo baixarias, violão de 6 no acompanhamento, flauta transversal respondendo a voz e bandolim discreto, sem bateria. Andamento por volta de 90 BPM. Voz masculina madura e aveludada, jeito de seresteiro, com um assovio curto na introdução e antes do último refrão. Verso intimista só com os violões, refrão mais cheio com flauta e bandolim, ponte suave e último refrão aberto, terminando num acorde arpejado. Pronúncia do português do Brasil com leve sotaque do interior de São Paulo, dicção clara.
 
 ### Conversa
 
@@ -444,37 +614,56 @@ Estilo: Seresta de violão
 
 ```
 [Verso 1]
-Piso caquinho brilhando na varanda
-Quatro da tarde, canela no fogão
-Vô assovia enquanto a água anda
-Entre as orquídeas da sua coleção
-Caneta azul sem medo de errar
-Cinquenta e cinco anos no mesmo lugar
+O portão de ferro range e anuncia,
+nem bato palma, a vó já escutou.
+Na copa, Vô Oswaldo, caneta azul,
+completa a cruzada que ele começou.
+Quatro da tarde, bolo de laranja
+esfriando na mesa perto do fogão,
+e o leite com canela vai fervendo
+na leiteira de estimação.
+
+[Pré-refrão]
+Cinquenta e cinco anos lado a lado,
+e sobra sempre lugar pra mais alguém.
+Na saída, Vó Zélia traz marmita
+e o mesmo aviso que ela sempre tem:
 
 [Refrão]
-Portão de ferro range na entrada
-Cheiro de laranja e leite quente
-Oswaldo risca a palavra cruzada
-E Zélia cobra o pote da gente
+Traz meu pote de volta, diz a vó,
+e eu entendo o que ela quer dizer:
+o pote é desculpa pra eu voltar,
+e eu sempre volto pra devolver.
 
 [Verso 2]
-Na sala os dois dão bronca na novela
-Como se a tela pudesse escutar
-Eu me despeço olhando pra janela
-E a vó já traz marmita pra levar
-Traz meu pote de volta, ela ri
-E eu volto sempre pra ficar aqui
+Na sala, os dois dão bronca na novela
+como se a tela pudesse escutar,
+e no intervalo o vô assovia
+a valsa do tempo de namorar.
 
 [Refrão]
-Portão de ferro range na entrada
-Cheiro de laranja e leite quente
-Oswaldo risca a palavra cruzada
-E Zélia cobra o pote da gente
+Traz meu pote de volta, diz a vó,
+e eu entendo o que ela quer dizer:
+o pote é desculpa pra eu voltar,
+e eu sempre volto pra devolver.
+
+[Ponte]
+Já perdi a conta de quanto pote
+atravessou comigo esse portão.
+Vai cheio de bolo e volta lavado,
+e o portão range a mesma canção.
+
+[Refrão]
+Traz meu pote de volta, diz a vó,
+e eu entendo o que ela quer dizer:
+o pote é desculpa pra eu voltar,
+e eu sempre volto pra devolver.
 ```
 
 ## amizade: Bora resolver no espetinho
 
 Estilo: Forró pé de serra
+Arranjo: Forró pé de serra cearense em ritmo de xote, alegre e dançante, clima de calçada em noite de sábado. Sanfona em primeiro plano, zabumba marcando e triângulo constante, com violão de base discreto. Andamento por volta de 100 BPM. Voz masculina nordestina, aberta e brincalhona, de quem canta em roda de amigos. No verso a sanfona responde a voz, no pré-refrão a zabumba cresce, o refrão vem cheio com coro de amigos, a ponte tem breque com só sanfona e voz, e o último refrão fecha em coro com floreio de sanfona e triângulo. Pronúncia do português do Brasil com sotaque cearense, dicção clara.
 
 ### Conversa
 
@@ -491,37 +680,56 @@ Estilo: Forró pé de serra
 
 ```
 [Verso 1]
-Quinze anos na mesma calçada
-Dois chinelos na rua virando gol
-Pneu furado no meio da estrada
-Chuva descendo depois do sol
-Empurrando a magrela, cantando alto
-Dois moleques donos do asfalto
+Quinze anos de parceria, Guga,
+desde a trave de chinelo no chão,
+desde o pneu que furou na chuva
+e a gente empurrando, cantando baião.
+
+[Pré-refrão]
+E todo aperto que a vida trouxe,
+fosse namoro, fosse conta ou patrão,
+tu escutava, coçava a cabeça
+e resolvia com a mesma lição:
 
 [Refrão]
-Bora resolver isso no espetinho
-No meio-fio até o dono fechar
-Fica o carregador, meu vizinho
-Que a cadeira aqui vai te esperar
+Bora resolver isso no espetinho,
+no meio-fio até o dono fechar.
+Não tem aperto que resista, Guga,
+a um sábado inteiro de conversar.
 
 [Verso 2]
-Mala pronta, trabalho em outro chão
-Fortaleza fica com metade de ti
-Quando apertar a saudade, irmão
-A sanfona toca do jeito daqui
-Muda o endereço, mas não muda o laço
-Na primeira folga eu te cobro o abraço
+Agora tu chega com essa notícia,
+mala pronta, emprego noutra cidade,
+e pela primeira vez no meio-fio
+o espetinho não resolve a saudade.
+O dono recolhe as cadeiras,
+a gente fica mais um tempo em pé,
+tu disfarça mexendo no celular,
+eu digo que é fumaça no olho, né.
 
 [Refrão]
-Bora resolver isso no espetinho
-No meio-fio até o dono fechar
-Fica o carregador, meu vizinho
-Que a cadeira aqui vai te esperar
+Bora resolver isso no espetinho,
+no meio-fio até o dono fechar.
+Não tem aperto que resista, Guga,
+a um sábado inteiro de conversar.
+
+[Ponte]
+Pode levar meu carregador, Guga,
+que esse aí nunca foi devolvido,
+mas deixa o celular carregado,
+que sábado eu ligo, tá prometido.
+
+[Refrão]
+Bora resolver isso no espetinho,
+no meio-fio até o dono fechar.
+Não tem aperto que resista, Guga,
+a um sábado inteiro de conversar.
 ```
 
 ## criancas: Espera, tô numa missão
 
-Estilo: Baião infantil alegre
+Estilo: Marchinha infantil
+Arranjo: Marchinha infantil de carnaval em dois por quatro, alegre e saltitante, boa para marchar pela sala. Metais leves (trompete e trombone) fazendo as respostas, caixa e bumbo de fanfarra, pandeiro e chocalho, com violão de base. Andamento por volta de 120 BPM. Voz feminina jovem e brincalhona, com coro infantil respondendo no refrão. Verso com caixa na ponta dos pés, pré-refrão crescendo com caixa rufando, refrão de fanfarra completa com coro de crianças, ponte com breque engraçado e último refrão em festa, terminando com um apito e um acorde curto dos metais. Pronúncia do português do Brasil, dicção clara e bem articulada, fácil de criança cantar junto.
 
 ### Conversa
 
@@ -538,30 +746,44 @@ Estilo: Baião infantil alegre
 
 ```
 [Verso 1]
-Lupa amarela descendo a escada
-Seguindo formiga lá na calçada
-Nina bombeira salva o sofá
-Ninguém segura quando ela vai lá
-Na hora do almoço já tem lugar
-Pro sapo Joca poder jantar
+Lá vem a Nina, abre caminho,
+capa vermelha feita de toalha,
+bota de chuva no sol quentinho,
+bombeira de bicho, ninguém atrapalha!
+
+[Pré-refrão]
+Com a lupa amarela na calçada
+ela procura formiga perdida,
+e o sapo Joca, de um olho só,
+vai de ajudante nessa corrida.
 
 [Refrão]
-Espera, mamãe, tô numa missão
-Com o sapo Joca na minha mão
-Capa de toalha no corredor
-Bota de chuva mesmo no calor
+Espera, mamãe, tô numa missão!
+Tem formiguinha perdida no chão.
+Capa no vento, sapo do lado,
+a Nina bombeira tá de plantão!
 
 [Verso 2]
-Cinco aninhos de pura invenção
-Toalha vermelha virando avião
-A água do banho pode esperar
-Que ainda tem urso pra resgatar
-Riso que acorda a quadra inteira
-Nina correndo, nossa brincadeira
+Na hora do almoço tem cadeira
+pro sapo Joca, verdinho, sentar.
+Ele tem um olho só, mas já sabe
+tudinho que a Nina vai aprontar.
 
 [Refrão]
-Espera, mamãe, tô numa missão
-Com o sapo Joca na minha mão
-Capa de toalha no corredor
-Bota de chuva mesmo no calor
+Espera, mamãe, tô numa missão!
+Tem formiguinha perdida no chão.
+Capa no vento, sapo do lado,
+a Nina bombeira tá de plantão!
+
+[Ponte]
+Quando a mamãe chama pro banho,
+a Nina coça o nariz e diz que sim:
+tem missão nova lá no chuveiro,
+o Joca tá sujo de terra e capim!
+
+[Refrão]
+Espera, mamãe, tô numa missão!
+Tem formiguinha perdida no chão.
+Capa no vento, sapo do lado,
+a Nina bombeira tá de plantão!
 ```
