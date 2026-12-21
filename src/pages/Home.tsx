@@ -1,10 +1,11 @@
 import React, { useState, useEffect } from "react";
-import { ChevronRight, Play, Pause } from "lucide-react";
+import { ChevronRight } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { useNavigate } from "react-router-dom";
 import MobileFrame from "../components/MobileFrame";
 import { useAuth } from "../contexts/AuthContext";
-import { usePlayer } from "../contexts/PlayerContext";
+import ExampleCard from "../components/ExampleCard";
+import { exampleSongs } from "../data/examples";
 
 const IllustrationChat = () => (
   <svg viewBox="0 0 44 44" fill="none" xmlns="http://www.w3.org/2000/svg" className="w-7 h-7">
@@ -62,35 +63,10 @@ const featureItems = [
   },
 ];
 
-const exampleSongs = [
-  {
-    id: 1,
-    title: "Bodas de Diamante",
-    genre: "Bossa Nova",
-    story: "Homenagem aos avós pelos 60 anos de união",
-    audioUrl: "/assets/examples/bodas_de_diamante.mp3"
-  },
-  {
-    id: 2,
-    title: "Amor de Faculdade",
-    genre: "Pop Rock",
-    story: "Canção para o namorado, celebrando a formatura",
-    audioUrl: "/assets/examples/amor_de_faculdade.mp3"
-  },
-  {
-    id: 3,
-    title: "O Sertanejo do Paizão",
-    genre: "Sertanejo",
-    story: "Música animada para o pai pelos 60 anos",
-    audioUrl: "/assets/examples/sertanejo-do-paizao.mp3"
-  },
-];
-
 export default function Home() {
   const [currentStepIndex, setCurrentStepIndex] = useState(0);
   const navigate = useNavigate();
   const { user } = useAuth();
-  const player = usePlayer();
 
   useEffect(() => {
     const interval = setInterval(() => {
@@ -116,10 +92,10 @@ export default function Home() {
         exit={{ opacity: 0, y: -15 }}
         className="flex-1 flex flex-col min-h-0 bg-white"
       >
-        <div className="flex-1 overflow-y-auto scrollbar-none px-5 pb-2 space-y-6 lg:space-y-4 flex flex-col justify-center lg:justify-start lg:pt-5">
+        <div className="flex-1 overflow-y-auto scrollbar-none px-5 pb-2 space-y-6 lg:space-y-5 flex flex-col justify-start pt-6 lg:pt-8">
           <div className="px-2 text-center space-y-1.5">
-            <h1 className="text-xl font-bold text-gray-900 leading-tight">
-              Uma música personalizada para quem você ama, por R$ 1,00
+            <h1 className="text-2xl font-extrabold text-gray-950 leading-tight tracking-tight text-balance">
+              Uma música personalizada para quem você ama, por <span className="whitespace-nowrap">R$ 1,00</span>
             </h1>
             <p className="text-sm text-gray-500 leading-relaxed">
               Conte a história no chat e receba uma música feita para essa pessoa. Ou ganhe uma grátis ao indicar um amigo.
@@ -179,46 +155,14 @@ export default function Home() {
             </div>
           </div>
 
-          <div className="space-y-3">
-            <p className="text-[11px] pt-30 font-semibold text-gray-400 tracking-wide text-center">
-              Escuta estas criações:
-            </p>
-            <div className="space-y-2.5">
-              {exampleSongs.map((song) => (
-                <div key={song.id} className="bg-gray-50 border border-gray-100 rounded-xl p-3 flex items-center gap-3">
-                  <button
-                    onClick={() => {
-                      const isCurrent = player.currentTrack?.orderId === String(song.id)
-                      if (isCurrent) {
-                        player.togglePlay()
-                      } else {
-                        player.playTrack({
-                          orderId: String(song.id),
-                          title: song.title,
-                          artistName: "1Música (exemplo)",
-                          src: song.audioUrl
-                        })
-                      }
-                    }}
-                    className="w-10 h-10 rounded-full bg-[#FF5A5F] text-white flex items-center justify-center hover:scale-105 active:scale-95 transition-all cursor-pointer shrink-0"
-                  >
-                    {player.currentTrack?.orderId === String(song.id) && player.isPlaying ? (
-                      <Pause className="w-3.5 h-3.5 fill-white" />
-                    ) : (
-                      <Play className="w-3.5 h-3.5 fill-white ml-0.5" />
-                    )}
-                  </button>
-                  <div className="flex-1 min-w-0 text-left">
-                    <p className="text-sm font-bold text-gray-900 truncate">{song.title}</p>
-                    <p className="text-[10px] text-gray-400">{song.genre} · {song.story}</p>
-                  </div>
-                  <span className="shrink-0 text-[10px] text-gray-500 font-medium bg-gray-100 rounded-full px-2 py-0.5">
-                    Exemplo
-                  </span>
-                </div>
-              ))}
-            </div>
-          </div>
+          <section aria-labelledby="ouca" className="space-y-3">
+            <h2 id="ouca" className="text-base font-bold text-gray-900 text-center">
+              Ouça antes de criar
+            </h2>
+            {exampleSongs.map((song) => (
+              <ExampleCard key={song.id} song={song} />
+            ))}
+          </section>
         </div>
 
         <div className="shrink-0 px-6 pt-3 pb-5 space-y-4 lg:space-y-6 border-t border-gray-100 bg-white flex flex-col items-center">
@@ -226,7 +170,7 @@ export default function Home() {
             onClick={handleStart}
             className="w-full max-w-xs bg-[#FF5A5F] hover:bg-[#e04f53] text-white font-bold py-4 px-4 rounded-2xl shadow-lg shadow-[#FF5A5F]/15 flex items-center justify-center gap-2 text-sm tracking-wide transition-all cursor-pointer"
           >
-            {user ? "Continuar Criação" : "Criar música"}
+            {user ? "Continuar criação" : "Criar música por R$ 1,00"}
             <ChevronRight className="w-5 h-5" />
           </button>
 

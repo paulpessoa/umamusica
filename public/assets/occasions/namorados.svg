@@ -1,0 +1,80 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 260" fill="none">
+  <title>Ilustração acolhedora para presente de Dia dos Namorados</title>
+
+  <!-- Fundo orgânico suave -->
+  <path d="M80 194C54 162 62 104 104 76C146 48 214 44 268 64C320 84 346 128 334 174C322 214 274 226 212 226C150 226 102 222 80 194Z" fill="#FFF4F2"/>
+  <circle cx="200" cy="98" r="38" fill="#FFE4E4"/>
+  <circle cx="102" cy="126" r="22" fill="#FFE4E4"/>
+  <circle cx="302" cy="116" r="20" fill="#FFE4E4"/>
+
+  <!-- Linha de apoio -->
+  <path d="M68 218H332" stroke="#FFD0D0" stroke-width="4" stroke-linecap="round"/>
+
+  <!-- Cartão musical / envelope discreto ao fundo -->
+  <g>
+    <rect x="160" y="138" width="80" height="58" rx="8" fill="#FFE4E4" stroke="#FFB0B2" stroke-width="2"/>
+    <path d="M164 146L200 172L236 146" stroke="#FFB0B2" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+
+  <!-- Caneca esquerda (branca com detalhe coral) -->
+  <g>
+    <!-- Alça esquerda -->
+    <path d="M118 164H108C101 164 96 170 96 178C96 186 101 192 108 192H118" stroke="#111827" stroke-width="2.4" stroke-linecap="round"/>
+    <path d="M118 169H110C105 169 102 173 102 178C102 183 105 187 110 187H118" stroke="#FFD0D0" stroke-width="3" stroke-linecap="round"/>
+
+    <!-- Corpo -->
+    <path d="M118 154H180V192C180 205 170 216 156 216H142C128 216 118 205 118 192V154Z" fill="#FFFFFF" stroke="#111827" stroke-width="2.4" stroke-linejoin="round"/>
+    <rect x="120" y="164" width="58" height="8" fill="#FFE4E4"/>
+    <circle cx="149" cy="190" r="9" fill="#FFF4F2"/>
+    <path d="M149 195C149 195 142 190.5 142 186.5C142 184.3 143.8 182.8 145.8 182.8C147.2 182.8 148.4 183.6 149 184.8C149.6 183.6 150.8 182.8 152.2 182.8C154.2 182.8 156 184.3 156 186.5C156 190.5 149 195 149 195Z" fill="#FF5A5F"/>
+  </g>
+
+  <!-- Caneca direita (coral com detalhe branco) -->
+  <g>
+    <!-- Alça direita -->
+    <path d="M282 164H292C299 164 304 170 304 178C304 186 299 192 292 192H282" stroke="#111827" stroke-width="2.4" stroke-linecap="round"/>
+    <path d="M282 169H290C295 169 298 173 298 178C298 183 295 187 290 187H282" stroke="#FFB0B2" stroke-width="3" stroke-linecap="round"/>
+
+    <!-- Corpo -->
+    <path d="M220 154H282V192C282 205 272 216 258 216H244C230 216 220 205 220 192V154Z" fill="#FF5A5F" stroke="#111827" stroke-width="2.4" stroke-linejoin="round"/>
+    <rect x="222" y="164" width="58" height="8" fill="#e04f53"/>
+    <circle cx="251" cy="190" r="9" fill="#e04f53"/>
+    <path d="M251 195C251 195 244 190.5 244 186.5C244 184.3 245.8 182.8 247.8 182.8C249.2 182.8 250.4 183.6 251 184.8C251.6 183.6 252.8 182.8 254.2 182.8C256.2 182.8 258 184.3 258 186.5C258 190.5 251 195 251 195Z" fill="#FFFFFF"/>
+  </g>
+
+  <!-- Dois fones de ouvido compartilhados na frente das canecas -->
+  <g>
+    <path d="M188 212C194 222 206 222 212 212" stroke="#111827" stroke-width="2.2" stroke-linecap="round"/>
+    <circle cx="185" cy="208" r="6" fill="#FFB0B2" stroke="#111827" stroke-width="2"/>
+    <circle cx="215" cy="208" r="6" fill="#FFFFFF" stroke="#111827" stroke-width="2"/>
+  </g>
+
+  <!-- Vapor entrelaçado e coração discreto ao centro -->
+  <g>
+    <path d="M152 142C152 126 168 122 176 112" stroke="#FFB0B2" stroke-width="2.6" stroke-linecap="round"/>
+    <path d="M248 142C248 126 232 122 224 112" stroke="#FFB0B2" stroke-width="2.6" stroke-linecap="round"/>
+
+    <!-- Coração discreto central -->
+    <circle cx="200" cy="96" r="22" fill="#FFFFFF"/>
+    <path d="M200 110C200 110 184 99.5 184 90.5C184 85.8 187.8 82 192.4 82C195.6 82 198.4 83.8 200 86.4C201.6 83.8 204.4 82 207.6 82C212.2 82 216 85.8 216 90.5C216 99.5 200 110 200 110Z" fill="#FF5A5F"/>
+  </g>
+
+  <!-- Notas musicais e detalhes -->
+  <g>
+    <!-- Dupla colcheia à esquerda -->
+    <path d="M124 96V64L148 58V88" stroke="#FF5A5F" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M124 72L148 66" stroke="#FF5A5F" stroke-width="3.2" stroke-linecap="round"/>
+    <ellipse cx="118" cy="98" rx="6.5" ry="4.8" transform="rotate(-16 118 98)" fill="#FF5A5F"/>
+    <ellipse cx="142" cy="90" rx="6.5" ry="4.8" transform="rotate(-16 142 90)" fill="#FF5A5F"/>
+
+    <!-- Nota simples à direita -->
+    <path d="M268 92V62L282 66" stroke="#e04f53" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+    <ellipse cx="262" cy="94" rx="6.5" ry="4.8" transform="rotate(-16 262 94)" fill="#e04f53"/>
+
+    <!-- Pontos decorativos -->
+    <circle cx="168" cy="54" r="3.5" fill="#FFB0B2"/>
+    <circle cx="236" cy="56" r="3" fill="#FFD0D0"/>
+    <circle cx="308" cy="144" r="3.5" fill="#FFB0B2"/>
+    <circle cx="88" cy="152" r="3" fill="#FFD0D0"/>
+  </g>
+</svg>

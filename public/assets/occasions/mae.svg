@@ -1,0 +1,115 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 260" fill="none">
+  <title>Ilustração acolhedora para presente de Dia das Mães</title>
+
+  <!-- Fundo orgânico suave -->
+  <path d="M84 198C56 170 60 112 96 82C132 52 192 44 248 56C304 68 346 106 338 158C332 196 296 222 246 226C190 230 114 228 84 198Z" fill="#FFF4F2"/>
+  <circle cx="294" cy="96" r="36" fill="#FFE4E4"/>
+  <circle cx="112" cy="112" r="24" fill="#FFE4E4"/>
+
+  <!-- Linha de apoio -->
+  <path d="M68 218H332" stroke="#FFD0D0" stroke-width="4" stroke-linecap="round"/>
+
+  <!-- Vaso com flores (esquerda) -->
+  <g>
+    <!-- Caules e folhas -->
+    <path d="M122 162C118 136 108 118 98 104" stroke="#111827" stroke-width="2.2" stroke-linecap="round"/>
+    <path d="M128 160C130 132 132 108 134 86" stroke="#111827" stroke-width="2.2" stroke-linecap="round"/>
+    <path d="M134 162C142 140 152 126 164 114" stroke="#111827" stroke-width="2.2" stroke-linecap="round"/>
+    <path d="M116 144C102 142 94 134 94 126C104 126 114 132 118 142Z" fill="#FFB0B2"/>
+    <path d="M136 138C148 136 158 128 160 120C148 120 140 126 136 138Z" fill="#FFB0B2"/>
+
+    <!-- Flor esquerda -->
+    <g transform="translate(96 98)">
+      <circle cx="0" cy="-9" r="7" fill="#FFB0B2"/>
+      <circle cx="9" cy="-2" r="7" fill="#FFB0B2"/>
+      <circle cx="5" cy="8" r="7" fill="#FFB0B2"/>
+      <circle cx="-6" cy="8" r="7" fill="#FFB0B2"/>
+      <circle cx="-9" cy="-2" r="7" fill="#FFB0B2"/>
+      <circle cx="0" cy="0" r="5" fill="#FF5A5F"/>
+    </g>
+
+    <!-- Flor central (maior) -->
+    <g transform="translate(134 82)">
+      <circle cx="0" cy="-11" r="8.5" fill="#FF5A5F"/>
+      <circle cx="11" cy="-3" r="8.5" fill="#FF5A5F"/>
+      <circle cx="7" cy="9" r="8.5" fill="#FF5A5F"/>
+      <circle cx="-7" cy="9" r="8.5" fill="#FF5A5F"/>
+      <circle cx="-11" cy="-3" r="8.5" fill="#FF5A5F"/>
+      <circle cx="0" cy="0" r="6" fill="#FFF4F2"/>
+    </g>
+
+    <!-- Flor direita -->
+    <g transform="translate(164 110)">
+      <circle cx="0" cy="-8" r="6" fill="#FFFFFF" stroke="#FFB0B2" stroke-width="1.5"/>
+      <circle cx="8" cy="-2" r="6" fill="#FFFFFF" stroke="#FFB0B2" stroke-width="1.5"/>
+      <circle cx="5" cy="7" r="6" fill="#FFFFFF" stroke="#FFB0B2" stroke-width="1.5"/>
+      <circle cx="-5" cy="7" r="6" fill="#FFFFFF" stroke="#FFB0B2" stroke-width="1.5"/>
+      <circle cx="-8" cy="-2" r="6" fill="#FFFFFF" stroke="#FFB0B2" stroke-width="1.5"/>
+      <circle cx="0" cy="0" r="4.5" fill="#e04f53"/>
+    </g>
+
+    <!-- Vaso -->
+    <path d="M106 164H148L154 202C155 210 148 216 140 216H114C106 216 99 210 100 202L106 164Z" fill="#FFD0D0" stroke="#111827" stroke-width="2.2" stroke-linejoin="round"/>
+    <rect x="102" y="158" width="50" height="9" rx="4.5" fill="#FFB0B2" stroke="#111827" stroke-width="2.2"/>
+    <path d="M110 184H144" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round"/>
+  </g>
+
+  <!-- Fita cassete (centro) -->
+  <g>
+    <rect x="150" y="150" width="108" height="66" rx="10" fill="#FF5A5F" stroke="#111827" stroke-width="2.4"/>
+    <rect x="160" y="158" width="88" height="36" rx="5" fill="#FFFFFF"/>
+    <rect x="160" y="158" width="88" height="10" rx="4" fill="#FFE4E4"/>
+    <!-- Visor central -->
+    <rect x="174" y="172" width="60" height="16" rx="8" fill="#111827"/>
+    <circle cx="188" cy="180" r="5" fill="#FFFFFF"/>
+    <circle cx="188" cy="180" r="2" fill="#FF5A5F"/>
+    <circle cx="220" cy="180" r="5" fill="#FFFFFF"/>
+    <circle cx="220" cy="180" r="2" fill="#FF5A5F"/>
+    <rect x="197" y="176" width="14" height="8" rx="2" fill="#FFD0D0"/>
+    <!-- Base trapezoidal da fita -->
+    <path d="M172 216L178 201H230L236 216H172Z" fill="#e04f53" stroke="#111827" stroke-width="2" stroke-linejoin="round"/>
+    <circle cx="188" cy="209" r="2.2" fill="#FFF4F2"/>
+    <circle cx="220" cy="209" r="2.2" fill="#FFF4F2"/>
+  </g>
+
+  <!-- Xícara quentinha (direita) -->
+  <g>
+    <!-- Vapor suave -->
+    <path d="M276 138C272 130 280 122 276 114" stroke="#FFB0B2" stroke-width="2.5" stroke-linecap="round"/>
+    <path d="M290 134C286 125 294 117 290 108" stroke="#FF5A5F" stroke-width="2.5" stroke-linecap="round"/>
+    <path d="M304 138C300 130 308 122 304 114" stroke="#FFD0D0" stroke-width="2.5" stroke-linecap="round"/>
+
+    <!-- Alça -->
+    <path d="M316 160H324C331 160 335 166 335 174C335 182 331 188 324 188H315" stroke="#111827" stroke-width="2.4" stroke-linecap="round"/>
+    <path d="M316 165H323C327 165 330 169 330 174C330 179 327 183 323 183H315" stroke="#FFB0B2" stroke-width="3" stroke-linecap="round"/>
+
+    <!-- Corpo da xícara -->
+    <path d="M262 152H318V186C318 201 306 212 290 212C274 212 262 201 262 186V152Z" fill="#FFFFFF" stroke="#111827" stroke-width="2.4" stroke-linejoin="round"/>
+    <path d="M264 162H316" stroke="#FFE4E4" stroke-width="5"/>
+
+    <!-- Coração discreto na xícara -->
+    <path d="M290 192C290 192 279 185 279 178C279 174.5 281.8 172 285 172C287.2 172 289 173.2 290 175C291 173.2 292.8 172 295 172C298.2 172 301 174.5 301 178C301 185 290 192 290 192Z" fill="#FF5A5F"/>
+
+    <!-- Pires -->
+    <rect x="254" y="210" width="72" height="7" rx="3.5" fill="#FFE4E4" stroke="#111827" stroke-width="2.2"/>
+  </g>
+
+  <!-- Notas musicais e detalhes -->
+  <g>
+    <!-- Dupla colcheia -->
+    <path d="M204 92V58L230 52V84" stroke="#FF5A5F" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M204 66L230 60" stroke="#FF5A5F" stroke-width="3.2" stroke-linecap="round"/>
+    <ellipse cx="198" cy="94" rx="7" ry="5" transform="rotate(-16 198 94)" fill="#FF5A5F"/>
+    <ellipse cx="224" cy="86" rx="7" ry="5" transform="rotate(-16 224 86)" fill="#FF5A5F"/>
+
+    <!-- Nota simples -->
+    <path d="M262 82V54L274 58" stroke="#e04f53" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+    <ellipse cx="256" cy="84" rx="6" ry="4.5" transform="rotate(-16 256 84)" fill="#e04f53"/>
+
+    <!-- Pontos decorativos -->
+    <circle cx="172" cy="64" r="3.5" fill="#FFB0B2"/>
+    <circle cx="246" cy="44" r="3" fill="#FFD0D0"/>
+    <circle cx="318" cy="84" r="4" fill="#FFB0B2"/>
+    <circle cx="80" cy="144" r="3" fill="#FFD0D0"/>
+  </g>
+</svg>
