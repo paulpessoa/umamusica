@@ -59,8 +59,8 @@ export const occasions: Record<string, Occasion> = {
         "Dona Cida, em mim você ficou",
       ],
     },
-    exampleId: 1,
-    exampleLabel: "Exemplo real, feito para outra ocasião",
+    exampleId: 101,
+    exampleLabel: "Exemplo feito no 1Música, história fictícia",
     faq: [
       faqLetra,
       {
@@ -94,8 +94,8 @@ export const occasions: Record<string, Occasion> = {
         "O que eu quebrei pela décima vez",
       ],
     },
-    exampleId: 3,
-    exampleLabel: "Exemplo real",
+    exampleId: 102,
+    exampleLabel: "Exemplo feito no 1Música, história fictícia",
     faq: [
       faqLetra,
       {
@@ -129,8 +129,8 @@ export const occasions: Record<string, Occasion> = {
         "E sonho de creme pro nosso café",
       ],
     },
-    exampleId: 2,
-    exampleLabel: "Exemplo real",
+    exampleId: 103,
+    exampleLabel: "Exemplo feito no 1Música, história fictícia",
     faq: [
       faqLetra,
       {
@@ -164,8 +164,8 @@ export const occasions: Record<string, Occasion> = {
         "Com a carteira na mão ela sorriu",
       ],
     },
-    exampleId: 3,
-    exampleLabel: "Exemplo real",
+    exampleId: 104,
+    exampleLabel: "Exemplo feito no 1Música, história fictícia",
     faq: [
       faqLetra,
       {
@@ -199,8 +199,8 @@ export const occasions: Record<string, Occasion> = {
         "E a mesa cheia vira o Natal",
       ],
     },
-    exampleId: 1,
-    exampleLabel: "Exemplo real, feito para outra ocasião",
+    exampleId: 105,
+    exampleLabel: "Exemplo feito no 1Música, história fictícia",
     faq: [
       faqLetra,
       {
@@ -234,8 +234,8 @@ export const occasions: Record<string, Occasion> = {
         "Um sim que começa e nunca acaba",
       ],
     },
-    exampleId: 1,
-    exampleLabel: "Exemplo real, feito para outra ocasião",
+    exampleId: 106,
+    exampleLabel: "Exemplo feito no 1Música, história fictícia",
     faq: [
       faqLetra,
       {
@@ -269,8 +269,8 @@ export const occasions: Record<string, Occasion> = {
         "Lucas formado, enfim chegou aqui",
       ],
     },
-    exampleId: 2,
-    exampleLabel: "Exemplo real, feito para outra ocasião",
+    exampleId: 107,
+    exampleLabel: "Exemplo feito no 1Música, história fictícia",
     faq: [
       faqLetra,
       {
@@ -304,8 +304,8 @@ export const occasions: Record<string, Occasion> = {
         "E o ano novo entra de primeira",
       ],
     },
-    exampleId: 1,
-    exampleLabel: "Exemplo real, feito para outra ocasião",
+    exampleId: 108,
+    exampleLabel: "Exemplo feito no 1Música, história fictícia",
     faq: [
       faqLetra,
       {
@@ -339,8 +339,8 @@ export const occasions: Record<string, Occasion> = {
         "Pro seu Heitor poder descansar",
       ],
     },
-    exampleId: 1,
-    exampleLabel: "Exemplo real, feito para outra ocasião",
+    exampleId: 109,
+    exampleLabel: "Exemplo feito no 1Música, história fictícia",
     faq: [
       faqLetra,
       {
@@ -374,8 +374,8 @@ export const occasions: Record<string, Occasion> = {
         "E Zélia cobra o pote da gente",
       ],
     },
-    exampleId: 1,
-    exampleLabel: "Exemplo real de homenagem aos avós",
+    exampleId: 110,
+    exampleLabel: "Exemplo feito no 1Música, história fictícia",
     faq: [
       faqLetra,
       {
@@ -409,8 +409,8 @@ export const occasions: Record<string, Occasion> = {
         "Que a cadeira aqui vai te esperar",
       ],
     },
-    exampleId: 2,
-    exampleLabel: "Exemplo real, feito para outra ocasião",
+    exampleId: 111,
+    exampleLabel: "Exemplo feito no 1Música, história fictícia",
     faq: [
       faqLetra,
       {
@@ -444,8 +444,8 @@ export const occasions: Record<string, Occasion> = {
         "Bota de chuva mesmo no calor",
       ],
     },
-    exampleId: 3,
-    exampleLabel: "Exemplo real, feito para outra ocasião",
+    exampleId: 112,
+    exampleLabel: "Exemplo feito no 1Música, história fictícia",
     faq: [
       faqLetra,
       {

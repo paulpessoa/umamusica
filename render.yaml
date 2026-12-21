@@ -58,7 +58,7 @@ services:
       - key: RATE_LIMIT_ENABLED
         value: "true"
       - key: DAILY_AI_COST_LIMIT_BRL
-        value: "0.05"
+        value: "0.30"
       - key: ALLOW_SIMULATED_PAYMENT
         value: "FALSE"
       # Músicas ganhas por indicação usam a Lyria de verdade (FALSE = demo)

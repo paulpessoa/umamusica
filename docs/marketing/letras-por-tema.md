@@ -115,12 +115,12 @@ Estilo: Indie pop acústico
 
 ```
 [Verso 1]
-Apê pequeno, vento na vidraça
-Curitiba esfria antes de escurecer
-Na porta da geladeira você desenha sem graça
-Um bilhete torto só pra eu rir ao ler
-O arroz empapa, mas você chama de risoto
-Meu resmungão, eu te amo desse jeito solto
+Curitiba marca oito graus na janela
+Beto chega e larga a mochila no corredor
+Na geladeira um recado em caneta amarela
+Diz que o risoto é arroz, mas é feito com amor
+Eu finjo que acredito na panela
+E raspo o fundo pedindo, por favor
 
 [Refrão]
 Põe o pé gelado aqui, vem cá
@@ -129,12 +129,12 @@ Com a Fumaça no nosso sofá
 E sonho de creme pro nosso café
 
 [Verso 2]
-Sábado cedo a gente desce a calçada
-Mão no bolso até a padaria da esquina
-Um ano inteiro de louça acumulada
-E a coberta virando nossa rotina
-Se a chuva bate, a casa fica inteira
-Beto, você é minha escolha verdadeira
+Sábado a gata acorda antes das sete
+E pisa no seu rosto pedindo ração
+Você levanta torto, resmunga e promete
+Que hoje a louça não fica de montão
+Volta da padaria com o saco quentinho
+E eu guardo o seu lado no nosso colchão
 
 [Refrão]
 Põe o pé gelado aqui, vem cá

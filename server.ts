@@ -515,7 +515,7 @@ async function logCost(params: {
 const RATE_LIMIT_ENABLED =
   (process.env.RATE_LIMIT_ENABLED || "true").toLowerCase() === "true"
 const DAILY_AI_COST_LIMIT_BRL = parseFloat(
-  process.env.DAILY_AI_COST_LIMIT_BRL || "0.05"
+  process.env.DAILY_AI_COST_LIMIT_BRL || "0.30"
 )
 const USD_TO_BRL = parseFloat(process.env.USD_TO_BRL || "5.5")
 const WHISPER_COST_PER_CALL_BRL = parseFloat(
@@ -1804,7 +1804,7 @@ app.post("/api/chat", enforceAICostLimit, async (req, res) => {
       .eq("key", key)
       .single()
     const currentCost = cacheRow && cacheRow.value ? parseFloat(cacheRow.value) : 0
-    const limitBRL = parseFloat(process.env.DAILY_AI_COST_LIMIT_BRL || "0.05")
+    const limitBRL = DAILY_AI_COST_LIMIT_BRL
 
     if (currentCost + estimatedCostBRL > limitBRL) {
       console.warn(`[Chat] Custo estimado (R$ ${estimatedCostBRL.toFixed(4)}) estouraria o teto de R$ ${limitBRL}. Bloqueando.`)
@@ -1883,10 +1883,16 @@ Instruções:
       }
     ]
 
-    const chatContents = limitedMessages.map((m: any) => ({
-      role: m.sender === "user" ? "user" : "model",
-      parts: [{ text: m.text }]
-    }))
+    // sem mensagens vazias e sem dois turnos seguidos do mesmo lado
+    const chatContents: { role: string; parts: { text: string }[] }[] = []
+    for (const m of limitedMessages as any[]) {
+      const text = String(m.text || "").trim()
+      if (!text) continue
+      const role = m.sender === "user" ? "user" : "model"
+      const last = chatContents[chatContents.length - 1]
+      if (last?.role === role) last.parts.push({ text })
+      else chatContents.push({ role, parts: [{ text }] })
+    }
 
     const response = await generateContentWithFallback({
       contents: chatContents,
@@ -2048,6 +2054,9 @@ app.post(
           ]
         })
         transcript = result.text?.trim() || ""
+        if (/^\(?vazio\)?[.!]?$/i.test(transcript)) transcript = ""
+        // resposta vazia também tenta a reserva, se houver
+        if (!transcript && process.env.GROQ_API_KEY) throw new Error("transcrição vazia")
       } catch (geminiError: any) {
         const groqApiKey = process.env.GROQ_API_KEY
         if (!groqApiKey) throw geminiError
