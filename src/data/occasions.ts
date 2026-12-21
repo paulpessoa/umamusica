@@ -210,4 +210,74 @@ export const occasions: Record<string, Occasion> = {
       faqIA,
     ],
   },
+  casamento: {
+    slug: "casamento",
+    path: "/musica-para-casamento",
+    title: "Música personalizada para casamento e bodas, por R$ 1,00 | 1Música",
+    description:
+      "Uma música com a história do casal para casamento, noivado ou bodas. Conte no chat, revise a letra e receba por e-mail. R$ 1,00 via Pix ou grátis ao indicar um amigo.",
+    h1: "A história do casal, em música",
+    tagline: "Conte como tudo começou. Vira canção.",
+    giftTag: "Para os noivos",
+    hero: {
+      src: "/assets/occasions/hero-casamento.webp",
+      fallback: "/assets/occasions/casamento.svg",
+      alt: "Duas alianças, um pequeno buquê, um convite em branco e fones vermelhos",
+    },
+    chat: ["Eles se conheceram dividindo um guarda-chuva.", "Até hoje discutem quem disse 'eu te amo' primeiro."],
+    lyric: {
+      title: "Guarda-chuva",
+      lines: [
+        "Começou debaixo da chuva",
+        "um guarda-chuva pra dois",
+        "quem falou primeiro, amor",
+        "a gente resolve depois",
+      ],
+    },
+    exampleId: 1,
+    exampleLabel: "Exemplo real, feito para outra ocasião",
+    faq: [
+      faqLetra,
+      {
+        q: "Como o casal recebe a música?",
+        a: "A música chega no seu e-mail com um link para ouvir, baixar e compartilhar pelo WhatsApp.",
+      },
+      faqIA,
+    ],
+  },
+  formatura: {
+    slug: "formatura",
+    path: "/musica-para-formatura",
+    title: "Música personalizada de formatura, por R$ 1,00 | 1Música",
+    description:
+      "Celebre a formatura com uma música feita a partir da história de quem se forma. Conte no chat, revise a letra e receba por e-mail. R$ 1,00 via Pix ou grátis ao indicar um amigo.",
+    h1: "O diploma virou música",
+    tagline: "Conte o caminho até aqui. Vira canção.",
+    giftTag: "Parabéns, formado!",
+    hero: {
+      src: "/assets/occasions/hero-formatura.webp",
+      fallback: "/assets/occasions/formatura.svg",
+      alt: "Capelo, canudo de diploma, caderno e fones vermelhos",
+    },
+    chat: ["Estudava no ônibus, voltando do trabalho.", "A mãe guardou o primeiro caderno até hoje."],
+    lyric: {
+      title: "No ônibus das onze",
+      lines: [
+        "No ônibus das onze e pouco",
+        "o livro aberto no colo",
+        "cada página, um passo",
+        "hoje o diploma é nosso",
+      ],
+    },
+    exampleId: 2,
+    exampleLabel: "Exemplo real, feito para outra ocasião",
+    faq: [
+      faqLetra,
+      {
+        q: "Como a pessoa recebe a música?",
+        a: "A música chega no seu e-mail com um link para ouvir, baixar e compartilhar pelo WhatsApp.",
+      },
+      faqIA,
+    ],
+  },
 }

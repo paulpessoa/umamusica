@@ -26,7 +26,7 @@ function Phone({ occasion }: { occasion: Occasion }) {
           ) : (
             <img
               src={coverOk ? occasion.hero.src : occasion.hero.fallback}
-              onError={() => (coverOk ? setCoverOk(false) : setCoverGone(true))}
+              onError={() => (coverOk && occasion.hero.fallback ? setCoverOk(false) : setCoverGone(true))}
               alt=""
               className={`h-full w-full ${coverOk ? "object-cover object-[75%_55%] scale-[1.25]" : "object-contain p-3"}`}
             />

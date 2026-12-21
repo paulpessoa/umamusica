@@ -90,7 +90,7 @@ export default function GiftPlayer({
           ) : (
           <img
             src={coverOk ? cover : coverFallback}
-            onError={() => (coverOk ? setCoverOk(false) : setCoverGone(true))}
+            onError={() => (coverOk && coverFallback ? setCoverOk(false) : setCoverGone(true))}
             alt=""
             className={`h-full w-full ${coverOk ? "object-cover object-[78%_60%] scale-[1.35]" : "object-contain p-2"}`}
           />

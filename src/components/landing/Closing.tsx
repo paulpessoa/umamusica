@@ -4,10 +4,11 @@ import type { Occasion } from "../../data/occasions"
 import CtaLink, { focusRing } from "./CtaLink"
 import { BrandMark } from "./LandingHeader"
 
-export function PriceCall({ occasion }: { occasion: Occasion }) {
+export function PriceCall({ occasion }: { occasion: Pick<Occasion, "hero"> }) {
   return (
     <section aria-labelledby="preco" className="px-3 sm:px-5 lg:px-8">
       <div className="relative mx-auto max-w-6xl overflow-hidden rounded-[36px] bg-[#FF5A5F] px-7 py-14 text-white lg:px-16 lg:py-20">
+        {occasion.hero.fallback && (
         <img
           src={occasion.hero.fallback}
           onError={(e) => (e.currentTarget.style.visibility = "hidden")}
@@ -15,6 +16,7 @@ export function PriceCall({ occasion }: { occasion: Occasion }) {
           aria-hidden="true"
           className="pointer-events-none absolute -bottom-6 -right-10 w-[300px] opacity-20 [filter:brightness(0)_invert(1)] sm:w-[380px] lg:right-6 lg:w-[460px]"
         />
+        )}
         <div className="relative">
           <h2 id="preco" className="font-display font-bold leading-[0.9] tracking-[-0.05em]">
             <span data-price className="block text-[4.6rem] sm:text-[6rem] lg:text-[8.5rem]">R$ 1,00</span>
