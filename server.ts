@@ -469,8 +469,8 @@ async function logErrorAndNotify(
   return ticketId
 }
 
-// Cost per song — used to monitor revenue (R$ 1,00) vs spend (Lyria ~R$ 0,20).
-const LYRIA_API_COST = parseFloat(process.env.LYRIA_API_COST || "0.20")
+// Cost per song — US$ 0,08 (Lyria 3 Pro) a R$ 5,68; revise se o dólar mudar.
+const LYRIA_API_COST = parseFloat(process.env.LYRIA_API_COST || "0.46")
 
 // Lightweight cost logger. Writes to the `cost_logs` table (non-fatal on error).
 // Captures token usage from the chat/compose LLM calls and the flat API cost
@@ -524,12 +524,12 @@ const WHISPER_COST_PER_CALL_BRL = parseFloat(
 // Preços por 1.000.000 de tokens (USD)
 const TOKEN_PRICES_USD = {
   groq: {
-    input: parseFloat(process.env.GROQ_INPUT_COST_USD || "0.05"),
-    output: parseFloat(process.env.GROQ_OUTPUT_COST_USD || "0.08")
+    input: parseFloat(process.env.GROQ_INPUT_COST_USD || "0.075"),
+    output: parseFloat(process.env.GROQ_OUTPUT_COST_USD || "0.30")
   },
   gemini: {
-    input: parseFloat(process.env.GEMINI_INPUT_COST_USD || "0.075"),
-    output: parseFloat(process.env.GEMINI_OUTPUT_COST_USD || "0.30")
+    input: parseFloat(process.env.GEMINI_INPUT_COST_USD || "0.25"),
+    output: parseFloat(process.env.GEMINI_OUTPUT_COST_USD || "1.50")
   }
 }
 
@@ -805,24 +805,24 @@ async function enforceAICostLimit(
 const PREFER_GROQ = true
 
 // ─── Google Gemini model (single, good cost-benefit) ─────────
-// "gemini-3.8-flash-lite" never existed on the Gemini API — every Gemini
-// call was silently failing and falling through to Groq, and logCost kept
-// recording that invalid name regardless of which provider actually ran.
-// "gemini-2.0-flash-lite" is a real, current, low-cost model id.
-const GEMINI_CHAT_MODEL = "gemini-2.0-flash-lite"
+// 2026-12: gemini-2.0-flash-lite foi desligado em 01/06/2026; o substituto
+// oficial é gemini-3.1-flash-lite. GEMINI_CHAT_MODEL no ambiente sobrepõe,
+// para a próxima descontinuação não exigir mudança de código.
+const GEMINI_CHAT_MODEL = process.env.GEMINI_CHAT_MODEL || "gemini-3.1-flash-lite"
 
-// Legacy/deprecated Gemini names → map to the single current model
+// Nomes antigos ou inexistentes → modelo atual
 const DEPRECATED_GEMINI_MODELS: Record<string, string> = {
   "gemini-1.5-flash": GEMINI_CHAT_MODEL,
   "gemini-1.5-pro": GEMINI_CHAT_MODEL,
   "gemini-2.0-flash": GEMINI_CHAT_MODEL,
+  "gemini-2.0-flash-lite": GEMINI_CHAT_MODEL,
   "gemini-3.8-flash-lite": GEMINI_CHAT_MODEL,
-  "gemini-3.8-flash": GEMINI_CHAT_MODEL,
-  "gemini-3.1-flash-lite": GEMINI_CHAT_MODEL
+  "gemini-3.8-flash": GEMINI_CHAT_MODEL
 }
 
 // ─── Groq model (single, best cost-benefit for chat) ─────────
-const GROQ_CHAT_MODEL = "llama-3.1-8b-instant"
+// llama-3.1-8b-instant foi desligado pela Groq em 16/08/2026.
+const GROQ_CHAT_MODEL = process.env.GROQ_CHAT_MODEL || "openai/gpt-oss-20b"
 
 // Normalize: replace any deprecated/legacy model name with the current equivalent
 function normalizeGeminiModel(model: string): string {
@@ -867,6 +867,8 @@ async function callGroq(params: {
     temperature: params.config?.temperature ?? 0.8,
     max_tokens: 2048
   }
+  // gpt-oss raciocina antes de responder; baixo esforço segura custo e latência
+  if (model.startsWith("openai/gpt-oss")) body.reasoning_effort = "low"
   // If the caller asked for JSON, enable Groq's JSON mode
   if (params.config?.responseMimeType === "application/json") {
     body.response_format = { type: "json_object" }
