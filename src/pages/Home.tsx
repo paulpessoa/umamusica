@@ -242,6 +242,10 @@ export default function Home() {
                 Música para pais
               </a>
               <span>·</span>
+              <a href="/musica-para-namorados" className="underline hover:text-gray-600 transition-colors cursor-pointer">
+                Música para namorados
+              </a>
+              <span>·</span>
               <a href="/faq" className="underline hover:text-gray-600 transition-colors cursor-pointer">
                 Perguntas Frequentes
               </a>

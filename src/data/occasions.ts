@@ -97,4 +97,48 @@ export const occasions: Record<string, Occasion> = {
       },
     ],
   },
+  namorados: {
+    slug: "namorados",
+    path: "/musica-para-namorados",
+    title: "Música personalizada para o Dia dos Namorados, por R$ 1,00 | 1Música",
+    description:
+      "Presenteie quem você namora com uma música feita a partir da história de vocês. Conte no chat, revise a letra e receba por e-mail. R$ 1,00 via Pix ou grátis ao indicar um amigo.",
+    h1: "Uma música para quem você ama, com a história do casal",
+    intro:
+      "Conte no chat como vocês se conheceram, o que só vocês dois entendem e o que você quer dizer agora. A letra nasce dessas respostas, você revisa antes de pagar e recebe a música por e-mail. Custa R$ 1,00 via Pix, ou sai de graça quando você indica um amigo.",
+    questionsTitle: "O chat pergunta coisas como",
+    questions: [
+      "Como vocês se conheceram, e quem puxou conversa primeiro?",
+      "Que apelido ou piada só vocês dois entendem?",
+      "Qual lugar, comida ou música lembra vocês?",
+      "Qual foi o momento em que você percebeu que era para valer?",
+      "O que você quer prometer ou agradecer a essa pessoa?",
+    ],
+    faq: [
+      {
+        q: "Preciso saber escrever letra ou ser músico?",
+        a: "Não. O chat faz perguntas simples sobre a pessoa e a história de vocês. Você só responde, por texto ou por voz.",
+      },
+      {
+        q: "Serve para noivado, casamento ou bodas?",
+        a: "Sim. Conte no chat qual é a ocasião e a data que importa para vocês, e a letra parte disso.",
+      },
+      {
+        q: "Posso mudar a letra?",
+        a: "Pode. A letra aparece para revisão antes de você pagar, e você ajusta o que quiser.",
+      },
+      {
+        q: "Quanto custa?",
+        a: "R$ 1,00 via Pix por música. Quando você indica um amigo e ele cria a conta pelo seu link, vocês dois ganham uma música grátis.",
+      },
+      {
+        q: "Como a pessoa recebe a música?",
+        a: "A música chega no seu e-mail, com um link para ouvir, baixar e compartilhar pelo WhatsApp. Você pode mandar o link ou ouvir juntos.",
+      },
+      {
+        q: "A música é feita por inteligência artificial?",
+        a: "Sim. A letra e o áudio são gerados por IA a partir do que você conta. Não é uma gravação de estúdio com voz de cantor profissional.",
+      },
+    ],
+  },
 }
