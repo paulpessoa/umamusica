@@ -2287,6 +2287,9 @@ app.post("/api/orders/:id/generate-pix", async (req, res) => {
               payment_method_id: "pix",
               payer: { email: order.email },
               external_reference: id,
+              ...(process.env.API_URL?.startsWith("https://") && {
+                notification_url: `${process.env.API_URL}/api/webhook/mercadopago`
+              }),
               date_of_expiration: expiresAt.toISOString()
             })
           }
@@ -2404,6 +2407,17 @@ app.get("/api/orders/:id", async (req, res) => {
 
     if (!isOwner) {
       return res.status(403).json({ error: "Acesso proibido" })
+    }
+
+    // A tela de pagamento consulta esta rota: pergunta ao Mercado Pago também,
+    // para não depender só do webhook.
+    if (
+      order.status === "pending_payment" &&
+      isRealMercadoPagoPayment(order.payment_id)
+    ) {
+      settleMercadoPagoPaymentIfApproved(order.payment_id, "[Order poll]").catch(
+        (e) => console.error("[Order poll] Payment check failed:", e?.message || e)
+      )
     }
 
     // Never expose the internal storage path to the client.
@@ -2577,6 +2591,20 @@ app.post("/api/orders/:id/apply-coupon", async (req, res) => {
       const isMPPayment = isRealMercadoPagoPayment(orderData.payment_id)
       const mpToken = process.env.ML_TOKEN || process.env.ML_TOKEN_TEST
       if (isMPPayment && mpToken) {
+        // Pix já pago (webhook atrasado ou perdido): o cupom não pode
+        // sobrescrever o pagamento, senão o cliente recebe a música demo.
+        if (
+          await settleMercadoPagoPaymentIfApproved(
+            orderData.payment_id,
+            "[Coupon]"
+          )
+        ) {
+          return res.json({
+            success: true,
+            status: "paid",
+            message: "Seu Pix já foi confirmado. O cupom não foi usado."
+          })
+        }
         try {
           console.log(
             `[Coupon] Cancelling Mercado Pago payment ${orderData.payment_id} since coupon was applied...`
@@ -2714,7 +2742,8 @@ async function settleMercadoPagoPaymentIfApproved(
 
   if (updatedRows && updatedRows.length > 0) {
     console.log(`${logPrefix} Order ${externalRef} paid! Starting composition...`)
-    await processComposeLyrics(externalRef).catch((e) =>
+    // Sem await: quem chama (cupom, Pix, consulta do pedido) não espera a letra.
+    processComposeLyrics(externalRef).catch((e) =>
       console.error("Auto-compose error:", e)
     )
     return true
@@ -2805,7 +2834,10 @@ async function generateLyriaForOrder(
       localFileName = "amor_de_faculdade.mp3"
     }
 
+    // public/ é onde os exemplos ficam no repositório; o Render builda só a API,
+    // então dist/assets/examples não existe lá.
     const possiblePaths = [
+      path.join(process.cwd(), "public", "assets", "examples", localFileName),
       path.join(process.cwd(), "assets", "examples", localFileName),
       path.join(process.cwd(), "dist", "assets", "examples", localFileName),
       path.join(process.cwd(), "src", "assets", "examples", localFileName)
@@ -2827,7 +2859,12 @@ async function generateLyriaForOrder(
           contentType: "audio/mpeg",
           upsert: true
         })
-      if (!uploadError) audioStoragePath = filePath
+      if (uploadError) {
+        throw new Error(`Storage upload failed: ${uploadError.message}`)
+      }
+      audioStoragePath = filePath
+    } else {
+      throw new Error(`Example audio not found: ${localFileName}`)
     }
   } else {
     // Real transaction: Call Google Lyria.
