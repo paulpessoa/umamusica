@@ -166,6 +166,7 @@ export default function App() {
             <Route path="/convite/:code" element={<Invite />} />
             <Route path="/musica-para-mae" element={<OccasionPage occasionKey="mae" />} />
             <Route path="/musica-para-pai" element={<OccasionPage occasionKey="pai" />} />
+            <Route path="/musica-para-namorados" element={<OccasionPage occasionKey="namorados" />} />
             <Route path="/termos" element={<Terms />} />
             <Route path="/privacidade" element={<Privacy />} />
             <Route path="*" element={<NotFound />} />
