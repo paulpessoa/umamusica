@@ -13,6 +13,11 @@ const TILES: { key: string; name: string; layout: string }[] = [
   { key: "natal", name: "Natal", layout: "aspect-[4/5] lg:aspect-auto" },
   { key: "casamento", name: "Casamento", layout: "aspect-[4/5] lg:aspect-auto lg:col-span-2" },
   { key: "formatura", name: "Formatura", layout: "aspect-[4/5] lg:aspect-auto lg:col-span-2" },
+  { key: "ano-novo", name: "Ano Novo", layout: "aspect-[4/5] lg:aspect-auto" },
+  { key: "bebe", name: "Bebê", layout: "aspect-[4/5] lg:aspect-auto" },
+  { key: "avos", name: "Avós", layout: "aspect-[4/5] lg:aspect-auto" },
+  { key: "amizade", name: "Amizade", layout: "aspect-[4/5] lg:aspect-auto" },
+  { key: "criancas", name: "Crianças", layout: "col-span-2 aspect-[16/9] lg:aspect-auto lg:col-span-4" },
 ]
 
 function Tile({ path, src, name, layout }: { path: string; src: string; name: string; layout: string }) {
