@@ -152,7 +152,11 @@ const FREE_SONGS_REAL_AUDIO =
 
 function shouldUseRealLyria(paymentId?: string) {
   if (isRealMercadoPagoPayment(paymentId)) return true
-  return FREE_SONGS_REAL_AUDIO && !!paymentId?.startsWith("bonus_balance_")
+  return (
+    FREE_SONGS_REAL_AUDIO &&
+    (!!paymentId?.startsWith("bonus_balance_") ||
+      !!paymentId?.startsWith("coupon_"))
+  )
 }
 
 // Generate a referral code that doesn't collide with an existing one.
