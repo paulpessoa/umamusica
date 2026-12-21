@@ -233,7 +233,7 @@ export default function MobileFrame({
   return (
     <div
       id="mobile-frame-container"
-      className="min-h-screen bg-white flex items-stretch selection:bg-[#FF5A5F] selection:text-white font-sans text-gray-800 antialiased overflow-x-hidden"
+      className="min-h-screen bg-white flex items-stretch selection:bg-[#FF5A5F] selection:text-white font-sans text-gray-800 antialiased overflow-x-clip"
     >
       <div className="flex flex-col lg:flex-row w-full min-h-screen bg-white overflow-visible">
         {/* LEFT BRAND PANEL */}
@@ -349,7 +349,7 @@ export default function MobileFrame({
 
           <div
             id="phone-frame"
-            className="relative w-full flex-1 flex flex-col overflow-hidden transition-all duration-300 min-h-0"
+            className="relative w-full flex-1 flex flex-col overflow-clip transition-all duration-300 min-h-0"
           >
             {/* Header */}
             <header

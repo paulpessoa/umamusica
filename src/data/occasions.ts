@@ -13,11 +13,14 @@ export interface Occasion {
   image: { src: string; alt: string }
   /** id em data/examples.ts; só quando há exemplo real da ocasião */
   exampleId?: number
+  exampleHeading?: string
 }
 
 export const occasions: Record<string, Occasion> = {
   mae: {
     slug: "mae",
+    exampleId: 1,
+    exampleHeading: "Ouça um exemplo de homenagem aos avós",
     image: { src: "/assets/occasions/mae.svg", alt: "Xícara, flores e notas musicais" },
     path: "/musica-para-mae",
     title: "Música personalizada para o Dia das Mães, por R$ 1,00 | 1Música",

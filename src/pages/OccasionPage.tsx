@@ -3,6 +3,7 @@ import { ChevronRight } from "lucide-react"
 import { Navigate, useNavigate } from "react-router-dom"
 import MobileFrame from "../components/MobileFrame"
 import { useAuth } from "../contexts/AuthContext"
+import { usePlayer } from "../contexts/PlayerContext"
 import { motion } from "motion/react"
 import ExampleCard from "../components/ExampleCard"
 import OccasionAside from "../components/OccasionAside"
@@ -23,6 +24,7 @@ export default function OccasionPage({ occasionKey }: { occasionKey: string }) {
   const occasion = occasions[occasionKey]
   const navigate = useNavigate()
   const { user } = useAuth()
+  const { currentTrack } = usePlayer()
 
   usePageMeta({
     title: occasion?.title ?? "",
@@ -57,7 +59,7 @@ export default function OccasionPage({ occasionKey }: { occasionKey: string }) {
             {example && (
               <section aria-labelledby="ouvir" className="space-y-3">
                 <h2 id="ouvir" className="text-base font-bold text-gray-900">
-                  Ouça um exemplo
+                  {occasion.exampleHeading ?? "Ouça um exemplo"}
                 </h2>
                 <ExampleCard song={example} />
               </section>
@@ -127,7 +129,11 @@ export default function OccasionPage({ occasionKey }: { occasionKey: string }) {
           </div>
         </div>
 
-        <div className="shrink-0 px-6 pt-3 pb-5 border-t border-gray-100 bg-white flex flex-col items-center gap-2">
+        <div
+          className={`shrink-0 sticky z-20 px-6 pt-3 pb-4 border-t border-gray-100 bg-white flex flex-col items-center gap-2 ${
+            currentTrack ? "bottom-[68px]" : "bottom-0"
+          }`}
+        >
           <p className="text-xs text-gray-600">Você revisa a letra antes de pagar.</p>
           <button
             onClick={handleStart}
