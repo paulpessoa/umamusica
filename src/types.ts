@@ -22,6 +22,7 @@ export interface SongMetadata {
   tempo: string
   vibe: string
   artistName: string
+  arrangement?: string
   keyMemories: string[]
   dedicatedTo: string
   // Consistency guardrail: preserved across lyric edits so the audio keeps
