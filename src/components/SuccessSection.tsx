@@ -189,6 +189,7 @@ export default function SuccessSection({
   useEffect(() => {
     if (order) {
       if (
+        order.status === "lyrics_review" ||
         order.status === "completed" ||
         order.status === "failed" ||
         order.status === "failed_safety"
@@ -240,12 +241,12 @@ export default function SuccessSection({
   }, [order])
 
   useEffect(() => {
-    if (!order || order.status !== "processing") return
+    if (!order || (order.status !== "processing" && order.status !== "paid")) return
     const timer = setInterval(() => {
       setLoadingStep((prev: number) => (prev + 1) % loadingPhrases.length)
-    }, 4500)
+    }, 3500)
     return () => clearInterval(timer)
-  }, [order, loadingPhrases.length])
+  }, [order?.status, loadingPhrases.length])
 
   // Step 1 (post-payment): compose the lyrics draft WITHOUT generating audio.
   const composeLyrics = async () => {
@@ -378,16 +379,25 @@ export default function SuccessSection({
   return (
     <div className="flex-1 overflow-y-auto px-5 py-6 space-y-6 scrollbar-thin scrollbar-thumb-gray-200 bg-white">
       <AnimatePresence mode="wait">
-        {order.status === "processing" || order.status === "paid" ? (
+        {order.status === "processing" ||
+        order.status === "paid" ||
+        (order.status === "lyrics_review" &&
+          !editedLyrics.trim() &&
+          !order.song_metadata?.lyrics) ? (
           <motion.div
             key="processing"
             initial={{ opacity: 0, scale: 0.95 }}
             animate={{ opacity: 1, scale: 1 }}
             exit={{ opacity: 0, scale: 0.95 }}
-            className="h-full flex flex-col justify-center items-center text-center space-y-8 py-12 px-2"
+            className="h-full flex flex-col justify-center items-center text-center space-y-7 py-12 px-2"
           >
-            {/* Rotating square with random instruments */}
+            {/* Rotating square with pulsing halo and instruments */}
             <div className="relative w-32 h-32 flex items-center justify-center">
+              <motion.div
+                animate={{ scale: [1, 1.22, 1], opacity: [0.35, 0.08, 0.35] }}
+                transition={{ repeat: Infinity, duration: 2.4, ease: "easeInOut" }}
+                className="absolute inset-0 rounded-3xl bg-[#FF5A5F]"
+              />
               {/* Rotating square */}
               <motion.div
                 animate={{ rotate: 360 }}
@@ -395,19 +405,53 @@ export default function SuccessSection({
                 className="absolute inset-0 rounded-2xl bg-[#FF5A5F] shadow-md shadow-[#FF5A5F]/20"
               />
 
-              {/* Static instrument icon in center */}
-              <div className="relative z-10 w-16 h-16 flex items-center justify-center text-white">
+              {/* Instrument icon in center */}
+              <motion.div
+                key={currentInstrumentIndex}
+                initial={{ scale: 0.8, opacity: 0 }}
+                animate={{ scale: 1, opacity: 1 }}
+                transition={{ duration: 0.25 }}
+                className="relative z-10 w-16 h-16 flex items-center justify-center text-white"
+              >
                 {instruments[currentInstrumentIndex].icon}
-              </div>
+              </motion.div>
             </div>
 
-            <div className="space-y-3">
+            {/* Equalizer bars */}
+            <div className="flex items-end justify-center gap-1.5 h-6" aria-hidden="true">
+              {[0, 0.18, 0.35, 0.12, 0.28].map((delay, i) => (
+                <motion.span
+                  key={i}
+                  className="w-1.5 rounded-full bg-[#FF5A5F]/80"
+                  animate={{ height: ["6px", "22px", "9px", "18px", "6px"] }}
+                  transition={{
+                    repeat: Infinity,
+                    duration: 1.1,
+                    delay,
+                    ease: "easeInOut"
+                  }}
+                />
+              ))}
+            </div>
+
+            <div className="space-y-2.5">
               <h3 className="font-bold text-lg text-gray-900">
-                Sua canção está sendo composta!
+                {order.status === "paid"
+                  ? "Escrevendo a letra da sua música!"
+                  : "Sua canção está sendo composta!"}
               </h3>
-              <p className="text-xs text-[#FF5A5F] font-semibold font-mono tracking-wide">
-                {loadingPhrases[loadingStep]}
-              </p>
+              <AnimatePresence mode="wait">
+                <motion.p
+                  key={loadingStep}
+                  initial={{ opacity: 0, y: 6 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -6 }}
+                  transition={{ duration: 0.25 }}
+                  className="text-xs text-[#FF5A5F] font-semibold font-mono tracking-wide min-h-[1.25rem]"
+                >
+                  {loadingPhrases[loadingStep]}
+                </motion.p>
+              </AnimatePresence>
               <p className="text-[11px] text-gray-500 max-w-xs leading-relaxed">
                 Em menos de um minuto...
               </p>
