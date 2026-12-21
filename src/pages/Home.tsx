@@ -23,18 +23,19 @@ const generic = {
 const featured = FEATURED ? occasions[FEATURED] : undefined
 const home = featured ?? generic
 
-// Capa e etiqueta de cada exemplo real, de acordo com a história da música.
+// Exemplos da Home: a música da campanha em destaque no topo e mais duas abaixo.
+// Histórias fictícias, feitas no próprio 1Música.
 const covers: Record<number, { cover: string; tag: string }> = {
-  3: { cover: "/assets/occasions/hero-pai.webp", tag: "Para você, pai" },
-  2: { cover: "/assets/occasions/hero-namorados.webp", tag: "Para você, amor" },
-  1: { cover: "/assets/occasions/hero-casamento.webp", tag: "Para os avós" },
+  108: { cover: "/assets/occasions/hero-ano-novo.webp", tag: "Feliz ano novo" },
+  101: { cover: "/assets/occasions/hero-mae.webp", tag: "Para você, mãe" },
+  102: { cover: "/assets/occasions/hero-pai.webp", tag: "Para você, pai" },
 }
 
-function Example({ index }: { index: number }) {
-  const song = exampleSongs[index]
+function Example({ id }: { id: number }) {
+  const song = exampleSongs.find((s) => s.id === id)
   if (!song) return null
   const c = covers[song.id] ?? { cover: "", tag: "Exemplo" }
-  return <GiftPlayer song={song} cover={c.cover} coverFallback="" giftTag={c.tag} label="Exemplo real" />
+  return <GiftPlayer song={song} cover={c.cover} coverFallback="" giftTag={c.tag} label="Exemplo feito no 1Música" />
 }
 
 export default function Home() {
@@ -54,7 +55,7 @@ export default function Home() {
         style={{ paddingBottom: currentTrack ? MINI_PLAYER_HEIGHT + 8 : undefined }}
       >
         <main>
-          <Hero occasion={home} gift={<Example index={0} />} account />
+          <Hero occasion={home} gift={<Example id={108} />} account />
 
           {/* os outros dois exemplos reais */}
           <section aria-labelledby="ouca" className="bg-[#FBF1EA]">
@@ -66,8 +67,8 @@ export default function Home() {
                 Ouça mais exemplos
               </h2>
               <div className="mt-10 grid gap-5 lg:mt-12 lg:grid-cols-2 lg:gap-6">
-                <Example index={1} />
-                <Example index={2} />
+                <Example id={101} />
+                <Example id={102} />
               </div>
             </div>
           </section>
