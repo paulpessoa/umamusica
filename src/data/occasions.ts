@@ -280,4 +280,179 @@ export const occasions: Record<string, Occasion> = {
       faqIA,
     ],
   },
+  "ano-novo": {
+    slug: "ano-novo",
+    path: "/musica-para-ano-novo",
+    title: "Música personalizada de Ano Novo, por R$ 1,00 | 1Música",
+    description:
+      "Uma música personalizada de Ano Novo, feita a partir da sua história. Conte no chat, revise a letra e receba por e-mail. R$ 1,00 via Pix ou grátis ao indicar um amigo.",
+    h1: "O seu ano, em uma música",
+    tagline: "Conte o que vocês viveram. Vira canção.",
+    giftTag: "Feliz ano novo",
+    hero: {
+      src: "/assets/occasions/hero-ano-novo.webp",
+      fallback: "/assets/occasions/ano-novo.svg",
+      alt: "Duas taças, luzes quentes, confetes dourados e fones vermelhos",
+    },
+    chat: ["Foi o ano em que a gente mudou de cidade.", "A virada vai ser na laje, como sempre."],
+    lyric: {
+      title: "Na laje outra vez",
+      lines: [
+        "Teve caixa de mudança",
+        "teve medo e teve abraço",
+        "à meia-noite na laje",
+        "a gente brinda o que passou",
+      ],
+    },
+    exampleId: 1,
+    exampleLabel: "Exemplo real, feito para outra ocasião",
+    faq: [
+      faqLetra,
+      {
+        q: "Como a música chega?",
+        a: "A música chega no seu e-mail com um link para ouvir, baixar e compartilhar pelo WhatsApp.",
+      },
+      faqIA,
+    ],
+  },
+  bebe: {
+    slug: "bebe",
+    path: "/musica-para-bebe",
+    title: "Música personalizada para nascimento de bebê, por R$ 1,00 | 1Música",
+    description:
+      "Uma música personalizada para nascimento de bebê, feita a partir da sua história. Conte no chat, revise a letra e receba por e-mail. R$ 1,00 via Pix ou grátis ao indicar um amigo.",
+    h1: "A primeira música de quem chegou",
+    tagline: "Conte a espera. Vira canção.",
+    giftTag: "Bem-vindo, bebê",
+    hero: {
+      src: "/assets/occasions/hero-bebe.webp",
+      fallback: "/assets/occasions/bebe.svg",
+      alt: "Manta clara, sapatinhos de tricô, chocalho de madeira e fones vermelhos",
+    },
+    chat: ["A gente esperou três anos por ela.", "O irmão escolheu o nome."],
+    lyric: {
+      title: "Seu nome",
+      lines: [
+        "Três anos te esperando",
+        "a casa guardando lugar",
+        "seu irmão disse o nome",
+        "e tudo aprendeu a chamar",
+      ],
+    },
+    exampleId: 1,
+    exampleLabel: "Exemplo real, feito para outra ocasião",
+    faq: [
+      faqLetra,
+      {
+        q: "Como os pais recebem a música?",
+        a: "A música chega no seu e-mail com um link para ouvir, baixar e compartilhar pelo WhatsApp.",
+      },
+      faqIA,
+    ],
+  },
+  avos: {
+    slug: "avos",
+    path: "/musica-para-avos",
+    title: "Música personalizada para os avós, por R$ 1,00 | 1Música",
+    description:
+      "Uma música personalizada para os avós, feita a partir da sua história. Conte no chat, revise a letra e receba por e-mail. R$ 1,00 via Pix ou grátis ao indicar um amigo.",
+    h1: "A história dos avós, em música",
+    tagline: "Conte as lembranças. Vira canção.",
+    giftTag: "Para os avós",
+    hero: {
+      src: "/assets/occasions/hero-avos.webp",
+      fallback: "/assets/occasions/avos.svg",
+      alt: "Álbum antigo, óculos de leitura, xícara de chá, novelo de lã e fones vermelhos",
+    },
+    chat: ["Vó guarda bala no bolso do avental.", "Vô conta a mesma história e a gente ri."],
+    lyric: {
+      title: "Bala no avental",
+      lines: [
+        "Tem bala no seu avental",
+        "tem causo que o vô repete",
+        "a gente ri de novo igual",
+        "que é pra ele não parar",
+      ],
+    },
+    exampleId: 1,
+    exampleLabel: "Exemplo real de homenagem aos avós",
+    faq: [
+      faqLetra,
+      {
+        q: "Como eles recebem a música?",
+        a: "A música chega no seu e-mail com um link para ouvir, baixar e compartilhar pelo WhatsApp.",
+      },
+      faqIA,
+    ],
+  },
+  amizade: {
+    slug: "amizade",
+    path: "/musica-para-amizade",
+    title: "Música personalizada para amigos, por R$ 1,00 | 1Música",
+    description:
+      "Uma música personalizada para amigos, feita a partir da sua história. Conte no chat, revise a letra e receba por e-mail. R$ 1,00 via Pix ou grátis ao indicar um amigo.",
+    h1: "Uma música para a amizade de vocês",
+    tagline: "Conte os rolês. Vira canção.",
+    giftTag: "Para a amizade",
+    hero: {
+      src: "/assets/occasions/hero-amizade.webp",
+      fallback: "/assets/occasions/amizade.svg",
+      alt: "Três canecas, fichas de jogo, pulseiras de fio e fones vermelhos",
+    },
+    chat: ["A gente se conheceu na fila do bandejão.", "Ela sempre chega atrasada, com pão de queijo."],
+    lyric: {
+      title: "Fila do bandejão",
+      lines: [
+        "Começou numa fila comprida",
+        "e uma bandeja na mão",
+        "você sempre atrasada",
+        "com pão de queijo e perdão",
+      ],
+    },
+    exampleId: 2,
+    exampleLabel: "Exemplo real, feito para outra ocasião",
+    faq: [
+      faqLetra,
+      {
+        q: "Como a pessoa recebe a música?",
+        a: "A música chega no seu e-mail com um link para ouvir, baixar e compartilhar pelo WhatsApp.",
+      },
+      faqIA,
+    ],
+  },
+  criancas: {
+    slug: "criancas",
+    path: "/musica-para-criancas",
+    title: "Música personalizada para o Dia das Crianças, por R$ 1,00 | 1Música",
+    description:
+      "Uma música personalizada para o Dia das Crianças, feita a partir da sua história. Conte no chat, revise a letra e receba por e-mail. R$ 1,00 via Pix ou grátis ao indicar um amigo.",
+    h1: "Uma música com o nome da criança",
+    tagline: "Conte do que ela gosta. Vira canção.",
+    giftTag: "Para a criança",
+    hero: {
+      src: "/assets/occasions/hero-criancas.webp",
+      fallback: "/assets/occasions/criancas.svg",
+      alt: "Blocos de madeira, lápis de cor, avião de papel e fones vermelhos",
+    },
+    chat: ["Ele só dorme com o dinossauro azul.", "Quer ser astronauta e mora de foguete."],
+    lyric: {
+      title: "Dinossauro azul",
+      lines: [
+        "Meu dinossauro é azul",
+        "e voa no meu foguete",
+        "quando a noite apaga a luz",
+        "ele vigia o meu sono",
+      ],
+    },
+    exampleId: 3,
+    exampleLabel: "Exemplo real, feito para outra ocasião",
+    faq: [
+      faqLetra,
+      {
+        q: "Como a família recebe a música?",
+        a: "A música chega no seu e-mail com um link para ouvir, baixar e compartilhar pelo WhatsApp.",
+      },
+      faqIA,
+    ],
+  },
 }

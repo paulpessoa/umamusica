@@ -25,6 +25,7 @@ import Invite from "./pages/Invite"
 import CookieBanner from "./components/CookieBanner"
 import Terms from "./pages/Terms"
 // Landings por ocasião carregam sob demanda: o GSAP fica fora do resto do app.
+import { occasions } from "./data/occasions"
 const OccasionPage = lazy(() => import("./pages/OccasionPage"))
 // A Home usa os mesmos componentes das landings, então também vem sob demanda.
 const Home = lazy(() => import("./pages/Home"))
@@ -166,13 +167,9 @@ export default function App() {
             <Route path="/checkout/:id" element={<CheckoutRoute />} />
             <Route path="/musica/:id" element={<SuccessRoute />} />
             <Route path="/convite/:code" element={<Invite />} />
-            <Route path="/musica-para-mae" element={<Suspense fallback={<div className="min-h-dvh bg-[#FBF1EA]" />}><OccasionPage occasionKey="mae" /></Suspense>} />
-            <Route path="/musica-para-pai" element={<Suspense fallback={<div className="min-h-dvh bg-[#FBF1EA]" />}><OccasionPage occasionKey="pai" /></Suspense>} />
-            <Route path="/musica-para-namorados" element={<Suspense fallback={<div className="min-h-dvh bg-[#FBF1EA]" />}><OccasionPage occasionKey="namorados" /></Suspense>} />
-            <Route path="/musica-para-aniversario" element={<Suspense fallback={<div className="min-h-dvh bg-[#FBF1EA]" />}><OccasionPage occasionKey="aniversario" /></Suspense>} />
-            <Route path="/musica-para-natal" element={<Suspense fallback={<div className="min-h-dvh bg-[#FBF1EA]" />}><OccasionPage occasionKey="natal" /></Suspense>} />
-            <Route path="/musica-para-casamento" element={<Suspense fallback={<div className="min-h-dvh bg-[#FBF1EA]" />}><OccasionPage occasionKey="casamento" /></Suspense>} />
-            <Route path="/musica-para-formatura" element={<Suspense fallback={<div className="min-h-dvh bg-[#FBF1EA]" />}><OccasionPage occasionKey="formatura" /></Suspense>} />
+            {Object.entries(occasions).map(([key, o]) => (
+              <Route key={key} path={o.path} element={<Suspense fallback={<div className="min-h-dvh bg-[#FBF1EA]" />}><OccasionPage occasionKey={key} /></Suspense>} />
+            ))}
             <Route path="/termos" element={<Terms />} />
             <Route path="/privacidade" element={<Privacy />} />
             <Route path="*" element={<NotFound />} />

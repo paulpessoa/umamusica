@@ -2,6 +2,7 @@ import React, { useState } from "react"
 import { Link } from "react-router-dom"
 import { ArrowUpRight } from "lucide-react"
 import { occasions } from "../../data/occasions"
+import { FEATURED } from "../../data/featured"
 import { focusRing } from "./CtaLink"
 
 // Ordem e nome curto de cada ocasião na vitrine. Só aparece o que existe em occasions.ts.
@@ -12,7 +13,12 @@ const TILES: { key: string; name: string; layout: string }[] = [
   { key: "aniversario", name: "Aniversário", layout: "aspect-[4/5] lg:aspect-auto" },
   { key: "natal", name: "Natal", layout: "aspect-[4/5] lg:aspect-auto" },
   { key: "casamento", name: "Casamento", layout: "aspect-[4/5] lg:aspect-auto lg:col-span-2" },
-  { key: "formatura", name: "Formatura", layout: "aspect-[4/5] lg:aspect-auto lg:col-span-2" },
+  { key: "formatura", name: "Formatura", layout: "aspect-[4/5] lg:aspect-auto" },
+  { key: "ano-novo", name: "Ano Novo", layout: "aspect-[4/5] lg:aspect-auto" },
+  { key: "bebe", name: "Bebê", layout: "aspect-[4/5] lg:aspect-auto" },
+  { key: "avos", name: "Avós", layout: "aspect-[4/5] lg:aspect-auto" },
+  { key: "amizade", name: "Amizade", layout: "aspect-[4/5] lg:aspect-auto" },
+  { key: "criancas", name: "Crianças", layout: "col-span-2 aspect-[16/9] lg:aspect-auto lg:col-span-1" },
 ]
 
 function Tile({ path, src, name, layout }: { path: string; src: string; name: string; layout: string }) {
@@ -51,7 +57,18 @@ function Tile({ path, src, name, layout }: { path: string; src: string; name: st
 
 // Vitrine de ocasiões em mosaico: cada cartão leva à landing da ocasião.
 export default function OccasionTiles() {
-  const items = TILES.filter((t) => occasions[t.key])
+  // a campanha em destaque vem primeiro e fica com o cartão grande
+  const big = TILES[0].layout
+  const ordered = FEATURED
+    ? [...TILES].sort((a, b) => Number(b.key === FEATURED) - Number(a.key === FEATURED))
+    : TILES
+  const items = ordered
+    .filter((t) => occasions[t.key])
+    .map((t) => {
+      if (t.key === FEATURED) return { ...t, layout: big }
+      if (FEATURED && t.layout === big) return { ...t, layout: "aspect-[4/5] lg:aspect-auto" }
+      return t
+    })
   return (
     <section aria-labelledby="ocasioes" className="mx-auto max-w-6xl px-5 py-20 lg:px-8 lg:py-28">
       <h2
