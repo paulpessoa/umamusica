@@ -16,6 +16,7 @@ services:
     buildFilter:
       paths:
         - server.ts
+      - email-guard.ts
         - src/types.ts
         - package.json
         - package-lock.json
