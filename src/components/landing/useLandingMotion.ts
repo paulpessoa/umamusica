@@ -91,20 +91,38 @@ export function useLandingMotion(scope: RefObject<HTMLElement | null>, key: stri
           }
 
           // 4. Passos: o traço se desenha.
-          gsap.from(q("[data-steps-line]"), {
-            scaleX: 0,
-            transformOrigin: "left center",
-            ease: "none",
-            scrollTrigger: { trigger: q("[data-steps]")[0], start: "top 80%", end: "center 55%", scrub: 0.5 },
-          })
+          const steps = q("[data-steps]")[0]
+          if (steps) {
+            gsap.from(q("[data-steps-line]"), {
+              scaleX: 0,
+              transformOrigin: "left center",
+              ease: "none",
+              scrollTrigger: { trigger: steps, start: "top 80%", end: "center 55%", scrub: 0.5 },
+            })
+          }
 
           // 5. Preço: o número cresce ao entrar.
-          gsap.from(q("[data-price]"), {
-            scale: 0.86,
-            transformOrigin: "left bottom",
-            ease: "none",
-            scrollTrigger: { trigger: q("[data-price]")[0], start: "top 95%", end: "top 55%", scrub: 0.5 },
-          })
+          const price = q("[data-price]")[0]
+          if (price) {
+            gsap.from(price, {
+              scale: 0.86,
+              transformOrigin: "left bottom",
+              ease: "none",
+              scrollTrigger: { trigger: price, start: "top 95%", end: "top 55%", scrub: 0.5 },
+            })
+          }
+
+          // 6. Vitrine de ocasiões (Home): os cartões sobem em cascata, presos à rolagem.
+          const tiles = q("[data-tile]")
+          if (tiles.length) {
+            gsap.from(tiles, {
+              y: 70,
+              scale: 0.94,
+              ease: "none",
+              stagger: 0.08,
+              scrollTrigger: { trigger: q("[data-tiles]")[0] ?? tiles[0], start: "top 90%", end: "top 30%", scrub: 0.6 },
+            })
+          }
         },
       )
 

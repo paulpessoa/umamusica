@@ -6,7 +6,16 @@ import LandingHeader from "./LandingHeader"
 // Foto em largura total com o assunto à direita. No desktop o texto e o presente
 // ficam na área calma da esquerda; no celular a foto vem depois do título.
 // Sem a foto, usa a ilustração da ocasião sobre o rosa da marca.
-export default function Hero({ occasion, gift }: { occasion: Occasion; gift?: React.ReactNode }) {
+export default function Hero({
+  occasion,
+  gift,
+  account = false,
+}: {
+  occasion: Pick<Occasion, "h1" | "tagline" | "hero">
+  gift?: React.ReactNode
+  /** mostra Menu e Sair para quem já entrou (usado na Home) */
+  account?: boolean
+}) {
   const [photoOk, setPhotoOk] = useState(true)
 
   const photo = photoOk ? (
@@ -28,6 +37,7 @@ export default function Hero({ occasion, gift }: { occasion: Occasion; gift?: Re
         aria-hidden="true"
         className="vinyl absolute -right-[18%] top-1/2 aspect-square w-[78%] -translate-y-1/2 rounded-full opacity-90 lg:-right-[6%] lg:w-[46%]"
       />
+      {occasion.hero.fallback && (
       <img
         src={occasion.hero.fallback}
         onError={(e) => (e.currentTarget.style.visibility = "hidden")}
@@ -36,6 +46,7 @@ export default function Hero({ occasion, gift }: { occasion: Occasion; gift?: Re
         height={260}
         className="absolute bottom-[8%] right-[4%] w-[70%] max-w-[560px] lg:bottom-[14%] lg:w-[44%]"
       />
+      )}
     </div>
   )
 
@@ -49,7 +60,7 @@ export default function Hero({ occasion, gift }: { occasion: Occasion; gift?: Re
         <div className="absolute inset-0 bg-[linear-gradient(90deg,#FBF1EA_0%,rgba(251,241,234,0.92)_30%,rgba(251,241,234,0.35)_52%,rgba(251,241,234,0)_68%)]" />
       </div>
 
-      <LandingHeader />
+      <LandingHeader account={account} />
 
       <div className="mx-auto max-w-6xl px-5 pb-0 pt-6 lg:min-h-[700px] lg:px-8 lg:pb-20 lg:pt-14">
         <div className="max-w-[560px]">

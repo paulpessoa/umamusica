@@ -1,229 +1,82 @@
-import React, { useState, useEffect } from "react";
-import { ChevronRight } from "lucide-react";
-import { motion, AnimatePresence, useReducedMotion } from "motion/react";
-import { useNavigate } from "react-router-dom";
-import MobileFrame from "../components/MobileFrame";
-import { useAuth } from "../contexts/AuthContext";
-import { usePlayer } from "../contexts/PlayerContext";
-import ExampleCard from "../components/ExampleCard";
-import { exampleSongs } from "../data/examples";
+import React, { useRef } from "react"
+import { MotionConfig } from "motion/react"
+import { usePlayer } from "../contexts/PlayerContext"
+import { exampleSongs } from "../data/examples"
+import Hero from "../components/landing/Hero"
+import GiftPlayer from "../components/landing/GiftPlayer"
+import OccasionTiles from "../components/landing/OccasionTiles"
+import Steps from "../components/landing/Steps"
+import { LandingFooter, PriceCall } from "../components/landing/Closing"
+import StickyCta, { MINI_PLAYER_HEIGHT } from "../components/landing/StickyCta"
+import { DISPLAY_FONT } from "../components/landing/LandingHeader"
+import { useLandingMotion } from "../components/landing/useLandingMotion"
 
-const IllustrationChat = () => (
-  <svg viewBox="0 0 44 44" fill="none" xmlns="http://www.w3.org/2000/svg" className="w-7 h-7">
-    <rect x="4" y="6" width="28" height="20" rx="6" fill="#FFE4E4" />
-    <rect x="4" y="6" width="28" height="20" rx="6" stroke="#FF5A5F" strokeWidth="1.5" />
-    <path d="M10 26 L6 32 L14 29" fill="#FFE4E4" stroke="#FF5A5F" strokeWidth="1.5" strokeLinejoin="round" />
-    <path d="M20 11 L20 19 M20 19 C20 20.1 19.1 21 18 21 C16.9 21 16 20.1 16 19 C16 17.9 16.9 17 18 17 C18.7 17 19.4 17.4 19.8 18" stroke="#FF5A5F" strokeWidth="1.5" strokeLinecap="round" />
-    <path d="M20 11 L26 9 L26 14 L20 16" stroke="#FF5A5F" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round" />
-    <circle cx="34" cy="8" r="2.5" fill="#FF5A5F" opacity="0.3" />
-    <circle cx="38" cy="14" r="1.5" fill="#FF5A5F" opacity="0.5" />
-    <path d="M34 3 L34 5 M31.5 5.5 L33 7 M36.5 5.5 L35 7" stroke="#FF5A5F" strokeWidth="1.2" strokeLinecap="round" opacity="0.7" />
-  </svg>
-);
+// Home no mesmo padrão das landings por ocasião. Carregada sob demanda (GSAP fora do pacote principal).
+const home = {
+  h1: "Uma música feita para quem você ama",
+  tagline: "Conte a história no chat. Ela vira canção.",
+  hero: { src: "/assets/occasions/hero-home.webp", fallback: "", alt: "" },
+}
 
-const IllustrationPix = () => (
-  <svg viewBox="0 0 44 44" fill="none" xmlns="http://www.w3.org/2000/svg" className="w-7 h-7">
-    <path d="M22 4 L36 10 L36 24 C36 31 29 38 22 40 C15 38 8 31 8 24 L8 10 Z" fill="#E8F5E9" stroke="#4CAF50" strokeWidth="1.5" strokeLinejoin="round" />
-    <path d="M22 14 L26 18 L22 22 L18 18 Z" fill="#4CAF50" opacity="0.8" />
-    <path d="M16 18 L18 16 L20 18 L18 20 Z" fill="#4CAF50" opacity="0.5" />
-    <path d="M24 18 L26 16 L28 18 L26 20 Z" fill="#4CAF50" opacity="0.5" />
-    <path d="M22 22 L24 24 L22 26 L20 24 Z" fill="#4CAF50" opacity="0.5" />
-    <path d="M17 30 L20 33 L27 26" stroke="#4CAF50" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-  </svg>
-);
+// Capa e etiqueta de cada exemplo real, de acordo com a história da música.
+const covers: Record<number, { cover: string; tag: string }> = {
+  3: { cover: "/assets/occasions/hero-pai.webp", tag: "Para você, pai" },
+  2: { cover: "/assets/occasions/hero-namorados.webp", tag: "Para você, amor" },
+  1: { cover: "/assets/occasions/hero-casamento.webp", tag: "Para os avós" },
+}
 
-const IllustrationDownload = () => (
-  <svg viewBox="0 0 44 44" fill="none" xmlns="http://www.w3.org/2000/svg" className="w-7 h-7">
-    <rect x="10" y="4" width="24" height="36" rx="5" fill="#FFF0F0" stroke="#FF5A5F" strokeWidth="1.5" />
-    <rect x="14" y="8" width="16" height="20" rx="3" fill="white" stroke="#FFD0D0" strokeWidth="1" />
-    <path d="M22 13 L22 20 M22 20 C22 21.1 21.1 22 20 22 C18.9 22 18 21.1 18 20 C18 18.9 18.9 18 20 18 C20.7 18 21.4 18.4 21.8 19" stroke="#FF5A5F" strokeWidth="1.4" strokeLinecap="round" />
-    <path d="M22 13 L26 12 L26 16 L22 17" stroke="#FF5A5F" strokeWidth="1.2" strokeLinecap="round" strokeLinejoin="round" />
-    <path d="M22 31 L22 36 M19 33.5 L22 36 L25 33.5" stroke="#FF5A5F" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
-    <circle cx="22" cy="38.5" r="1" fill="#FFB0B2" />
-  </svg>
-);
-
-const featureItems = [
-  {
-    icon: <IllustrationChat />,
-    title: "Compositor Inteligente",
-    sub1: "Conte a sua história",
-    sub2: "Perguntas fáceis no chat para guiar sua homenagem",
-  },
-  {
-    icon: <IllustrationPix />,
-    title: "Um amigo, uma música",
-    sub1: "Convide 1 amigo e ganhe",
-    sub2: "Vocês dois ganham 1 música grátis, ou pague R$ 1,00 via Pix",
-  },
-  {
-    icon: <IllustrationDownload />,
-    title: "Receba sua música",
-    sub1: "Baixe, ouça e compartilhe",
-    sub2: "Receba no e-mail ou compartilhe o link com quem quiser",
-  },
-];
+function Example({ index }: { index: number }) {
+  const song = exampleSongs[index]
+  if (!song) return null
+  const c = covers[song.id] ?? { cover: "", tag: "Exemplo" }
+  return <GiftPlayer song={song} cover={c.cover} coverFallback="" giftTag={c.tag} label="Exemplo real" />
+}
 
 export default function Home() {
-  const [currentStepIndex, setCurrentStepIndex] = useState(0);
-  const navigate = useNavigate();
-  const { user } = useAuth();
-  const { currentTrack } = usePlayer();
-  const reduceMotion = useReducedMotion();
-
-  useEffect(() => {
-    if (reduceMotion) return;
-    const interval = setInterval(() => {
-      setCurrentStepIndex((prev) => (prev + 1) % 3);
-    }, 3000);
-    return () => clearInterval(interval);
-  }, [reduceMotion]);
-
-  const handleStart = () => {
-    if (user) {
-      navigate("/chat");
-    } else {
-      navigate("/login");
-    }
-  };
+  const { currentTrack } = usePlayer()
+  const root = useRef<HTMLDivElement>(null)
+  useLandingMotion(root, "home")
 
   return (
-    <MobileFrame>
-      <motion.div
-        key="landing"
-        initial={{ opacity: 0, y: 15 }}
-        animate={{ opacity: 1, y: 0 }}
-        exit={{ opacity: 0, y: -15 }}
-        className="flex-1 flex flex-col min-h-0 bg-white"
-      >
-        <div className="flex-1 overflow-y-auto scrollbar-none px-5 pb-2 space-y-6 lg:space-y-5 flex flex-col justify-start pt-6 lg:pt-8">
-          <div className="px-2 text-center space-y-1.5">
-            <h1 className="text-2xl font-extrabold text-gray-950 leading-tight tracking-tight text-balance">
-              Uma música personalizada para quem você ama, por <span className="whitespace-nowrap">R$ 1,00</span>
-            </h1>
-          </div>
+    <MotionConfig reducedMotion="user">
+      {/* React 19 leva estes links para o <head> */}
+      <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="" />
+      <link rel="stylesheet" href={DISPLAY_FONT} precedence="default" />
 
-          <div className="lg:hidden px-2">
-            {reduceMotion ? (
-              <ul className="space-y-3 px-4">
-                {featureItems.map((item) => (
-                  <li key={item.title} className="flex items-center gap-3">
-                    {item.icon}
-                    <span className="text-sm font-bold text-gray-900">{item.title}</span>
-                  </li>
-                ))}
-              </ul>
-            ) : (
-            <div className="relative h-44 rounded-3xl flex flex-col items-center justify-center overflow-hidden">
-              <motion.div
-                animate={{
-                  opacity: [0.15, 0.25, 0.15],
-                  scale: [1, 1.05, 1]
-                }}
-                transition={{ repeat: Infinity, duration: 4, ease: "easeInOut" }}
-                className="absolute inset-0 bg-gradient-to-br from-[#FF5A5F]/5 via-purple-200/5 to-blue-200/5 blur-3xl"
-              />
-              <div className="relative z-10">
-                <AnimatePresence mode="wait">
-                  {[0, 1, 2].map((index) => (
-                    currentStepIndex === index && (
-                      <motion.div
-                        key={index}
-                        initial={{ opacity: 0, y: 8, scale: 0.95 }}
-                        animate={{ opacity: 1, y: 0, scale: 1 }}
-                        exit={{ opacity: 0, y: -8, scale: 0.95 }}
-                        transition={{ duration: 0.35 }}
-                        className="flex flex-col items-center justify-center px-6 py-6 text-center"
-                      >
-                        <motion.div
-                          animate={
-                            index === 0
-                              ? { y: [0, -4, 0] }
-                              : index === 1
-                                ? { scale: [1, 1.12, 1] }
-                                : { y: [0, -3, 0], opacity: [0.85, 1, 0.85] }
-                          }
-                          transition={
-                            index === 0
-                              ? { repeat: Infinity, duration: 2.5, ease: "easeInOut" }
-                              : index === 1
-                                ? { repeat: Infinity, duration: 2, ease: "easeInOut" }
-                                : { repeat: Infinity, duration: 3, ease: "easeInOut" }
-                          }
-                          className="mb-4"
-                        >
-                          {featureItems[index].icon}
-                        </motion.div>
-                        <p className="text-lg font-bold text-gray-900 leading-tight mb-2">{featureItems[index].title}</p>
-                        <p className="text-xs text-gray-500 leading-relaxed px-2">{featureItems[index].sub2}</p>
-                      </motion.div>
-                    )
-                  ))}
-                </AnimatePresence>
+      <div
+        ref={root}
+        className="landing min-h-dvh overflow-x-clip bg-white text-[#111827] antialiased"
+        style={{ paddingBottom: currentTrack ? MINI_PLAYER_HEIGHT + 8 : undefined }}
+      >
+        <main>
+          <Hero occasion={home} gift={<Example index={0} />} account />
+
+          {/* os outros dois exemplos reais */}
+          <section aria-labelledby="ouca" className="bg-[#FBF1EA]">
+            <div className="mx-auto max-w-6xl px-5 pb-20 pt-16 lg:px-8 lg:pb-24 lg:pt-20">
+              <h2
+                id="ouca"
+                className="font-display text-[2.2rem] font-bold leading-none tracking-[-0.04em] text-[#111827] lg:text-[3.4rem]"
+              >
+                Ouça mais exemplos
+              </h2>
+              <div className="mt-10 grid gap-5 lg:mt-12 lg:grid-cols-2 lg:gap-6">
+                <Example index={1} />
+                <Example index={2} />
               </div>
             </div>
-            )}
-          </div>
-
-          <section aria-labelledby="ouca" className="space-y-3">
-            <h2 id="ouca" className="text-base font-bold text-gray-900 text-center">
-              Ouça antes de criar
-            </h2>
-            {exampleSongs.map((song) => (
-              <ExampleCard key={song.id} song={song} />
-            ))}
           </section>
 
-          <div className="text-center space-y-0.5 pt-2 pb-2">
-            <p className="text-[10px] text-gray-500">© 2026 1Música · Feito com ❤️ por Qisites</p>
-            <div className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-[10px] text-gray-500">
-              <span>Música para:</span>
-              <a href="/musica-para-mae" className="underline hover:text-gray-600 transition-colors cursor-pointer">
-                Mães
-              </a>
-              <a href="/musica-para-pai" className="underline hover:text-gray-600 transition-colors cursor-pointer">
-                Pais
-              </a>
-              <a href="/musica-para-namorados" className="underline hover:text-gray-600 transition-colors cursor-pointer">
-                Namorados
-              </a>
-              <a href="/musica-para-aniversario" className="underline hover:text-gray-600 transition-colors cursor-pointer">
-                Aniversário
-              </a>
-              <a href="/musica-para-natal" className="underline hover:text-gray-600 transition-colors cursor-pointer">
-                Natal
-              </a>
-            </div>
-            <div className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-[10px] text-gray-500">
-              <a href="/faq" className="underline hover:text-gray-600 transition-colors cursor-pointer">
-                Perguntas Frequentes
-              </a>
-              <span>·</span>
-              <a href="/termos" className="underline hover:text-gray-600 transition-colors cursor-pointer">
-                Termos de Uso
-              </a>
-              <span>·</span>
-              <a href="/privacidade" className="underline hover:text-gray-600 transition-colors cursor-pointer">
-                Política de Privacidade
-              </a>
-            </div>
-          </div>
-        </div>
+          <OccasionTiles />
+          <Steps />
+          <PriceCall occasion={home} />
+          <div className="h-20 lg:h-28" aria-hidden="true" />
+        </main>
+        <LandingFooter />
+        <div className="h-24 lg:hidden" aria-hidden="true" />
+      </div>
 
-        <div
-          className={`shrink-0 sticky z-20 px-6 pt-3 pb-4 border-t border-gray-100 bg-white flex flex-col items-center ${
-            currentTrack ? "bottom-[68px] mb-[68px]" : "bottom-0"
-          }`}
-        >
-          <button
-            onClick={handleStart}
-            className="w-full max-w-xs bg-[#FF5A5F] hover:bg-[#e04f53] text-white font-bold py-4 px-4 rounded-2xl shadow-lg shadow-[#FF5A5F]/15 flex items-center justify-center gap-2 text-sm tracking-wide transition-all cursor-pointer"
-          >
-            {user ? "Continuar criação" : "Criar música por R$ 1,00"}
-            <ChevronRight className="w-5 h-5" />
-          </button>
-        </div>
-      </motion.div>
-    </MobileFrame>
-  );
+      <StickyCta />
+    </MotionConfig>
+  )
 }
