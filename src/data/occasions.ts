@@ -119,7 +119,7 @@ export const occasions: Record<string, Occasion> = {
       fallback: "/assets/occasions/namorados.svg",
       alt: "Duas canecas de café, fones vermelhos e um bilhete sobre a mesa",
     },
-    chat: ["Roubo a meia grossa dele e ele faz arroz jurando que é risoto.", "À noite no sofá ele sempre fala: 'põe o pé gelado aqui, vai'."],
+    chat: ["Roubo a meia grossa dele e ele faz arroz jurando que é risoto.", "À noite no sofá ele sempre fala: 'põe o pé gelado aqui, vem cá'."],
     lyric: {
       title: "Meia grossa e bilhete torto",
       lines: [
@@ -189,7 +189,7 @@ export const occasions: Record<string, Occasion> = {
       fallback: "/assets/occasions/natal.svg",
       alt: "Caneca, presente, ramos de pinheiro, luzinhas e fones vermelhos sobre a mesa",
     },
-    chat: ["A vó esconde a rabanada e diz: 'só depois da meia-noite, guri'.", "Tio Mauro acende o carvão cedo demais e enche a sala de fumaça."],
+    chat: ["A vó esconde a rabanada e diz: 'só depois da meia-noite, guri'.", "Tio Mauro acende o carvão cedo demais e enche o quintal de fumaça."],
     lyric: {
       title: "Só depois da meia-noite",
       lines: [
@@ -329,7 +329,7 @@ export const occasions: Record<string, Occasion> = {
       fallback: "/assets/occasions/bebe.svg",
       alt: "Manta clara, sapatinhos de tricô, chocalho de madeira e fones vermelhos",
     },
-    chat: ["O Pedro montou o berço ao contrário duas vezes antes dele nascer.", "Ele anda pela sala numa valsa torta dizendo: 'olha esse pezinho'."],
+    chat: ["O Pedro montou o berço ao contrário duas vezes antes dele nascer.", "Ele anda pela sala numa valsa torta dizendo: 'olha o tamanho desse pezinho'."],
     lyric: {
       title: "O tamanho desse pezinho",
       lines: [
