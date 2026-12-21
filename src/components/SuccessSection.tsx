@@ -165,6 +165,7 @@ export default function SuccessSection({
   }, [])
 
   const [editedLyrics, setEditedLyrics] = useState("")
+  const [editedArrangement, setEditedArrangement] = useState("")
 
   // Check if user came from "Minhas Músicas"
   const cameFromMySongs = location.state?.from === "my-songs"
@@ -178,10 +179,15 @@ export default function SuccessSection({
     }
   }
 
-  // Initialize edited lyrics when order data loads
+  // Initialize edited lyrics and arrangement when order data loads
   useEffect(() => {
-    if (order && order.song_metadata && !editedLyrics) {
-      setEditedLyrics(order.song_metadata.lyrics || "")
+    if (order && order.song_metadata) {
+      if (!editedLyrics && order.song_metadata.lyrics) {
+        setEditedLyrics(order.song_metadata.lyrics)
+      }
+      if (!editedArrangement && order.song_metadata.arrangement) {
+        setEditedArrangement(order.song_metadata.arrangement)
+      }
     }
   }, [order])
 
@@ -263,6 +269,9 @@ export default function SuccessSection({
         if (data.song_metadata?.lyrics) {
           setEditedLyrics(data.song_metadata.lyrics)
         }
+        if (data.song_metadata?.arrangement) {
+          setEditedArrangement(data.song_metadata.arrangement)
+        }
         setOrder((prev) =>
           prev
             ? {
@@ -305,7 +314,10 @@ export default function SuccessSection({
         `/api/orders/${orderId}/generate`,
         {
           method: "POST",
-          body: JSON.stringify({ lyrics: editedLyrics })
+          body: JSON.stringify({
+            lyrics: editedLyrics,
+            arrangement: editedArrangement.trim() || undefined
+          })
         }
       )
       if (!res.ok) {
@@ -515,6 +527,56 @@ export default function SuccessSection({
                   rows={10}
                   className="w-full bg-gray-50 border border-gray-200 rounded-2xl p-4 text-xs text-gray-700 focus:outline-none focus:ring-2 focus:ring-[#FF5A5F]/20 focus:border-[#FF5A5F] transition-all resize-none scrollbar-thin"
                 />
+              </div>
+
+              <div className="mt-3 text-left space-y-2">
+                <label className="text-[10px] uppercase font-bold tracking-wider text-gray-400 block">
+                  Instrumentos, Arranjo e Efeitos (opcional)
+                </label>
+                <input
+                  type="text"
+                  value={editedArrangement}
+                  onChange={(e) => setEditedArrangement(e.target.value)}
+                  placeholder="Ex.: violino, sanfona, som de chuva no início, voz feminina suave..."
+                  maxLength={300}
+                  className="w-full bg-gray-50 border border-gray-200 rounded-xl px-3.5 py-2.5 text-xs text-gray-700 focus:outline-none focus:ring-2 focus:ring-[#FF5A5F]/20 focus:border-[#FF5A5F] transition-all"
+                />
+                <div className="flex flex-wrap gap-1.5">
+                  {[
+                    "violino",
+                    "saxofone",
+                    "sanfona",
+                    "berimbau",
+                    "cavaquinho",
+                    "piano solo",
+                    "coral de vozes",
+                    "som de mar/chuva",
+                    "efeito vinil lo-fi"
+                  ].map((item) => {
+                    const already = editedArrangement
+                      .toLowerCase()
+                      .includes(item.toLowerCase())
+                    return (
+                      <button
+                        key={item}
+                        type="button"
+                        onClick={() => {
+                          if (already) return
+                          setEditedArrangement((prev) =>
+                            prev.trim() ? `${prev.trim()}, ${item}` : item
+                          )
+                        }}
+                        className={`px-2.5 py-1 rounded-full text-[11px] font-medium border transition-all cursor-pointer ${
+                          already
+                            ? "bg-[#FFF0F0] border-[#FF5A5F]/40 text-[#FF5A5F]"
+                            : "bg-white border-gray-200 text-gray-600 hover:border-[#FF5A5F]/40 hover:text-[#FF5A5F]"
+                        }`}
+                      >
+                        + {item}
+                      </button>
+                    )
+                  })}
+                </div>
               </div>
 
               {errorMessage && (

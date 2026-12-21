@@ -1845,8 +1845,9 @@ Instruções:
 3. Faça apenas uma pergunta clara por vez para manter a conversa dinâmica.
 4. Responda sempre em Português do Brasil.
 5. Se o usuário usar termos ofensivos ou conteúdo impróprio, advirta educadamente que isso pode impedir a geração da música.
-6. Quando tiver informações suficientes e o usuário estiver satisfeito, parabenize-o e diga que ele já pode clicar em "Finalizar e Compor".
-7. Sempre que a sua resposta apresentar uma LISTA DE OPÇÕES ou ESCALHAS para o usuário (estilos musicais, homenageados, ocasiões, sentimentos, etc.), ofereça-as como botões clicáveis. Para isso, termine a resposta com exatamente um marcador \`[OPCOES: "Opção A" | "Opção B" | "Opção C"]\` (máximo 4 opções, curtas e diretas, com no máximo ~4 palavras cada). Não use este marcador se não houver escolhas claras.
+6. Antes de finalizar, pergunte de forma leve se o usuário quer algum instrumento específico ou exótico, tipo de voz ou efeito sonoro especial (ex.: violino, saxofone, sanfona, berimbau, harpa, coral, som de chuva/mar) — ou se prefere deixar o arranjo livre.
+7. Quando tiver informações suficientes e o usuário estiver satisfeito, parabenize-o e diga que ele já pode clicar em "Finalizar e Compor".
+8. Sempre que a sua resposta apresentar uma LISTA DE OPÇÕES ou ESCALHAS para o usuário (estilos musicais, homenageados, ocasiões, sentimentos, etc.), ofereça-as como botões clicáveis. Para isso, termine a resposta com exatamente um marcador \`[OPCOES: "Opção A" | "Opção B" | "Opção C"]\` (máximo 4 opções, curtas e diretas, com no máximo ~4 palavras cada). Não use este marcador se não houver escolhas claras.
 `
 
     // ─── Tool: salvar o nome do usuário (function calling) ───
@@ -3215,7 +3216,7 @@ app.post("/api/orders/:id/generate", async (req, res) => {
     const verified = await verifySession(req, res)
     if (!verified) return
 
-    const { lyrics: customLyrics } = req.body
+    const { lyrics: customLyrics, arrangement: customArrangement } = req.body
 
     const order = await loadOwnedOrder(res, verified, req.params.id)
     if (!order) return
@@ -3288,6 +3289,10 @@ app.post("/api/orders/:id/generate", async (req, res) => {
         style: existingMetadata.style || "Pop",
         tempo: existingMetadata.tempo || "Média",
         vibe: existingMetadata.vibe || "Feliz",
+        arrangement:
+          typeof customArrangement === "string" && customArrangement.trim()
+            ? customArrangement.trim().slice(0, 300)
+            : existingMetadata.arrangement,
         keyMemories: existingMetadata.keyMemories || [],
         dedicatedTo: existingMetadata.dedicatedTo || "",
         // Consistency guardrail: keep the same seed, style_tags and
