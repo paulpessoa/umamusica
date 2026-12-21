@@ -233,9 +233,13 @@ export default function Home() {
 
           <div className="text-center space-y-0.5 pt-2 lg:pt-8">
             <p className="text-[10px] text-gray-400">© 2026 1Música · Feito com ❤️ por Qisites</p>
-            <div className="flex items-center justify-center gap-3 text-[10px] text-gray-400">
+            <div className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-[10px] text-gray-400">
               <a href="/musica-para-mae" className="underline hover:text-gray-600 transition-colors cursor-pointer">
                 Música para mães
+              </a>
+              <span>·</span>
+              <a href="/musica-para-pai" className="underline hover:text-gray-600 transition-colors cursor-pointer">
+                Música para pais
               </a>
               <span>·</span>
               <a href="/faq" className="underline hover:text-gray-600 transition-colors cursor-pointer">
