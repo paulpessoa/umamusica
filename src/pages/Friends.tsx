@@ -73,7 +73,7 @@ export default function Friends() {
 
             <p className="text-xs text-gray-600 leading-relaxed">
               Quando o seu amigo se cadastrar e confirmar o e-mail,{" "}
-              <strong>você e ele ganham 1 música grátis!</strong> (Limite de 5
+              <strong>você e ele ganham 1 música grátis!</strong> (Limite de 3
               amigos por mês).
             </p>
 

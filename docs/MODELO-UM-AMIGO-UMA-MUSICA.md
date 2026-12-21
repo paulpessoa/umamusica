@@ -9,7 +9,7 @@
 ```
 Você ──(link /convite/SEU_CODIGO)──► Amigo cria conta (OTP)
    │                                      │
-   └─ +1 música grátis (até 5/mês)        └─ +1 música grátis na hora
+   └─ +1 música grátis (até 3/mês)        └─ +1 música grátis na hora
 ```
 
 | Quem | Ganha | Onde está no código |
@@ -52,7 +52,7 @@ Cupons (`coupon_*`) e pagamentos simulados continuam no demo, de propósito.
 ## Riscos e próximos passos
 
 - **Farm de contas:** o bônus é dado no cadastro (só exige OTP de e-mail). Alguém pode criar e-mails
-  descartáveis para acumular saldo. Mitigação já existente: limite de 5/mês por quem indica.
+  descartáveis para acumular saldo. Mitigação já existente: limite de 3/mês por quem indica (o convidado só ganha dentro do teto), bloqueio de apelido "+" e de e-mail temporário no cadastro (email-guard.ts).
   Próximo passo se o custo subir: só creditar quem indicou quando o amigo **concluir a primeira
   música**, ou bloquear domínios de e-mail descartável.
 - **Monitorar** em `/admin/custos` o volume de `music_generation` semanalmente durante a campanha.

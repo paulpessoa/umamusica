@@ -13,7 +13,7 @@ export default function FAQ() {
     },
     {
       q: "Como ganho músicas grátis?",
-      a: "Um amigo, uma música! No menu, em \"amigos · músicas grátis\", você encontra seu link de convite. Quando um amigo cria a conta pelo seu link, vocês dois ganham 1 música grátis (até 5 amigos por mês). Se você já criou uma música e ela está aguardando pagamento, é só abrir o pedido e tocar em \"Usar minha música grátis\"."
+      a: "Um amigo, uma música! No menu, em \"amigos · músicas grátis\", você encontra seu link de convite. Quando um amigo cria a conta pelo seu link, vocês dois ganham 1 música grátis (até 3 amigos por mês). Se você já criou uma música e ela está aguardando pagamento, é só abrir o pedido e tocar em \"Usar minha música grátis\"."
     },
     {
       q: "Posso partilhar as minhas canções?",
