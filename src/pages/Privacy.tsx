@@ -2,6 +2,7 @@ import React from "react";
 import { ArrowLeft, Shield } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import MobileFrame from "../components/MobileFrame";
+import { GA_ID, META_PIXEL_ID } from "../lib/analytics"
 
 export default function Privacy() {
   const navigate = useNavigate();
@@ -72,6 +73,11 @@ export default function Privacy() {
               <p>
                 Os dados de sessão do utilizador servem unicamente para identificar a sua conta e as suas criações musicais personalizadas. Os dados analíticos do Microsoft Clarity são utilizados para gerar mapas de calor agregados (heatmaps) e reproduções de sessões de uso de forma anônima, ajudando-nos a identificar falhas de design, erros técnicos e otimizar o fluxo de checkout e criação de letras.
               </p>
+              {(GA_ID || META_PIXEL_ID) && (
+                <p>
+                  Também apenas com o seu consentimento, usamos {[GA_ID && "Google Analytics", META_PIXEL_ID && "Meta Pixel (Facebook e Instagram)"].filter(Boolean).join(" e ")} para medir o resultado dos nossos anúncios (visitas, cadastros e compras). Essas empresas podem criar cookies próprios no seu navegador.
+                </p>
+              )}
             </section>
 
             <section className="space-y-2">

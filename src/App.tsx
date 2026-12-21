@@ -1,4 +1,4 @@
-import React from "react"
+import React, { Suspense, lazy } from "react"
 import {
   Routes,
   Route,
@@ -25,7 +25,8 @@ import NotFound from "./pages/NotFound"
 import Invite from "./pages/Invite"
 import CookieBanner from "./components/CookieBanner"
 import Terms from "./pages/Terms"
-import OccasionPage from "./pages/OccasionPage"
+// Landings por ocasião carregam sob demanda: o GSAP fica fora do resto do app.
+const OccasionPage = lazy(() => import("./pages/OccasionPage"))
 import Privacy from "./pages/Privacy"
 import ChatHistory from "./pages/ChatHistory"
 import PurchaseHistory from "./pages/PurchaseHistory"
@@ -164,9 +165,11 @@ export default function App() {
             <Route path="/checkout/:id" element={<CheckoutRoute />} />
             <Route path="/musica/:id" element={<SuccessRoute />} />
             <Route path="/convite/:code" element={<Invite />} />
-            <Route path="/musica-para-mae" element={<OccasionPage occasionKey="mae" />} />
-            <Route path="/musica-para-pai" element={<OccasionPage occasionKey="pai" />} />
-            <Route path="/musica-para-namorados" element={<OccasionPage occasionKey="namorados" />} />
+            <Route path="/musica-para-mae" element={<Suspense fallback={<div className="min-h-dvh bg-[#FBF1EA]" />}><OccasionPage occasionKey="mae" /></Suspense>} />
+            <Route path="/musica-para-pai" element={<Suspense fallback={<div className="min-h-dvh bg-[#FBF1EA]" />}><OccasionPage occasionKey="pai" /></Suspense>} />
+            <Route path="/musica-para-namorados" element={<Suspense fallback={<div className="min-h-dvh bg-[#FBF1EA]" />}><OccasionPage occasionKey="namorados" /></Suspense>} />
+            <Route path="/musica-para-aniversario" element={<Suspense fallback={<div className="min-h-dvh bg-[#FBF1EA]" />}><OccasionPage occasionKey="aniversario" /></Suspense>} />
+            <Route path="/musica-para-natal" element={<Suspense fallback={<div className="min-h-dvh bg-[#FBF1EA]" />}><OccasionPage occasionKey="natal" /></Suspense>} />
             <Route path="/termos" element={<Terms />} />
             <Route path="/privacidade" element={<Privacy />} />
             <Route path="*" element={<NotFound />} />

@@ -1,9 +1,10 @@
 import React, { useState, useEffect } from "react";
 import { ChevronRight } from "lucide-react";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion, AnimatePresence, useReducedMotion } from "motion/react";
 import { useNavigate } from "react-router-dom";
 import MobileFrame from "../components/MobileFrame";
 import { useAuth } from "../contexts/AuthContext";
+import { usePlayer } from "../contexts/PlayerContext";
 import ExampleCard from "../components/ExampleCard";
 import { exampleSongs } from "../data/examples";
 
@@ -53,7 +54,7 @@ const featureItems = [
     icon: <IllustrationPix />,
     title: "Um amigo, uma música",
     sub1: "Convide 1 amigo e ganhe",
-    sub2: "Vocês dois ganham 1 música grátis — ou pague R$ 1,00 via Pix",
+    sub2: "Vocês dois ganham 1 música grátis, ou pague R$ 1,00 via Pix",
   },
   {
     icon: <IllustrationDownload />,
@@ -67,13 +68,16 @@ export default function Home() {
   const [currentStepIndex, setCurrentStepIndex] = useState(0);
   const navigate = useNavigate();
   const { user } = useAuth();
+  const { currentTrack } = usePlayer();
+  const reduceMotion = useReducedMotion();
 
   useEffect(() => {
+    if (reduceMotion) return;
     const interval = setInterval(() => {
       setCurrentStepIndex((prev) => (prev + 1) % 3);
     }, 3000);
     return () => clearInterval(interval);
-  }, []);
+  }, [reduceMotion]);
 
   const handleStart = () => {
     if (user) {
@@ -97,13 +101,20 @@ export default function Home() {
             <h1 className="text-2xl font-extrabold text-gray-950 leading-tight tracking-tight text-balance">
               Uma música personalizada para quem você ama, por <span className="whitespace-nowrap">R$ 1,00</span>
             </h1>
-            <p className="text-sm text-gray-500 leading-relaxed">
-              Conte a história no chat e receba uma música feita para essa pessoa. Ou ganhe uma grátis ao indicar um amigo.
-            </p>
           </div>
 
           <div className="lg:hidden px-2">
-            <div className="relative h-48 rounded-3xl p-6 flex flex-col items-center justify-center overflow-hidden">
+            {reduceMotion ? (
+              <ul className="space-y-3 px-4">
+                {featureItems.map((item) => (
+                  <li key={item.title} className="flex items-center gap-3">
+                    {item.icon}
+                    <span className="text-sm font-bold text-gray-900">{item.title}</span>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+            <div className="relative h-44 rounded-3xl flex flex-col items-center justify-center overflow-hidden">
               <motion.div
                 animate={{
                   opacity: [0.15, 0.25, 0.15],
@@ -144,8 +155,6 @@ export default function Home() {
                           {featureItems[index].icon}
                         </motion.div>
                         <p className="text-lg font-bold text-gray-900 leading-tight mb-2">{featureItems[index].title}</p>
-                        <p className={`text-sm font-semibold mb-2 ${index === 1 ? "text-emerald-600" : index === 2 ? "text-orange-600" : "text-[#FF5A5F]"
-                          }`}>{featureItems[index].sub1}</p>
                         <p className="text-xs text-gray-500 leading-relaxed px-2">{featureItems[index].sub2}</p>
                       </motion.div>
                     )
@@ -153,6 +162,7 @@ export default function Home() {
                 </AnimatePresence>
               </div>
             </div>
+            )}
           </div>
 
           <section aria-labelledby="ouca" className="space-y-3">
@@ -163,33 +173,28 @@ export default function Home() {
               <ExampleCard key={song.id} song={song} />
             ))}
           </section>
-        </div>
 
-        <div className="shrink-0 px-6 pt-3 pb-5 space-y-4 lg:space-y-6 border-t border-gray-100 bg-white flex flex-col items-center">
-          <button
-            onClick={handleStart}
-            className="w-full max-w-xs bg-[#FF5A5F] hover:bg-[#e04f53] text-white font-bold py-4 px-4 rounded-2xl shadow-lg shadow-[#FF5A5F]/15 flex items-center justify-center gap-2 text-sm tracking-wide transition-all cursor-pointer"
-          >
-            {user ? "Continuar criação" : "Criar música por R$ 1,00"}
-            <ChevronRight className="w-5 h-5" />
-          </button>
-
-
-          <div className="text-center space-y-0.5 pt-2 lg:pt-8">
-            <p className="text-[10px] text-gray-400">© 2026 1Música · Feito com ❤️ por Qisites</p>
-            <div className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-[10px] text-gray-400">
+          <div className="text-center space-y-0.5 pt-2 pb-2">
+            <p className="text-[10px] text-gray-500">© 2026 1Música · Feito com ❤️ por Qisites</p>
+            <div className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-[10px] text-gray-500">
+              <span>Música para:</span>
               <a href="/musica-para-mae" className="underline hover:text-gray-600 transition-colors cursor-pointer">
-                Música para mães
+                Mães
               </a>
-              <span>·</span>
               <a href="/musica-para-pai" className="underline hover:text-gray-600 transition-colors cursor-pointer">
-                Música para pais
+                Pais
               </a>
-              <span>·</span>
               <a href="/musica-para-namorados" className="underline hover:text-gray-600 transition-colors cursor-pointer">
-                Música para namorados
+                Namorados
               </a>
-              <span>·</span>
+              <a href="/musica-para-aniversario" className="underline hover:text-gray-600 transition-colors cursor-pointer">
+                Aniversário
+              </a>
+              <a href="/musica-para-natal" className="underline hover:text-gray-600 transition-colors cursor-pointer">
+                Natal
+              </a>
+            </div>
+            <div className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-[10px] text-gray-500">
               <a href="/faq" className="underline hover:text-gray-600 transition-colors cursor-pointer">
                 Perguntas Frequentes
               </a>
@@ -203,6 +208,20 @@ export default function Home() {
               </a>
             </div>
           </div>
+        </div>
+
+        <div
+          className={`shrink-0 sticky z-20 px-6 pt-3 pb-4 border-t border-gray-100 bg-white flex flex-col items-center ${
+            currentTrack ? "bottom-[68px] mb-[68px]" : "bottom-0"
+          }`}
+        >
+          <button
+            onClick={handleStart}
+            className="w-full max-w-xs bg-[#FF5A5F] hover:bg-[#e04f53] text-white font-bold py-4 px-4 rounded-2xl shadow-lg shadow-[#FF5A5F]/15 flex items-center justify-center gap-2 text-sm tracking-wide transition-all cursor-pointer"
+          >
+            {user ? "Continuar criação" : "Criar música por R$ 1,00"}
+            <ChevronRight className="w-5 h-5" />
+          </button>
         </div>
       </motion.div>
     </MobileFrame>

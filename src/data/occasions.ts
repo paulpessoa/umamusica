@@ -1,155 +1,213 @@
 // Conteúdo das páginas por ocasião (/musica-para-<slug>). Para criar outra
-// (pai, namorados, bodas...), adicione um item aqui, uma rota em App.tsx e a URL em public/sitemap.xml.
+// (bodas, aniversário...), adicione um item aqui, uma rota em App.tsx e a URL em public/sitemap.xml.
+// Texto na tela é curto de propósito: o produto aparece desenhado, não explicado.
 export interface Occasion {
   slug: string
   path: string
+  /** <title> e meta description: podem ser longos, não aparecem na tela */
   title: string
   description: string
+  /** até 7 palavras */
   h1: string
-  intro: string
-  questionsTitle: string
-  questions: string[]
-  faq: { q: string; a: string }[]
-  image: { src: string; alt: string }
-  /** id em data/examples.ts; só quando há exemplo real da ocasião */
+  /** uma linha de apoio */
+  tagline: string
+  /** etiqueta do presente no cartão, ex.: "Para você, mãe" */
+  giftTag: string
+  hero: { src: string; fallback: string; alt: string }
+  /** o que a pessoa conta no chat (2 balões) */
+  chat: [string, string]
+  /** letra ilustrativa que nasce desses balões; sempre rotulada como exemplo ilustrativo */
+  lyric: { title: string; lines: string[] }
+  /** id em data/examples.ts; só quando há áudio real */
   exampleId?: number
-  exampleHeading?: string
+  /** rótulo do áudio de exemplo, deixa claro quando é de outra ocasião */
+  exampleLabel?: string
+  faq: { q: string; a: string }[]
+}
+
+const faqLetra = {
+  q: "Posso mudar a letra?",
+  a: "Pode. Você lê a letra pronta e ajusta o que quiser antes de pagar.",
+}
+const faqIA = {
+  q: "A música é feita por IA?",
+  a: "Sim. Letra e áudio são gerados por inteligência artificial a partir do que você conta no chat.",
 }
 
 export const occasions: Record<string, Occasion> = {
   mae: {
     slug: "mae",
-    exampleId: 1,
-    exampleHeading: "Ouça um exemplo de homenagem aos avós",
-    image: { src: "/assets/occasions/mae.svg", alt: "Xícara, flores e notas musicais" },
     path: "/musica-para-mae",
     title: "Música personalizada para o Dia das Mães, por R$ 1,00 | 1Música",
     description:
       "Presenteie sua mãe com uma música feita a partir da história de vocês. Conte no chat, revise a letra e receba por e-mail. R$ 1,00 via Pix ou grátis ao indicar um amigo.",
-    h1: "Uma música para a sua mãe, feita com a história de vocês",
-    intro:
-      "Conte no chat como ela é, o que vocês viveram e o que você nunca soube dizer. A letra nasce dessas respostas, você revisa antes de pagar e recebe a música por e-mail. Custa R$ 1,00 via Pix, ou sai de graça quando você indica um amigo.",
-    questionsTitle: "O chat pergunta coisas como",
-    questions: [
-      "Como você chama a sua mãe, e como ela chama você?",
-      "Qual frase ou mania dela todo mundo da família conhece?",
-      "Que comida, cheiro ou lugar lembram a casa dela?",
-      "Teve um momento em que ela fez toda a diferença para você?",
-      "O que você gostaria de agradecer e ainda não agradeceu?",
-    ],
+    h1: "Uma música feita para a sua mãe",
+    tagline: "Conte a história de vocês no chat. Ela vira canção.",
+    giftTag: "Para você, mãe",
+    hero: {
+      src: "/assets/occasions/hero-mae.webp",
+      fallback: "/assets/occasions/mae.svg",
+      alt: "Flores, xícara de café, fotos antigas e fones vermelhos sobre a mesa",
+    },
+    chat: ["Ela me chama de “minha flor” até hoje.", "Todo domingo tinha bolo de fubá na casa dela."],
+    lyric: {
+      title: "Minha flor",
+      lines: [
+        "Domingo tem cheiro de fubá",
+        "e a casa inteira quer cantar",
+        "você me chama de flor",
+        "e eu floresço onde for",
+      ],
+    },
+    exampleId: 1,
+    exampleLabel: "Exemplo real, feito para outra ocasião",
     faq: [
-      {
-        q: "Preciso saber escrever letra ou ser músico?",
-        a: "Não. O chat faz perguntas simples sobre a sua mãe e a história de vocês. Você só responde, por texto ou por voz.",
-      },
-      {
-        q: "Posso mudar a letra?",
-        a: "Pode. A letra aparece para revisão antes de você pagar, e você ajusta o que quiser.",
-      },
-      {
-        q: "Quanto custa?",
-        a: "R$ 1,00 via Pix por música. Quando você indica um amigo e ele cria a conta pelo seu link, vocês dois ganham uma música grátis.",
-      },
+      faqLetra,
       {
         q: "Como ela recebe a música?",
-        a: "A música chega no seu e-mail, com um link para ouvir, baixar e compartilhar pelo WhatsApp. Você pode mandar o link para ela ou abrir juntos.",
+        a: "A música chega no seu e-mail com um link para ouvir, baixar e compartilhar pelo WhatsApp.",
       },
-      {
-        q: "A música é feita por inteligência artificial?",
-        a: "Sim. A letra e o áudio são gerados por IA a partir do que você conta. Não é uma gravação de estúdio com voz de cantor profissional.",
-      },
+      faqIA,
     ],
   },
   pai: {
     slug: "pai",
-    image: { src: "/assets/occasions/pai.svg", alt: "Violão, vitrola e notas musicais" },
-    exampleId: 3,
     path: "/musica-para-pai",
     title: "Música personalizada para o Dia dos Pais, por R$ 1,00 | 1Música",
     description:
       "Presenteie seu pai com uma música feita a partir da história de vocês. Conte no chat, revise a letra e receba por e-mail. R$ 1,00 via Pix ou grátis ao indicar um amigo.",
-    h1: "Uma música para o seu pai, feita com a história de vocês",
-    intro:
-      "Conte no chat como ele é, o que vocês viveram e o que ficou difícil de dizer. A letra nasce dessas respostas, você revisa antes de pagar e recebe a música por e-mail. Custa R$ 1,00 via Pix, ou sai de graça quando você indica um amigo.",
-    questionsTitle: "O chat pergunta coisas como",
-    questions: [
-      "Como você chama o seu pai, e como ele chama você?",
-      "Qual frase ou piada dele todo mundo da família conhece?",
-      "Que hobby, time ou lugar fazem a cara dele?",
-      "Teve um momento em que ele estava ao seu lado e fez diferença?",
-      "O que você gostaria de dizer a ele e ainda não disse?",
-    ],
+    h1: "Uma música feita para o seu pai",
+    tagline: "Conte a história de vocês no chat. Ela vira canção.",
+    giftTag: "Para você, pai",
+    hero: {
+      src: "/assets/occasions/hero-pai.webp",
+      fallback: "/assets/occasions/pai.svg",
+      alt: "Toca-discos, violão, caneca, boné e fones vermelhos sobre uma mesa de madeira",
+    },
+    chat: ["Ele sempre diz “calma, que dá tempo”.", "Me ensinou a andar de bicicleta na rua de casa."],
+    lyric: {
+      title: "Calma, que dá tempo",
+      lines: [
+        "Calma, que dá tempo, você dizia",
+        "correndo do meu lado na rua",
+        "soltou o banco e eu nem via",
+        "que a coragem era sua",
+      ],
+    },
+    exampleId: 3,
+    exampleLabel: "Exemplo real",
     faq: [
-      {
-        q: "Preciso saber escrever letra ou ser músico?",
-        a: "Não. O chat faz perguntas simples sobre o seu pai e a história de vocês. Você só responde, por texto ou por voz.",
-      },
-      {
-        q: "Posso escolher o estilo da música?",
-        a: "Sim. Você escolhe um estilo musical durante a conversa, por exemplo sertanejo, pop rock ou bossa nova, como nos exemplos da página inicial.",
-      },
-      {
-        q: "Posso mudar a letra?",
-        a: "Pode. A letra aparece para revisão antes de você pagar, e você ajusta o que quiser.",
-      },
-      {
-        q: "Quanto custa?",
-        a: "R$ 1,00 via Pix por música. Quando você indica um amigo e ele cria a conta pelo seu link, vocês dois ganham uma música grátis.",
-      },
+      faqLetra,
       {
         q: "Como ele recebe a música?",
-        a: "A música chega no seu e-mail, com um link para ouvir, baixar e compartilhar pelo WhatsApp. Você pode mandar o link para ele ou abrir juntos.",
+        a: "A música chega no seu e-mail com um link para ouvir, baixar e compartilhar pelo WhatsApp.",
       },
-      {
-        q: "A música é feita por inteligência artificial?",
-        a: "Sim. A letra e o áudio são gerados por IA a partir do que você conta. Não é uma gravação de estúdio com voz de cantor profissional.",
-      },
+      faqIA,
     ],
   },
   namorados: {
     slug: "namorados",
-    image: { src: "/assets/occasions/namorados.svg", alt: "Duas canecas, fones e notas musicais" },
-    exampleId: 2,
     path: "/musica-para-namorados",
     title: "Música personalizada para o Dia dos Namorados, por R$ 1,00 | 1Música",
     description:
       "Presenteie quem você namora com uma música feita a partir da história de vocês. Conte no chat, revise a letra e receba por e-mail. R$ 1,00 via Pix ou grátis ao indicar um amigo.",
-    h1: "Uma música para quem você ama, com a história do casal",
-    intro:
-      "Conte no chat como vocês se conheceram, o que só vocês dois entendem e o que você quer dizer agora. A letra nasce dessas respostas, você revisa antes de pagar e recebe a música por e-mail. Custa R$ 1,00 via Pix, ou sai de graça quando você indica um amigo.",
-    questionsTitle: "O chat pergunta coisas como",
-    questions: [
-      "Como vocês se conheceram, e quem puxou conversa primeiro?",
-      "Que apelido ou piada só vocês dois entendem?",
-      "Qual lugar, comida ou música lembra vocês?",
-      "Qual foi o momento em que você percebeu que era para valer?",
-      "O que você quer prometer ou agradecer a essa pessoa?",
-    ],
+    h1: "Uma música feita para vocês dois",
+    tagline: "Conte a história do casal no chat. Ela vira canção.",
+    giftTag: "Para você, amor",
+    hero: {
+      src: "/assets/occasions/hero-namorados.webp",
+      fallback: "/assets/occasions/namorados.svg",
+      alt: "Duas canecas de café, fones vermelhos e um bilhete sobre a mesa",
+    },
+    chat: ["A gente se conheceu na fila do bandejão.", "Ela me chama de “meu pão de queijo”."],
+    lyric: {
+      title: "Fila do bandejão",
+      lines: [
+        "Na fila do bandejão",
+        "começou nossa canção",
+        "meu pão de queijo, meu lugar",
+        "é com você que eu quero ficar",
+      ],
+    },
+    exampleId: 2,
+    exampleLabel: "Exemplo real",
     faq: [
-      {
-        q: "Preciso saber escrever letra ou ser músico?",
-        a: "Não. O chat faz perguntas simples sobre a pessoa e a história de vocês. Você só responde, por texto ou por voz.",
-      },
-      {
-        q: "Serve para noivado, casamento ou bodas?",
-        a: "Sim. Conte no chat qual é a ocasião e a data que importa para vocês, e a letra parte disso.",
-      },
-      {
-        q: "Posso mudar a letra?",
-        a: "Pode. A letra aparece para revisão antes de você pagar, e você ajusta o que quiser.",
-      },
-      {
-        q: "Quanto custa?",
-        a: "R$ 1,00 via Pix por música. Quando você indica um amigo e ele cria a conta pelo seu link, vocês dois ganham uma música grátis.",
-      },
+      faqLetra,
       {
         q: "Como a pessoa recebe a música?",
-        a: "A música chega no seu e-mail, com um link para ouvir, baixar e compartilhar pelo WhatsApp. Você pode mandar o link ou ouvir juntos.",
+        a: "A música chega no seu e-mail com um link para ouvir, baixar e compartilhar pelo WhatsApp.",
       },
+      faqIA,
+    ],
+  },
+  aniversario: {
+    slug: "aniversario",
+    path: "/musica-para-aniversario",
+    title: "Música personalizada de aniversário, por R$ 1,00 | 1Música",
+    description:
+      "Dê de aniversário uma música feita a partir da história de quem você ama. Conte no chat, revise a letra e receba por e-mail. R$ 1,00 via Pix ou grátis ao indicar um amigo.",
+    h1: "Um parabéns que vira música",
+    tagline: "Conte a história de quem faz aniversário. Ela vira canção.",
+    giftTag: "Feliz aniversário",
+    hero: {
+      src: "/assets/occasions/hero-aniversario.webp",
+      fallback: "/assets/occasions/aniversario.svg",
+      alt: "Bolo com três velas, presente e fones vermelhos sobre a mesa",
+    },
+    chat: ["Ela faz 30 anos e ainda dança na cozinha.", "Todo aniversário a gente come pastel na feira."],
+    lyric: {
+      title: "Trinta e dançando",
+      lines: [
+        "Trinta velas na cozinha",
+        "e você dançando sozinha",
+        "pastel de feira, riso aberto",
+        "com você o ano dá certo",
+      ],
+    },
+    exampleId: 3,
+    exampleLabel: "Exemplo real",
+    faq: [
+      faqLetra,
       {
-        q: "A música é feita por inteligência artificial?",
-        a: "Sim. A letra e o áudio são gerados por IA a partir do que você conta. Não é uma gravação de estúdio com voz de cantor profissional.",
+        q: "Como a pessoa recebe a música?",
+        a: "A música chega no seu e-mail com um link para ouvir, baixar e compartilhar pelo WhatsApp.",
       },
+      faqIA,
+    ],
+  },
+  natal: {
+    slug: "natal",
+    path: "/musica-para-natal",
+    title: "Música personalizada de Natal para a família, por R$ 1,00 | 1Música",
+    description:
+      "Dê de Natal uma música feita com as histórias da sua família. Conte no chat, revise a letra e receba por e-mail. R$ 1,00 via Pix ou grátis ao indicar um amigo.",
+    h1: "Uma música de Natal da sua família",
+    tagline: "Conte as histórias da família no chat. Elas viram canção.",
+    giftTag: "Para a família",
+    hero: {
+      src: "/assets/occasions/hero-natal.webp",
+      fallback: "/assets/occasions/natal.svg",
+      alt: "Caneca, presente, ramos de pinheiro, luzinhas e fones vermelhos sobre a mesa",
+    },
+    chat: ["Todo Natal o vô conta a mesma piada.", "A ceia é na casa da tia, com farofa de banana."],
+    lyric: {
+      title: "Na casa da tia",
+      lines: [
+        "Na casa da tia tem farofa",
+        "e o vô conta a piada de novo",
+        "a mesa cresce, a gente encosta",
+        "Natal é a família de novo",
+      ],
+    },
+    exampleId: 1,
+    exampleLabel: "Exemplo real, feito para outra ocasião",
+    faq: [
+      faqLetra,
+      {
+        q: "Como a família recebe a música?",
+        a: "A música chega no seu e-mail com um link para ouvir, baixar e compartilhar no grupo da família pelo WhatsApp.",
+      },
+      faqIA,
     ],
   },
 }

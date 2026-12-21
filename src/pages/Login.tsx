@@ -1,11 +1,14 @@
 import React, { useState, useEffect } from "react";
 import { Mail, ArrowLeft, ArrowRight } from "lucide-react";
-import { motion } from "framer-motion";
+import { motion } from "motion/react";
 import { useAuth } from "../contexts/AuthContext";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import MobileFrame from "../components/MobileFrame";
 import { useBackendReady } from "../components/BackendWakeup";
 import { waitForBackend } from "../lib/api";
+import { track } from "../lib/analytics";
+
+const journey = ["E-mail", "Conversa", "Música"];
 
 export default function Login() {
   const [email, setEmail] = useState("");
@@ -184,6 +187,7 @@ export default function Login() {
 
       if (data.user) {
         login(data.user);
+        track("login_feito");
         navigate("/menu");
       } else {
         throw new Error("Erro ao criar usuário. Tente novamente.");
@@ -197,24 +201,34 @@ export default function Login() {
 
   return (
     <MobileFrame>
-      <div className="flex flex-col h-full bg-white relative overflow-hidden">
-        <div className="absolute top-0 inset-x-0 h-40 bg-gradient-to-b from-[#FFF0F0] to-white/0 pointer-events-none" />
+      <div className="flex-1 flex flex-col bg-[#FFF4F2] px-4 py-6">
+        <ol aria-label="Etapas" className="grid grid-cols-3 gap-2 w-full max-w-sm mx-auto">
+          {journey.map((label, i) => (
+            <li key={label} aria-current={i === 0 ? "step" : undefined}>
+              <span className={`block h-1.5 rounded-full ${i === 0 ? "bg-[#FF5A5F]" : "bg-[#FFD0D0]"}`} />
+              <span className={`mt-1.5 block text-center text-xs ${i === 0 ? "font-bold text-gray-900" : "text-gray-500"}`}>
+                {label}
+              </span>
+            </li>
+          ))}
+        </ol>
 
-        <div className="px-6 pt-12 pb-6 relative z-10 flex flex-col h-full">
+        <div className="flex-1 flex flex-col justify-center gap-4 w-full max-w-sm mx-auto py-6">
+          <div className="bg-white rounded-3xl p-5 shadow-[0_10px_30px_rgba(255,90,95,0.10)]">
           {step === "email" ? (
-            <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="flex-1">
-              <div className="w-12 h-12 bg-[#FFF0F0] rounded-2xl flex items-center justify-center mb-6">
+            <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}>
+              <div className="w-12 h-12 bg-[#FFF0F0] rounded-2xl flex items-center justify-center mb-4">
                 <Mail className="w-6 h-6 text-[#FF5A5F]" />
               </div>
               <h1 className="text-2xl font-bold text-gray-900 mb-2">Qual seu e-mail?</h1>
-              <p className="text-gray-500 mb-8 leading-relaxed">
-                Usamos e-mail sem senha para facilitar. Vamos te enviar um código de acesso.
-              </p>
+              <p className="text-sm text-gray-500 mb-5">Sem senha: enviamos um código.</p>
 
               <div className="space-y-4">
                  <div>
                    <input
                      type="email"
+                     aria-label="Seu e-mail"
+                     autoComplete="email"
                      value={email}
                      onChange={(e) => setEmail(e.target.value)}
                      onKeyDown={(e) => {
@@ -225,7 +239,7 @@ export default function Login() {
                      placeholder="exemplo@email.com"
                      className="w-full px-4 py-4 bg-gray-50 border border-gray-200 rounded-xl focus:ring-2 focus:ring-[#FF5A5F] focus:border-transparent outline-none transition-all"
                    />
-                   {error && <p className="text-red-500 text-sm mt-2">{error}</p>}
+                   {error && <p role="alert" className="text-red-500 text-sm mt-2">{error}</p>}
                  </div>
 
                 <button
@@ -246,22 +260,23 @@ export default function Login() {
               </div>
             </motion.div>
           ) : (
-            <motion.div initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} className="flex-1">
+            <motion.div initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }}>
               <button
                 onClick={() => setStep("email")}
-                className="w-10 h-10 bg-gray-50 rounded-full flex items-center justify-center mb-6 hover:bg-gray-100 transition-colors"
+                aria-label="Voltar para o e-mail"
+                className="w-10 h-10 bg-gray-50 rounded-full flex items-center justify-center mb-4 hover:bg-gray-100 transition-colors"
               >
                 <ArrowLeft className="w-5 h-5 text-gray-600" />
               </button>
 
-              <h1 className="text-2xl font-bold text-gray-900 mb-2">Insira o código</h1>
-              <p className="text-gray-500 mb-6 leading-relaxed">
-                Enviamos um código de 6 dígitos para <strong className="text-gray-900">{email}</strong>
+              <h1 className="text-2xl font-bold text-gray-900 mb-2">Digite o código</h1>
+              <p className="text-sm text-gray-500 mb-4 break-words">
+                Enviado para <strong className="text-gray-900">{email}</strong>
               </p>
 
               {/* Countdown Timer */}
-              <div className="flex items-center justify-between text-xs text-gray-400 mb-6 px-1">
-                <span>O código expira em:</span>
+              <div className="flex items-center justify-between text-xs text-gray-500 mb-4 px-1">
+                <span>Expira em</span>
                 <span className={`font-mono font-bold ${timeLeft < 60 ? "text-red-500 animate-pulse" : "text-[#FF5A5F]"}`}>
                   {formatTime(timeLeft)}
                 </span>
@@ -269,7 +284,7 @@ export default function Login() {
 
               <div className="space-y-6">
                 <div className="space-y-4">
-                  <div className="flex justify-between gap-2" onPaste={handlePaste}>
+                  <div className="flex justify-between gap-1.5" onPaste={handlePaste}>
                     {codeArray.map((digit, index) => (
                       <input
                         key={index}
@@ -277,6 +292,7 @@ export default function Login() {
                           inputRefs.current[index] = el;
                         }}
                         type="text"
+                        aria-label={`Dígito ${index + 1} de 6`}
                         inputMode="numeric"
                         pattern="[0-9]*"
                         maxLength={1}
@@ -284,7 +300,7 @@ export default function Login() {
                         onChange={(e) => handleInputChange(e.target.value, index)}
                         onKeyDown={(e) => handleKeyDown(e, index)}
                         disabled={loading || timeLeft <= 0}
-                        className="w-12 h-14 bg-gray-50 border border-gray-200 rounded-xl focus:ring-2 focus:ring-[#FF5A5F] focus:border-transparent outline-none transition-all text-center text-xl font-bold text-gray-900 disabled:opacity-50"
+                        className="flex-1 min-w-0 max-w-12 h-14 bg-gray-50 border border-gray-200 rounded-xl focus:ring-2 focus:ring-[#FF5A5F] focus:border-transparent outline-none transition-all text-center text-xl font-bold text-gray-900 disabled:opacity-50"
                       />
                     ))}
                   </div>
@@ -302,7 +318,7 @@ export default function Login() {
                   )}
 
                   {error && (
-                    <div className="bg-red-50 border border-red-100/50 rounded-xl p-3.5 text-center text-xs text-red-600 font-semibold shadow-sm">
+                    <div role="alert" className="bg-red-50 border border-red-100/50 rounded-xl p-3.5 text-center text-xs text-red-600 font-semibold shadow-sm">
                       {error}
                     </div>
                   )}
@@ -318,6 +334,8 @@ export default function Login() {
               </div>
             </motion.div>
           )}
+          </div>
+          <p className="text-xs text-gray-600 text-center">Você revisa a letra antes de pagar.</p>
         </div>
       </div>
     </MobileFrame>

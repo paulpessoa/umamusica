@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "motion/react"; // Vite React Motion might use motion/react or motion depending on version. The package.json lists "motion": "^12.23.24" which provides export to both, let's use "motion"
 import { Cookie, Check } from "lucide-react";
+import { GA_ID, META_PIXEL_ID, loadAdTags } from "../lib/analytics";
 
 // Dynamic script loader for Microsoft Clarity
 const loadClarity = () => {
@@ -28,12 +29,14 @@ export default function CookieBanner() {
       return () => clearTimeout(timer);
     } else if (consent === "accepted") {
       loadClarity();
+      loadAdTags();
     }
   }, []);
 
   const handleAccept = () => {
     localStorage.setItem("umamusica_cookie_consent", "accepted");
     loadClarity();
+    loadAdTags();
     setIsVisible(false);
   };
 
@@ -50,19 +53,19 @@ export default function CookieBanner() {
           animate={{ opacity: 1, y: 0, scale: 1 }}
           exit={{ opacity: 0, y: 20, scale: 0.95 }}
           transition={{ duration: 0.4, ease: "easeOut" }}
-          className="fixed bottom-4 left-4 right-4 md:right-auto md:left-4 md:max-w-md z-50"
+          className="fixed bottom-2 left-2 right-2 md:bottom-4 md:right-auto md:left-4 md:max-w-md z-50"
         >
-          <div className="bg-white/95 backdrop-blur-md border border-gray-100/80 shadow-2xl rounded-2xl p-5 md:p-6 flex flex-col gap-4 relative">
+          <div className="bg-white/95 backdrop-blur-md border border-gray-100/80 shadow-2xl rounded-2xl p-3 md:p-6 flex flex-col gap-2 md:gap-4 relative">
             <div className="flex gap-3 items-start">
-              <div className="bg-[#FFF4F2] p-2.5 rounded-xl text-[#FF5A5F] shrink-0 mt-0.5">
+              <div className="hidden md:block bg-[#FFF4F2] p-2.5 rounded-xl text-[#FF5A5F] shrink-0 mt-0.5">
                 <Cookie className="w-5 h-5" />
               </div>
               <div className="space-y-1">
-                <h3 className="font-semibold text-gray-950 text-sm md:text-base flex items-center gap-1.5">
+                <h3 className="hidden md:flex font-semibold text-gray-950 text-sm md:text-base items-center gap-1.5">
                   Valorizamos sua privacidade
                 </h3>
-                <p className="text-xs md:text-sm text-gray-600 leading-relaxed font-normal">
-                  Usamos cookies essenciais para manter sua sessão conectada e cookies de análise (Microsoft Clarity) para entender como você interage com o site e melhorar sua experiência.
+                <p className="text-[11px] md:text-sm text-gray-600 leading-snug md:leading-relaxed font-normal">
+                  Usamos cookies essenciais para manter sua sessão conectada e cookies de análise (Microsoft Clarity{GA_ID ? ", Google Analytics" : ""}{META_PIXEL_ID ? ", Meta Pixel" : ""}) para entender como você interage com o site e melhorar sua experiência.
                 </p>
               </div>
             </div>
