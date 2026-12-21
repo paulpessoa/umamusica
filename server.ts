@@ -803,7 +803,8 @@ async function enforceAICostLimit(
 // ─── Provider order (provisional) ─────────────────────────────
 // Gemini's prepaid credits are depleted, so Groq is the PRIMARY provider for now.
 // Flip this back to false when Gemini billing is restored.
-const PREFER_GROQ = true
+// Gemini é o principal; o Groq é reserva e só entra se houver GROQ_API_KEY.
+const PREFER_GROQ = process.env.PREFER_GROQ === "true"
 
 // ─── Google Gemini model (single, good cost-benefit) ─────────
 // 2026-12: gemini-2.0-flash-lite foi desligado em 01/06/2026; o substituto
@@ -811,14 +812,17 @@ const PREFER_GROQ = true
 // para a próxima descontinuação não exigir mudança de código.
 const GEMINI_CHAT_MODEL = process.env.GEMINI_CHAT_MODEL || "gemini-3.1-flash-lite"
 
+// A letra é o que o cliente lê e julga: vai num modelo melhor (uma vez por pedido).
+const GEMINI_LYRICS_MODEL = process.env.GEMINI_LYRICS_MODEL || "gemini-3.8-flash"
+const GEMINI_VOICE_MODEL = process.env.GEMINI_VOICE_MODEL || "gemini-3.1-flash-lite"
+
 // Nomes antigos ou inexistentes → modelo atual
 const DEPRECATED_GEMINI_MODELS: Record<string, string> = {
   "gemini-1.5-flash": GEMINI_CHAT_MODEL,
   "gemini-1.5-pro": GEMINI_CHAT_MODEL,
   "gemini-2.0-flash": GEMINI_CHAT_MODEL,
   "gemini-2.0-flash-lite": GEMINI_CHAT_MODEL,
-  "gemini-3.8-flash-lite": GEMINI_CHAT_MODEL,
-  "gemini-3.8-flash": GEMINI_CHAT_MODEL
+  "gemini-3.8-flash-lite": GEMINI_CHAT_MODEL
 }
 
 // ─── Groq model (single, best cost-benefit for chat) ─────────
@@ -914,13 +918,16 @@ async function callGemini(params: {
   contents: any[]
   config?: any
   tools?: any
+  model?: string
 }) {
-  const modelName = normalizeGeminiModel(GEMINI_CHAT_MODEL)
+  const modelName = normalizeGeminiModel(params.model || GEMINI_CHAT_MODEL)
   console.log(`[AI] Trying Gemini model: ${modelName}...`)
   const result = await ai.models.generateContent({
     model: modelName,
     contents: params.contents,
-    config: params.config
+    config: params.tools
+      ? { ...params.config, tools: params.tools }
+      : params.config
   })
   return {
     text: result.text || "",
@@ -943,11 +950,16 @@ async function generateContentWithFallback(params: {
   contents: any[]
   config?: any
   tools?: any
+  openaiTools?: any
+  model?: string
 }) {
   const primary = PREFER_GROQ ? "groq" : "gemini"
-  const run = async (p: "groq" | "gemini") => {
+  const run = async (p: "groq" | "gemini", model = params.model) => {
     const base =
-      p === "groq" ? await callGroq(params) : await callGemini(params)
+      p === "groq"
+        ? // cada provedor tem o seu formato de ferramenta e de nome de modelo
+          await callGroq({ contents: params.contents, config: params.config, tools: params.openaiTools })
+        : await callGemini({ ...params, model })
     return { ...base, provider: p }
   }
 
@@ -971,10 +983,12 @@ async function generateContentWithFallback(params: {
     }
   }
 
-  const secondary = primary === "groq" ? "gemini" : "groq"
+  const secondary =
+    primary === "groq" || !process.env.GROQ_API_KEY ? "gemini" : "groq"
   console.warn(`[AI] Falling back to secondary provider (${secondary})...`)
   try {
-    return await run(secondary)
+    // sem Groq, a reserva é o modelo de chat (outro modelo, mesma chave)
+    return await run(secondary, GEMINI_CHAT_MODEL)
   } catch (secondaryError: any) {
     console.error(
       `[AI] Secondary provider (${secondary}) FAILED → ${secondaryError?.message?.slice(0, 200) || secondaryError}`
@@ -1877,7 +1891,8 @@ Instruções:
     const response = await generateContentWithFallback({
       contents: chatContents,
       config: { systemInstruction, temperature: 0.8 },
-      tools: PREFER_GROQ ? openaiTools : geminiTools
+      tools: geminiTools,
+      openaiTools
     })
 
     let aiText = response.text || "Desculpe, pode repetir?"
@@ -2015,51 +2030,62 @@ app.post(
         return res.status(400).json({ error: "Áudio é obrigatório" })
       }
 
-      const groqApiKey = process.env.GROQ_API_KEY
-      if (!groqApiKey) {
-        return res.status(500).json({ error: "GROQ_API_KEY não configurada" })
-      }
+      const audioType = String(mimeType || "audio/webm").split(";")[0]
+      let transcript = ""
+      let provider = "gemini"
+      let model = GEMINI_VOICE_MODEL
+      try {
+        const result = await ai.models.generateContent({
+          model: GEMINI_VOICE_MODEL,
+          contents: [
+            {
+              role: "user",
+              parts: [
+                { inlineData: { mimeType: audioType, data: audio } },
+                { text: "Transcreva este áudio em português do Brasil. Responda só com a transcrição, sem comentários. Se não houver fala, responda vazio." }
+              ]
+            }
+          ]
+        })
+        transcript = result.text?.trim() || ""
+      } catch (geminiError: any) {
+        const groqApiKey = process.env.GROQ_API_KEY
+        if (!groqApiKey) throw geminiError
+        console.warn("[Voz] Gemini falhou, usando Whisper:", geminiError?.message?.slice(0, 200))
 
-      // Convert base64 to Buffer
-      const audioBuffer = Buffer.from(audio, "base64")
+        const form = new FormData()
+        form.append(
+          "file",
+          new Blob([Buffer.from(audio, "base64")], { type: audioType }),
+          "audio.webm"
+        )
+        form.append("model", "whisper-large-v3")
+        form.append("language", "pt")
+        form.append("response_format", "json")
 
-      // Build multipart form data for Groq Whisper
-      const form = new FormData()
-      form.append(
-        "file",
-        new Blob([audioBuffer], { type: mimeType || "audio/webm" }),
-        "audio.webm"
-      )
-      form.append("model", "whisper-large-v3")
-      form.append("language", "pt")
-      form.append("response_format", "json")
-
-      const whisperRes = await fetch(
-        "https://api.groq.com/openai/v1/audio/transcriptions",
-        {
-          method: "POST",
-          headers: {
-            Authorization: `Bearer ${groqApiKey}`
-          },
-          body: form
+        const whisperRes = await fetch(
+          "https://api.groq.com/openai/v1/audio/transcriptions",
+          {
+            method: "POST",
+            headers: { Authorization: `Bearer ${groqApiKey}` },
+            body: form
+          }
+        )
+        if (!whisperRes.ok) {
+          console.error("[Whisper] Error:", whisperRes.status, await whisperRes.text())
+          return res.status(500).json({ error: "Erro na transcrição de áudio" })
         }
-      )
-
-      if (!whisperRes.ok) {
-        const errText = await whisperRes.text()
-        console.error("[Whisper] Error:", whisperRes.status, errText)
-        return res.status(500).json({ error: "Erro na transcrição de áudio" })
+        transcript = (await whisperRes.json()).text?.trim() || ""
+        provider = "groq"
+        model = "whisper-large-v3"
       }
-
-      const whisperData = await whisperRes.json()
-      const transcript = whisperData.text?.trim() || ""
 
       await logCost({
         stage: "transcription",
-        provider: "groq",
-        model: "whisper-large-v3",
+        provider,
+        model,
         apiCost: WHISPER_COST_PER_CALL_BRL,
-        notes: "groq-whisper-large-v3",
+        notes: `${provider}-${model}`,
         email: (req as any).userEmail || null
       })
 
@@ -2869,6 +2895,7 @@ Retorne APENAS um objeto JSON válido (sem markdown, sem texto extra) com EXATAM
 `
 
   const modelResponse = await generateContentWithFallback({
+    model: GEMINI_LYRICS_MODEL,
     contents: [analysisPrompt],
     config: {
       responseMimeType: "application/json",
