@@ -1,4 +1,5 @@
 // Server main entrypoint for 1Música platform
+import { blockedSignupReason, canonicalEmail, gmailLookupPattern } from "./email-guard"
 import express from "express"
 import path from "path"
 import fs from "fs"
@@ -1412,6 +1413,41 @@ const otpLimitByEmail = rateLimit(5, 10 * 60 * 1000, (req) =>
     : null
 )
 
+// Teto de bônus de indicação por mês (quem indica e o convidado)
+const MAX_REFERRALS_PER_MONTH = parseInt(
+  process.env.MAX_REFERRALS_PER_MONTH || "3",
+  10
+)
+
+// Só para cadastro novo: quem já tem conta continua entrando normalmente.
+// Devolve o motivo da recusa, ou null.
+async function signupBlockReason(cleanEmail: string): Promise<string | null> {
+  const { data: existing } = await supabase
+    .from("users")
+    .select("id")
+    .eq("email", cleanEmail)
+    .maybeSingle()
+  if (existing) return null
+
+  const reason = blockedSignupReason(cleanEmail)
+  if (reason) return reason
+
+  // Gmail ignora pontos: j.oao@ e joao@ são a mesma caixa
+  const pattern = gmailLookupPattern(cleanEmail)
+  if (pattern) {
+    const { data: similar } = await supabase
+      .from("users")
+      .select("email")
+      .ilike("email", pattern)
+      .limit(50)
+    const target = canonicalEmail(cleanEmail)
+    if (similar?.some((u) => canonicalEmail(u.email) === target)) {
+      return "Já existe uma conta com este e-mail. Entre usando o endereço original."
+    }
+  }
+  return null
+}
+
 app.post("/api/send-otp", otpLimitByIp, otpLimitByEmail, async (req, res) => {
   try {
     const { email } = req.body
@@ -1422,6 +1458,9 @@ app.post("/api/send-otp", otpLimitByIp, otpLimitByEmail, async (req, res) => {
     const code = crypto.randomInt(100000, 1000000).toString()
     const expiresAt = new Date(Date.now() + 5 * 60 * 1000) // 5 min
     const cleanEmail = email.toLowerCase().trim()
+
+    const blocked = await signupBlockReason(cleanEmail)
+    if (blocked) return res.status(400).json({ error: blocked })
 
     if (process.env.NODE_ENV !== "production") {
       console.log(`[OTP DEV] email=${cleanEmail} code=${code}`)
@@ -1569,6 +1608,9 @@ app.post("/api/verify-otp", async (req, res) => {
     }
 
     if (!user) {
+      const blocked = await signupBlockReason(cleanEmail)
+      if (blocked) return res.status(400).json({ error: blocked })
+
       // Create new user
       const { referralCode } = req.body
       let referredBy = null
@@ -1582,9 +1624,8 @@ app.post("/api/verify-otp", async (req, res) => {
           .single()
         if (refUser) {
           referredBy = refUser.id
-          initialBalance = 1 // Invited user gets 1 free song immediately
 
-          // Check monthly limit for referrer (max 5 friends/songs per month)
+          // Teto mensal: acima dele nem o convidado nem quem indicou ganham
           const startOfMonth = new Date()
           startOfMonth.setDate(1)
           startOfMonth.setHours(0, 0, 0, 0)
@@ -1600,7 +1641,8 @@ app.post("/api/verify-otp", async (req, res) => {
               "[Referral] Failed to check monthly referral count, skipping bonus:",
               countError.message
             )
-          } else if (count !== null && count < 5) {
+          } else if (count !== null && count < MAX_REFERRALS_PER_MONTH) {
+            initialBalance = 1 // o convidado ganha só dentro do teto
             // Referrer gets 1 free song
             await supabase.rpc("increment_free_songs", { p_user_id: referredBy })
 
