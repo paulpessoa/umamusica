@@ -9,6 +9,7 @@ import {
 import { useNavigate } from "react-router-dom"
 import { apiFetch } from "../lib/api"
 import { useAuth } from "../contexts/AuthContext"
+import { track } from "../lib/analytics"
 
 interface CheckoutSectionProps {
   orderId: string
@@ -43,6 +44,10 @@ export default function CheckoutSection({
   const navigate = useNavigate()
   const { user, updateUser } = useAuth()
   const freeSongsBalance = user?.free_songs_balance ?? 0
+
+  useEffect(() => {
+    track("checkout_aberto", orderId)
+  }, [orderId])
 
   // Fetch true state from server on mount
   useEffect(() => {
@@ -132,6 +137,8 @@ export default function CheckoutSection({
             order.status === "failed_safety"
           ) {
             clearInterval(intervalId)
+            // só conta compra quando o Pix virou pagamento (crédito grátis e cupom não passam por aqui)
+            if (order.status === "paid" || order.status === "lyrics_review" || order.status === "processing") track("compra_pix", orderId)
             onPaymentConfirmed()
           }
         }

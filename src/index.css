@@ -47,3 +47,45 @@ input:disabled,
   cursor: not-allowed !important;
 }
 
+/* Landings por ocasião (src/components/landing) */
+.font-display {
+  font-family: "Bricolage Grotesque", "Inter", ui-sans-serif, system-ui, sans-serif;
+  font-optical-sizing: auto;
+}
+
+/* Disco de vinil do cartão-presente: sulcos, reflexo e selo coral */
+.vinyl {
+  background:
+    radial-gradient(circle at center, #fff 0 3%, #ff5a5f 3.5% 30%, #e14a4f 30.5% 31.5%, transparent 32%),
+    conic-gradient(from 20deg, transparent 0 8%, rgba(255, 255, 255, 0.14) 12%, transparent 17% 58%, rgba(255, 255, 255, 0.1) 62%, transparent 67%),
+    repeating-radial-gradient(circle at center, #1b2230 0 1px, #0f141d 1.5px 3px);
+  box-shadow: 0 10px 22px -10px rgba(17, 24, 39, 0.6);
+}
+
+@keyframes vinyl-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.vinyl-spin {
+  animation: vinyl-spin 2.4s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .vinyl-spin {
+    animation: none;
+  }
+}
+
+
+/* Onda do cartão-presente viva enquanto toca */
+@keyframes wave-live {
+  0%, 100% { transform: scaleY(1); }
+  50% { transform: scaleY(0.45); }
+}
+.wave-live {
+  animation: wave-live 0.9s ease-in-out infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .wave-live { animation: none; }
+}

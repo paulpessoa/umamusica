@@ -1,6 +1,6 @@
 import React from "react"
 import { Music } from "lucide-react"
-import { motion } from "motion/react"
+import { motion, useReducedMotion } from "motion/react"
 import { useState, useEffect } from "react"
 import { useAuth } from "../contexts/AuthContext"
 import { useNavigate } from "react-router-dom"
@@ -172,8 +172,10 @@ function TypingHeadline() {
   const [wordIndex, setWordIndex] = useState(0)
   const [charIndex, setCharIndex] = useState(0)
   const [isDeleting, setIsDeleting] = useState(false)
+  const reduceMotion = useReducedMotion()
 
   useEffect(() => {
+    if (reduceMotion) return
     const currentWord = typingWords[wordIndex]
     const typingSpeed = isDeleting ? 50 : 100
     const delayBeforeDelete = 2500
@@ -202,18 +204,20 @@ function TypingHeadline() {
     }, typingSpeed)
 
     return () => clearTimeout(timer)
-  }, [charIndex, wordIndex, isDeleting])
+  }, [charIndex, wordIndex, isDeleting, reduceMotion])
 
   return (
     <p className="text-5xl font-extrabold text-gray-950 leading-tight mb-6 tracking-tight">
       Suas palavras viram{" "}
       <span className="text-[#FF5A5F] relative inline-block min-w-[200px]">
-        {displayedText}
-        <motion.span
-          animate={{ opacity: [1, 0] }}
-          transition={{ duration: 0.5, repeat: Infinity }}
-          className="absolute bottom-0 left-0 w-1 h-8 bg-[#FF5A5F] ml-0.5"
-        />
+        {reduceMotion ? typingWords[0] : displayedText}
+        {!reduceMotion && (
+          <motion.span
+            animate={{ opacity: [1, 0] }}
+            transition={{ duration: 0.5, repeat: Infinity }}
+            className="absolute bottom-0 left-0 w-1 h-8 bg-[#FF5A5F] ml-0.5"
+          />
+        )}
         <span className="absolute left-0 bottom-1 w-full h-1.5 bg-[#FF5A5F]/15 rounded-full" />
       </span>
     </p>
