@@ -10,11 +10,15 @@ export interface Occasion {
   questionsTitle: string
   questions: string[]
   faq: { q: string; a: string }[]
+  image: { src: string; alt: string }
+  /** id em data/examples.ts; só quando há exemplo real da ocasião */
+  exampleId?: number
 }
 
 export const occasions: Record<string, Occasion> = {
   mae: {
     slug: "mae",
+    image: { src: "/assets/occasions/mae.svg", alt: "Xícara, flores e notas musicais" },
     path: "/musica-para-mae",
     title: "Música personalizada para o Dia das Mães, por R$ 1,00 | 1Música",
     description:
@@ -55,6 +59,8 @@ export const occasions: Record<string, Occasion> = {
   },
   pai: {
     slug: "pai",
+    image: { src: "/assets/occasions/pai.svg", alt: "Violão, vitrola e notas musicais" },
+    exampleId: 3,
     path: "/musica-para-pai",
     title: "Música personalizada para o Dia dos Pais, por R$ 1,00 | 1Música",
     description:
@@ -99,6 +105,8 @@ export const occasions: Record<string, Occasion> = {
   },
   namorados: {
     slug: "namorados",
+    image: { src: "/assets/occasions/namorados.svg", alt: "Duas canecas, fones e notas musicais" },
+    exampleId: 2,
     path: "/musica-para-namorados",
     title: "Música personalizada para o Dia dos Namorados, por R$ 1,00 | 1Música",
     description:

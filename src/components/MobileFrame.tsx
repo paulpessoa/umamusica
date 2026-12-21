@@ -144,9 +144,9 @@ const featureItems = [
   },
   {
     icon: <IllustrationPix />,
-    title: "Liberação Pix Imediata",
-    sub1: "Pague via Pix",
-    sub2: "Pagamento seguro via MercadoPago"
+    title: "Um amigo, uma música",
+    sub1: "Convide 1 amigo e ganhe",
+    sub2: "Vocês dois ganham 1 música grátis, ou pague R$ 1,00 via Pix"
   },
   {
     icon: <IllustrationDownload />,
@@ -221,9 +221,12 @@ function TypingHeadline() {
 }
 
 export default function MobileFrame({
-  children
+  children,
+  aside
 }: {
   children: React.ReactNode
+  /** substitui o texto e os destaques do painel esquerdo (desktop) */
+  aside?: React.ReactNode
 }) {
   const { user, logout } = useAuth()
   const navigate = useNavigate()
@@ -234,8 +237,7 @@ export default function MobileFrame({
     >
       <div className="flex flex-col lg:flex-row w-full min-h-screen bg-white overflow-visible">
         {/* LEFT BRAND PANEL */}
-        <div className="hidden lg:flex flex-col justify-between lg:w-1/2 lg:shrink-0 p-14 bg-[#FFF4F2] relative overflow-hidden">
-          <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[350px] h-[350px] bg-white rounded-full opacity-40 blur-3xl pointer-events-none" />
+        <div className="hidden lg:flex flex-col justify-between lg:w-1/2 lg:shrink-0 p-14 data-[aside]:justify-start data-[aside]:gap-8 bg-[#FFF4F2] relative overflow-hidden" data-aside={aside ? "" : undefined}>
 
           {/* Logo + headline */}
           <button
@@ -245,62 +247,34 @@ export default function MobileFrame({
           >
             <div className="flex items-center space-x-2 mb-10">
               <div className="relative w-10 h-10 flex items-center justify-center">
-                <motion.div
-                  animate={{ rotate: 360 }}
-                  transition={{ repeat: Infinity, duration: 6, ease: "linear" }}
-                  className="absolute inset-0 rounded-xl bg-[#FF5A5F] shadow-md shadow-[#FF5A5F]/20"
-                />
+                <div className="absolute inset-0 rounded-xl bg-[#FF5A5F]" />
                 <Music className="relative z-10 w-5 h-5 text-white" />
               </div>
               <div className="flex items-center gap-2">
                 <span className="text-2xl font-black tracking-tight text-gray-900">
                   1<span className="text-[#FF5A5F]">Música</span>
                 </span>
-                <span className="text-lg font-bold text-gray-400">=</span>
-                <div className="relative">
-                  <motion.div
-                    animate={{
-                      scale: [1, 1.3, 1],
-                      opacity: [0.3, 0.6, 0.3]
-                    }}
-                    transition={{
-                      repeat: Infinity,
-                      duration: 1.5,
-                      ease: "easeInOut"
-                    }}
-                    className="absolute inset-0 bg-emerald-400 rounded-lg blur-md"
-                  />
-                  <motion.span
-                    animate={{
-                      scale: [1, 1.05, 1],
-                      textShadow: [
-                        "0 0 8px rgba(16, 185, 129, 0.5)",
-                        "0 0 20px rgba(16, 185, 129, 0.8)",
-                        "0 0 8px rgba(16, 185, 129, 0.5)"
-                      ]
-                    }}
-                    transition={{
-                      repeat: Infinity,
-                      duration: 1.5,
-                      ease: "easeInOut"
-                    }}
-                    className="relative text-xl font-black text-emerald-600"
-                  >
-                    R$ 1 real
-                  </motion.span>
-                </div>
+                <span className="text-sm font-bold text-[#FF5A5F] bg-white ring-1 ring-[#FF5A5F]/20 rounded-full px-3 py-1">
+                  R$ 1,00
+                </span>
               </div>
             </div>
 
-            <TypingHeadline />
-            <p className="text-base text-gray-600 leading-relaxed max-w-sm">
-              Transforme memórias e histórias reais em uma canção exclusiva,
-              letras perfeitas baseadas em quem você quer homenagear.
-            </p>
+            {!aside && (
+              <>
+                <TypingHeadline />
+                <p className="text-base text-gray-600 leading-relaxed max-w-sm">
+                  Transforme memórias e histórias reais em uma canção exclusiva,
+                  letras baseadas em quem você quer homenagear.
+                </p>
+              </>
+            )}
           </button>
 
+          {aside}
+
           {/* Feature bullets com animação */}
-          <div className="space-y-5 relative z-10">
+          <div className={aside ? "hidden" : "space-y-5 relative z-10"}>
             {featureItems.map((item, i) => (
               <motion.div
                 key={i}
@@ -389,16 +363,7 @@ export default function MobileFrame({
                 aria-label="Ir para o início"
               >
                 <div className="relative w-8 h-8 flex items-center justify-center">
-                  <motion.div
-                    animate={{ rotate: 360 }}
-                    transition={{
-                      repeat: Infinity,
-                      duration: 6,
-                      ease: "linear"
-                    }}
-                    className="absolute inset-0 rounded-lg bg-[#FF5A5F] shadow-md shadow-[#FF5A5F]/30"
-                    style={{ borderRadius: "8px" }}
-                  />
+                  <div className="absolute inset-0 rounded-lg bg-[#FF5A5F]" />
                   <Music className="relative z-10 w-4 h-4 text-white" />
                 </div>
                 <div className="flex items-center gap-1.5">
@@ -410,39 +375,9 @@ export default function MobileFrame({
                       Música
                     </span>
                   </div>
-                  <span className="text-sm font-bold text-gray-400">=</span>
-                  <div className="relative">
-                    <motion.div
-                      animate={{
-                        scale: [1, 1.4, 1],
-                        opacity: [0.2, 0.5, 0.2]
-                      }}
-                      transition={{
-                        repeat: Infinity,
-                        duration: 1.5,
-                        ease: "easeInOut"
-                      }}
-                      className="absolute inset-0 bg-emerald-400 rounded blur-sm"
-                    />
-                    <motion.span
-                      animate={{
-                        scale: [1, 1.08, 1],
-                        textShadow: [
-                          "0 0 6px rgba(16, 185, 129, 0.4)",
-                          "0 0 15px rgba(16, 185, 129, 0.7)",
-                          "0 0 6px rgba(16, 185, 129, 0.4)"
-                        ]
-                      }}
-                      transition={{
-                        repeat: Infinity,
-                        duration: 1.5,
-                        ease: "easeInOut"
-                      }}
-                      className="relative text-xs font-black text-emerald-600"
-                    >
-                      R$ 1 real
-                    </motion.span>
-                  </div>
+                  <span className="text-xs font-bold text-[#FF5A5F] bg-[#FFF4F2] ring-1 ring-[#FF5A5F]/20 rounded-full px-2 py-0.5">
+                    R$ 1,00
+                  </span>
                 </div>
               </button>
 

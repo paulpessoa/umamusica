@@ -1,0 +1,89 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 260" fill="none">
+  <title>Ilustração acolhedora para presente de Dia dos Pais</title>
+
+  <!-- Fundo orgânico suave -->
+  <path d="M74 192C52 158 64 102 106 74C148 46 210 44 264 62C318 80 348 122 336 168C324 210 278 226 218 226C156 226 96 224 74 192Z" fill="#FFF4F2"/>
+  <circle cx="114" cy="96" r="34" fill="#FFE4E4"/>
+  <circle cx="304" cy="120" r="24" fill="#FFE4E4"/>
+
+  <!-- Linha de apoio -->
+  <path d="M68 218H332" stroke="#FFD0D0" stroke-width="4" stroke-linecap="round"/>
+
+  <!-- Capa e disco de vinil atrás (esquerda) -->
+  <g>
+    <circle cx="152" cy="126" r="42" fill="#111827"/>
+    <circle cx="152" cy="126" r="33" stroke="#e04f53" stroke-width="1.5"/>
+    <circle cx="152" cy="126" r="24" stroke="#FFB0B2" stroke-width="1.2"/>
+    <circle cx="152" cy="126" r="14" fill="#FF5A5F"/>
+    <circle cx="152" cy="126" r="4" fill="#FFF4F2"/>
+
+    <!-- Capa coral do disco -->
+    <rect x="82" y="100" width="66" height="72" rx="6" fill="#FFB0B2" stroke="#111827" stroke-width="2.2"/>
+    <rect x="92" y="112" width="46" height="10" rx="4" fill="#FFFFFF"/>
+    <rect x="92" y="128" width="30" height="6" rx="3" fill="#FFF4F2"/>
+  </g>
+
+  <!-- Vitrola retrô (centro-esquerda) -->
+  <g>
+    <!-- Pés -->
+    <rect x="116" y="212" width="12" height="6" rx="2" fill="#111827"/>
+    <rect x="230" y="212" width="12" height="6" rx="2" fill="#111827"/>
+
+    <!-- Corpo principal -->
+    <rect x="104" y="150" width="150" height="64" rx="10" fill="#FF5A5F" stroke="#111827" stroke-width="2.4"/>
+    <!-- Painel superior / prato -->
+    <rect x="112" y="142" width="134" height="14" rx="5" fill="#e04f53" stroke="#111827" stroke-width="2.2"/>
+    <rect x="128" y="137" width="82" height="6" rx="3" fill="#111827"/>
+
+    <!-- Braço da agulha -->
+    <path d="M226 142V124L198 134" stroke="#111827" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="226" cy="142" r="5" fill="#FFFFFF" stroke="#111827" stroke-width="2"/>
+    <rect x="192" y="131" width="10" height="6" rx="2" fill="#FFFFFF" stroke="#111827" stroke-width="1.8"/>
+
+    <!-- Grade do alto-falante -->
+    <rect x="118" y="166" width="76" height="34" rx="6" fill="#FFF4F2"/>
+    <path d="M128 175H184M128 183H184M128 191H184" stroke="#FFD0D0" stroke-width="3" stroke-linecap="round"/>
+
+    <!-- Botões giratórios -->
+    <circle cx="218" cy="176" r="8" fill="#FFFFFF" stroke="#111827" stroke-width="2"/>
+    <path d="M218 176L222 172" stroke="#FF5A5F" stroke-width="2.2" stroke-linecap="round"/>
+    <circle cx="218" cy="196" r="5" fill="#FFE4E4" stroke="#111827" stroke-width="1.8"/>
+    <circle cx="236" cy="196" r="5" fill="#FFE4E4" stroke="#111827" stroke-width="1.8"/>
+  </g>
+
+  <!-- Boné apoiado (direita) -->
+  <g>
+    <!-- Aba -->
+    <path d="M294 202C312 200 328 204 334 212C336 215 333 216 328 216H286L294 202Z" fill="#e04f53" stroke="#111827" stroke-width="2.4" stroke-linejoin="round"/>
+    <!-- Copa -->
+    <path d="M240 216C240 184 260 166 284 166C306 166 320 182 320 206H240V216Z" fill="#FFB0B2" stroke="#111827" stroke-width="2.4" stroke-linejoin="round"/>
+    <!-- Gomo frontal claro -->
+    <path d="M284 166C298 166 310 176 314 194H284V166Z" fill="#FFFFFF" stroke="#111827" stroke-width="2"/>
+    <!-- Detalhe faixa e botão -->
+    <rect x="240" y="204" width="80" height="12" rx="4" fill="#FF5A5F" stroke="#111827" stroke-width="2.2"/>
+    <circle cx="284" cy="164" r="4.5" fill="#FF5A5F" stroke="#111827" stroke-width="2"/>
+  </g>
+
+  <!-- Notas musicais e ondas sonoras -->
+  <g>
+    <!-- Ondas sonoras sutis -->
+    <path d="M188 86C196 80 206 80 214 86" stroke="#FFB0B2" stroke-width="2.6" stroke-linecap="round"/>
+    <path d="M182 76C194 68 208 68 220 76" stroke="#FFD0D0" stroke-width="2.6" stroke-linecap="round"/>
+
+    <!-- Dupla colcheia -->
+    <path d="M242 96V62L268 56V88" stroke="#FF5A5F" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M242 70L268 64" stroke="#FF5A5F" stroke-width="3.2" stroke-linecap="round"/>
+    <ellipse cx="236" cy="98" rx="7" ry="5" transform="rotate(-16 236 98)" fill="#FF5A5F"/>
+    <ellipse cx="262" cy="90" rx="7" ry="5" transform="rotate(-16 262 90)" fill="#FF5A5F"/>
+
+    <!-- Nota simples -->
+    <path d="M294 106V78L306 82" stroke="#e04f53" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+    <ellipse cx="288" cy="108" rx="6" ry="4.5" transform="rotate(-16 288 108)" fill="#e04f53"/>
+
+    <!-- Pontos decorativos -->
+    <circle cx="152" cy="64" r="3.5" fill="#FFB0B2"/>
+    <circle cx="222" cy="52" r="3" fill="#FFD0D0"/>
+    <circle cx="318" cy="140" r="3.5" fill="#FFB0B2"/>
+    <circle cx="80" cy="186" r="3" fill="#FFD0D0"/>
+  </g>
+</svg>
