@@ -68,7 +68,7 @@ test.describe("Login Flow - umamusica.vercel.app", () => {
       await otpInputs.nth(i).fill(String(i + 1));
     }
 
-    await page.getByRole("button", { name: "Entrar" }).click();
+    // O sexto dígito já envia o código sozinho, então não há clique em "Entrar".
     await expect(page).toHaveURL(/\/menu/, { timeout: 10000 });
   });
 
