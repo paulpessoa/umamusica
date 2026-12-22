@@ -159,6 +159,30 @@ function shouldUseRealLyria(paymentId?: string) {
   )
 }
 
+// Teto diário de músicas grátis com áudio real (cupom + saldo de indicação).
+// O limite por indicador não segura contas em cadeia (cada conta nova indica
+// mais três), então este é o freio de custo do app inteiro.
+const FREE_SONGS_DAILY_CAP = parseInt(process.env.FREE_SONGS_DAILY_CAP || "30", 10)
+const FREE_SONGS_CAP_MESSAGE =
+  "As músicas grátis de hoje acabaram. Tente de novo amanhã ou pague com Pix."
+
+async function freeSongCapReached(): Promise<boolean> {
+  if (!FREE_SONGS_REAL_AUDIO) return false
+  const startOfDay = new Date()
+  startOfDay.setUTCHours(3, 0, 0, 0) // meia-noite em Brasília
+  if (startOfDay.getTime() > Date.now()) startOfDay.setUTCDate(startOfDay.getUTCDate() - 1)
+  const { count, error } = await supabase
+    .from("orders")
+    .select("id", { count: "exact", head: true })
+    .or("payment_id.like.coupon_%,payment_id.like.bonus_balance_%")
+    .gte("updated_at", startOfDay.toISOString())
+  if (error) {
+    console.error("[FreeSongs] Falha ao contar o teto diário:", error.message)
+    return false
+  }
+  return (count ?? 0) >= FREE_SONGS_DAILY_CAP
+}
+
 // Generate a referral code that doesn't collide with an existing one.
 // crypto.randomBytes is used instead of Math.random (higher entropy per
 // char), and we still check + retry since a 6-char code has a real
@@ -1473,7 +1497,10 @@ async function signupBlockReason(cleanEmail: string): Promise<string | null> {
   return null
 }
 
-app.post("/api/send-otp", otpLimitByIp, otpLimitByEmail, async (req, res) => {
+// Teto global: muitos IPs e muitos e-mails não podem esgotar a cota do Brevo.
+const otpLimitGlobal = rateLimit(100, 60 * 60 * 1000, () => "otp-global")
+
+app.post("/api/send-otp", otpLimitByIp, otpLimitByEmail, otpLimitGlobal, async (req, res) => {
   try {
     const { email } = req.body
     if (!email || !email.includes("@")) {
@@ -2167,11 +2194,11 @@ app.post("/api/checkout", async (req, res) => {
 
     const cleanEmail = email.toLowerCase().trim()
 
-    // Check if user has free balance
-    const { data: balanceData, error: balanceError } = await supabase.rpc(
-      "consume_free_song",
-      { p_user_id: verified.userId }
-    )
+    // Check if user has free balance (above the daily cap the balance is kept
+    // and the order goes to Pix)
+    const { data: balanceData, error: balanceError } = (await freeSongCapReached())
+      ? { data: null, error: null }
+      : await supabase.rpc("consume_free_song", { p_user_id: verified.userId })
 
     const hasBalance = !balanceError && balanceData !== null && balanceData >= 0
 
@@ -2494,6 +2521,10 @@ app.post("/api/orders/:id/use-free-song", async (req, res) => {
         .json({ error: "Este pedido não está aguardando pagamento." })
     }
 
+    if (await freeSongCapReached()) {
+      return res.status(429).json({ error: FREE_SONGS_CAP_MESSAGE })
+    }
+
     const { data: balanceData, error: balanceError } = await supabase.rpc(
       "consume_free_song",
       { p_user_id: verified.userId }
@@ -2639,8 +2670,26 @@ app.post("/api/orders/:id/apply-coupon", async (req, res) => {
       }
     }
 
-    // Apply coupon
-    await supabase
+    if (await freeSongCapReached()) {
+      return res.status(429).json({ error: FREE_SONGS_CAP_MESSAGE })
+    }
+
+    // Reserva o uso antes de liberar o pedido. A condição em current_uses faz
+    // só uma de duas chamadas simultâneas passar, sem estourar max_uses.
+    const { data: claimed, error: claimError } = await supabase
+      .from("coupons")
+      .update({ current_uses: couponData.current_uses + 1 })
+      .eq("code", cleanCoupon)
+      .eq("current_uses", couponData.current_uses)
+      .select("code")
+
+    if (claimError || !claimed || claimed.length === 0) {
+      return res
+        .status(409)
+        .json({ error: "Não foi possível aplicar o cupom agora. Tente de novo." })
+    }
+
+    const { data: paidOrder } = await supabase
       .from("orders")
       .update({
         status: "paid",
@@ -2650,14 +2699,13 @@ app.post("/api/orders/:id/apply-coupon", async (req, res) => {
       })
       .eq("id", id)
       .eq("status", "pending_payment")
+      .select("id")
 
-    // Increment usage
-    const { error: incrementError } = await supabase.rpc("increment_coupon_uses", {
-      p_code: cleanCoupon
-    })
-
-    if (incrementError) {
-      return res.status(400).json({ error: "Erro ao aplicar limite do cupom." })
+    if (!paidOrder || paidOrder.length === 0) {
+      await supabase.rpc("decrement_coupon_uses", { p_code: cleanCoupon })
+      return res
+        .status(409)
+        .json({ error: "Este pedido não está aguardando pagamento." })
     }
 
     res.json({

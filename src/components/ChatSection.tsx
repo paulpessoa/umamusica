@@ -183,7 +183,9 @@ export default function ChatSection({
       const stream = await navigator.mediaDevices.getUserMedia({ audio: true })
       audioChunksRef.current = []
       const mediaRecorder = new MediaRecorder(stream, {
-        mimeType: "audio/webm"
+        mimeType: "audio/webm",
+        // Voz não precisa de 128 kbps: assim minutos de fala cabem no 1 MB da API
+        audioBitsPerSecond: 32000
       })
 
       mediaRecorder.ondataavailable = (event) => {
@@ -320,7 +322,8 @@ export default function ChatSection({
         className="flex-1 flex flex-col min-h-0"
       >
             {/* Chat Messages */}
-            <div className="flex-1 overflow-y-auto px-4 py-4 space-y-4 scrollbar-thin scrollbar-thumb-gray-200 bg-white">
+            {/* data-clarity-mask: a conversa é pessoal e não vai para as gravações */}
+            <div data-clarity-mask="true" className="flex-1 overflow-y-auto px-4 py-4 space-y-4 scrollbar-thin scrollbar-thumb-gray-200 bg-white">
               {messages.map((msg: ChatMessage, index: number) => (
                 <motion.div
                   key={index}

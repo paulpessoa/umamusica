@@ -16,28 +16,28 @@ export default function FAQ() {
       a: "Um amigo, uma música! No menu, em \"amigos · músicas grátis\", você encontra seu link de convite. Quando um amigo cria a conta pelo seu link, vocês dois ganham 1 música grátis (até 3 amigos por mês). Se você já criou uma música e ela está aguardando pagamento, é só abrir o pedido e tocar em \"Usar minha música grátis\"."
     },
     {
-      q: "Posso partilhar as minhas canções?",
-      a: "Sim! Cada canção vem com uma linda página de partilha exclusiva que podes enviar por WhatsApp, email ou redes sociais. A pessoa homenageada verá uma página dedicada com um reprodutor de música para ouvir o presente de qualquer dispositivo. O momento em que carregam no play é inesquecível!"
+      q: "Posso compartilhar as minhas músicas?",
+      a: "Sim! Cada música vem com uma página exclusiva que você pode enviar por WhatsApp, e-mail ou redes sociais. A pessoa homenageada vê uma página dedicada, com um player para ouvir o presente em qualquer aparelho. O momento em que ela aperta o play é inesquecível!"
     },
     {
-      q: "Guardam as minhas informações de pagamento?",
-      a: "Não. Todos os pagamentos são processados em total segurança diretamente pelo Mercado Pago. O 1Música nunca guarda os teus dados de cartão ou informações de pagamento sensíveis nos nossos servidores. Todo o processo é encriptado pela plataforma oficial de pagamentos."
+      q: "Vocês guardam as minhas informações de pagamento?",
+      a: "Não. Todos os pagamentos são processados em total segurança diretamente pelo Mercado Pago. O 1Música nunca guarda dados de cartão nem informações de pagamento sensíveis nos nossos servidores. Todo o processo é criptografado pela plataforma oficial de pagamentos."
     },
     {
-      q: "Durante quanto tempo são guardadas as minhas canções?",
-      a: "As canções que compraste ficam guardadas na tua conta por tempo indefinido. Podes ouvi-las, transferi-las e partilhá-las a qualquer momento acedendo ao teu perfil na plataforma."
+      q: "Por quanto tempo as minhas músicas ficam guardadas?",
+      a: "As músicas que você comprou ficam guardadas na sua conta por tempo indeterminado. Você pode ouvir, baixar e compartilhar a qualquer momento pelo seu perfil."
     },
     {
-      q: "E se a minha canção não for gerada ou ficar bloqueada?",
-      a: "Isto raramente acontece, mas caso o processo falhe ou fique travado, basta recarregares a página do reprodutor ou tentares novamente em alguns minutos. Se o problema persistir, contacta a nossa equipa de suporte pelo e-mail contato@qisites.com.br e resolveremos a tua situação o mais rápido possível."
+      q: "E se a minha música não for gerada ou travar?",
+      a: "Isso raramente acontece, mas se o processo falhar ou travar, recarregue a página do player ou tente de novo em alguns minutos. Se o problema continuar, fale com o nosso suporte pelo e-mail contato@qisites.com.br e resolveremos o mais rápido possível."
     },
     {
-      q: "Quais são os requisitos de login?",
-      a: "Criamos um sistema de login sem senhas complicadas. Podes criar uma conta apenas informando o teu e-mail. Enviamos um código numérico rápido de verificação para a tua caixa de entrada para autenticar o teu acesso de forma simples e segura."
+      q: "Como faço login?",
+      a: "Não precisa de senha. Informe o seu e-mail e enviamos um código numérico de verificação para você entrar."
     },
     {
-      q: "Onde posso encontrar as minhas canções compradas?",
-      a: "Todas as canções que compraste ficam organizadas na secção “Minhas Músicas” que podes aceder clicando no teu Perfil no topo do site. Podes ouvir, partilhar ou retomar pagamentos de criações pendentes a qualquer momento."
+      q: "Onde encontro as músicas que comprei?",
+      a: "Todas ficam em “Minhas Músicas”, no seu perfil, no topo do site. Lá você pode ouvir, compartilhar ou retomar o pagamento de pedidos pendentes."
     }
   ]
 
@@ -98,7 +98,7 @@ export default function FAQ() {
               Ainda tem dúvidas?
             </p>
             <p className="text-[10px] text-gray-500 leading-relaxed">
-              Pode contactar a nossa equipa de suporte a qualquer momento
+              Fale com o nosso suporte a qualquer momento
               através do e-mail oficial:
             </p>
             <a
