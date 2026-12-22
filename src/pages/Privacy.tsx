@@ -33,7 +33,7 @@ export default function Privacy() {
             <section className="space-y-2">
               <h3 className="font-bold text-gray-800 text-sm">1. Introdução</h3>
               <p>
-                O 1Música está empenhado em proteger a sua privacidade. Esta política explica como recolhemos, utilizamos e salvaguardamos as suas informações ao utilizar a nossa plataforma.
+                O 1Música se compromete a proteger a sua privacidade. Esta política explica como coletamos, usamos e protegemos as suas informações ao utilizar a nossa plataforma.
               </p>
             </section>
 
@@ -71,7 +71,7 @@ export default function Privacy() {
             <section className="space-y-2">
               <h3 className="font-bold text-gray-800 text-sm">3. Como utilizamos estes dados</h3>
               <p>
-                Os dados de sessão do utilizador servem unicamente para identificar a sua conta e as suas criações musicais personalizadas. Os dados analíticos do Microsoft Clarity são utilizados para gerar mapas de calor agregados (heatmaps) e reproduções de sessões de uso de forma anônima, ajudando-nos a identificar falhas de design, erros técnicos e otimizar o fluxo de checkout e criação de letras.
+                Os dados de sessão do usuário servem unicamente para identificar a sua conta e as suas criações musicais personalizadas. Os dados analíticos do Microsoft Clarity são utilizados para gerar mapas de calor agregados (heatmaps) e reproduções de sessões de uso de forma anônima, ajudando-nos a identificar falhas de design, erros técnicos e otimizar o fluxo de checkout e criação de letras.
               </p>
               {(GA_ID || META_PIXEL_ID) && (
                 <p>

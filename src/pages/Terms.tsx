@@ -46,7 +46,7 @@ export default function Terms() {
             <section className="space-y-2">
               <h3 className="font-bold text-gray-800 text-sm">3. Responsabilidade pelo Conteúdo</h3>
               <p>
-                Você é o único responsável pelos dados e descrições fornecidas no chat para a criação da canção. É expressamente proibido enviar dados ofensivos, discriminatórios, caluniosos ou que infrinjam direitos de terceiros. Reservamo-nos o direito de cancelar a geração e suspender a conta caso seja detetado abuso.
+                Você é o único responsável pelos dados e descrições fornecidas no chat para a criação da canção. É expressamente proibido enviar dados ofensivos, discriminatórios, caluniosos ou que infrinjam direitos de terceiros. Reservamo-nos o direito de cancelar a geração e suspender a conta caso seja detectado abuso.
               </p>
             </section>
 
