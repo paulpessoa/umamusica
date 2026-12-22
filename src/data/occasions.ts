@@ -47,7 +47,7 @@ export const occasions: Record<string, Occasion> = {
     hero: {
       src: "/assets/occasions/hero-mae.webp",
       fallback: "/assets/occasions/mae.svg",
-      alt: "Flores, xícara de café, fotos antigas e fones vermelhos sobre a mesa",
+      alt: "Flores, xícara de café, cartões e fones vermelhos sobre a mesa",
     },
     chat: ["Faço plantão de noite e ela me espera com cuscuz e café.", "Mesmo no calor de Recife ela diz: 'leva blusa que o vento vira'."],
     lyric: {
@@ -362,7 +362,7 @@ export const occasions: Record<string, Occasion> = {
     hero: {
       src: "/assets/occasions/hero-avos.webp",
       fallback: "/assets/occasions/avos.svg",
-      alt: "Álbum antigo, óculos de leitura, xícara de chá, novelo de lã e fones vermelhos",
+      alt: "Caixa de som, envelopes, flores secas e fones vermelhos sobre a mesa",
     },
     chat: ["Na saída a vó sempre manda marmita: 'traz meu pote de volta!'.", "Os dois dão bronca na novela como se a TV ouvisse."],
     lyric: {
