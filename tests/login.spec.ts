@@ -36,7 +36,7 @@ test.describe("Login Flow - umamusica.vercel.app", () => {
     await page.locator("input[type=email]").fill("teste@playwright.com");
     await page.getByRole("button", { name: "Receber Código" }).click();
 
-    await expect(page.getByRole("heading", { name: "Insira o código" })).toBeVisible({ timeout: 8000 });
+    await expect(page.getByRole("heading", { name: "Digite o código" })).toBeVisible({ timeout: 8000 });
     await expect(page.locator("text=teste@playwright.com")).toBeVisible();
 
     const otpInputs = page.locator("input[inputmode=numeric]");
@@ -61,7 +61,7 @@ test.describe("Login Flow - umamusica.vercel.app", () => {
     await page.locator("input[type=email]").fill("teste@playwright.com");
     await page.getByRole("button", { name: "Receber Código" }).click();
 
-    await expect(page.getByRole("heading", { name: "Insira o código" })).toBeVisible({ timeout: 8000 });
+    await expect(page.getByRole("heading", { name: "Digite o código" })).toBeVisible({ timeout: 8000 });
 
     const otpInputs = page.locator("input[inputmode=numeric]");
     for (let i = 0; i < 6; i++) {
@@ -84,7 +84,7 @@ test.describe("Login Flow - umamusica.vercel.app", () => {
     await page.locator("input[type=email]").fill("teste@playwright.com");
     await page.getByRole("button", { name: "Receber Código" }).click();
 
-    await expect(page.getByRole("heading", { name: "Insira o código" })).toBeVisible({ timeout: 8000 });
+    await expect(page.getByRole("heading", { name: "Digite o código" })).toBeVisible({ timeout: 8000 });
 
     const otpInputs = page.locator("input[inputmode=numeric]");
     for (let i = 0; i < 6; i++) {
