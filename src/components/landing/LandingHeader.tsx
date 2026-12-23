@@ -18,12 +18,12 @@ export function BrandMark({ className = "" }: { className?: string }) {
 }
 
 // account: mostra Menu e Sair para quem já entrou (a Home precisa; as ocasiões não).
-export default function LandingHeader({ account = false }: { account?: boolean }) {
+export default function LandingHeader({ account = false, promo = true }: { account?: boolean; promo?: boolean }) {
   const { user, logout } = useAuth()
   const showAccount = account && !!user
   return (
     <header className="relative z-20">
-      <PromoBanner />
+      {promo && <PromoBanner />}
       <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-5 py-4 lg:px-8 lg:py-5">
         <BrandMark />
         <div className="flex items-center gap-1 sm:gap-3">

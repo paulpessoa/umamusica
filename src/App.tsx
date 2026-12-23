@@ -140,13 +140,11 @@ function SuccessRoute() {
   if (!id) return null
 
   return (
-    <MobileFrame>
-      <SuccessSection
-        orderId={id}
-        isSharedView={!user}
-        onRestart={() => navigate("/")}
-      />
-    </MobileFrame>
+    <SuccessSection
+      orderId={id}
+      isSharedView={!user}
+      onRestart={() => navigate("/")}
+    />
   )
 }
 

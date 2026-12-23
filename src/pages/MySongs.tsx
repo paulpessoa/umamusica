@@ -13,6 +13,8 @@ import { useAuth } from "../contexts/AuthContext"
 import { usePlayer } from "../contexts/PlayerContext"
 import MobileFrame from "../components/MobileFrame"
 import DeleteMusicModal from "../components/DeleteMusicModal"
+import VinylDisc from "../components/VinylDisc"
+import { DISPLAY_FONT } from "../components/landing/LandingHeader"
 
 export default function MySongs() {
   const { user } = useAuth()
@@ -98,6 +100,7 @@ export default function MySongs() {
 
   return (
     <MobileFrame>
+      <link rel="stylesheet" href={DISPLAY_FONT} precedence="default" />
       <div className="flex flex-col h-full bg-white overflow-y-auto">
         {/* Header */}
         <div className="flex items-center justify-between p-4 border-b border-gray-100 bg-white sticky top-0 z-10">
@@ -108,7 +111,7 @@ export default function MySongs() {
             >
               <ArrowLeft className="w-5 h-5 text-gray-700" />
             </button>
-            <h1 className="text-lg font-bold text-gray-900 ml-2">
+            <h1 className="ml-2 font-display text-[1.6rem] font-bold leading-none tracking-[-0.04em] text-[#111827]">
               Minhas Músicas
             </h1>
           </div>
@@ -199,18 +202,19 @@ export default function MySongs() {
                               state: { from: "my-songs" }
                             })
                           }
-                          className="bg-white border border-gray-200 rounded-2xl p-4.5 flex items-center justify-between hover:border-[#FF5A5F]/30 transition-all hover:shadow-sm cursor-pointer group"
+                          className="bg-white border border-gray-200 rounded-2xl p-3.5 sm:p-4.5 flex items-center justify-between gap-3 hover:border-[#FF5A5F]/30 transition-all hover:shadow-sm cursor-pointer group"
                         >
-                          <div className="flex items-center gap-3">
-                            <div className="w-9 h-9 bg-red-50 rounded-xl flex items-center justify-center text-[#FF5A5F]">
-                              <Music className="w-4.5 h-4.5" />
-                            </div>
-                            <div>
-                              <p className="font-bold text-gray-900 text-sm">
+                          <div className="flex min-w-0 items-center gap-3">
+                            <VinylDisc
+                              spinning={player.currentTrack?.orderId === order.id && player.isPlaying}
+                              className="h-12 w-12 shrink-0"
+                            />
+                            <div className="min-w-0">
+                              <p className="line-clamp-2 font-display text-[1.05rem] font-bold leading-tight tracking-[-0.02em] text-[#111827]">
                                 {order.song_metadata?.title ||
                                   "Música Personalizada"}
                               </p>
-                              <p className="text-[10px] text-gray-400 mt-0.5">
+                              <p className="mt-0.5 text-[13px] text-gray-500">
                                 {order.status === "completed"
                                   ? "Música Pronta"
                                   : order.status === "failed_safety"
@@ -227,7 +231,7 @@ export default function MySongs() {
                               </p>
                             </div>
                           </div>
-                          <div className="flex items-center gap-2">
+                          <div className="flex shrink-0 items-center gap-2">
                             {order.status === "completed" && (
                               <button
                                 onClick={(e) => {
@@ -256,7 +260,7 @@ export default function MySongs() {
                             >
                               <Trash2 className="w-4 h-4" />
                             </button>
-                            <ArrowRight className="w-4 h-4 text-gray-400 group-hover:translate-x-0.5 transition-transform" />
+                            <ArrowRight className="hidden w-4 h-4 text-gray-400 sm:block group-hover:translate-x-0.5 transition-transform" />
                           </div>
                         </div>
                       ))}
