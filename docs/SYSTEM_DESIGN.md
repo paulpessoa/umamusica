@@ -86,7 +86,7 @@ The API also reads a `cache_kv` table. All access goes through the server with t
 
 ## Operation and cost
 
-Frontend on Vercel (`vercel.json`). API as a Render service (`render.yaml`), deployed after CI passes, kept awake by `.github/workflows/keep-alive.yml`. `Dockerfile`, `railway.toml`, `nixpacks.toml` and `.railway/` remain from other hosting options.
+Frontend on Vercel (`vercel.json`). API as a Render service (`render.yaml`), deployed after CI passes, kept awake from 07:00 to 00:00 BRT by a Supabase cron (`supabase/migrations/20261222_keep_api_awake.sql`). `Dockerfile`, `railway.toml`, `nixpacks.toml` and `.railway/` remain from other hosting options.
 
 The Pix price is R$ 1,00. The code assumes R$ 0,20 per generated song (`LYRIA_API_COST`) and caps pre-payment AI spend per user per day (`DAILY_AI_COST_LIMIT_BRL`). Failures create a ticket in `error_logs` and an e-mail to the admins; a monitor alerts when the failure rate of the last 24 h passes a threshold.
 

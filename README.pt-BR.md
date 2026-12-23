@@ -78,7 +78,7 @@ flowchart LR
   API --> MP["Mercado Pago Pix"]
   MP -->|"webhook"| API
   API --> BR["E-mail Brevo"]
-  GH["GitHub Actions keep-alive"] -->|"GET /api/health"| API
+  GH["Cron do Supabase (keep-awake)"] -->|"GET /api/health"| API
 ```
 
 Diagramas completos (componentes, fluxos de usuário, diagramas de sequência do OTP, do Pix e do agente de chat, modelo de dados e máquina de estados do pedido): [`docs/architecture.pt-BR.md`](docs/architecture.pt-BR.md).
@@ -150,7 +150,7 @@ O Playwright sobe o `npm run dev` sozinho, a menos que `PLAYWRIGHT_BASE_URL` est
 ├── tests/                  # Specs do Playwright
 ├── public/                 # favicon, imagem OG, MP3s de demonstração
 ├── docs/                   # Arquitetura, design system, plano de melhorias, modelo de crescimento, kit de marketing
-├── .github/workflows/      # Gate de CI + smoke test, ping keep-alive
+├── .github/workflows/      # Gate de CI + smoke test
 └── render.yaml             # Blueprint do Render para a API
 ```
 
