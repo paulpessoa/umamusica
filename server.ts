@@ -2604,7 +2604,7 @@ async function videoBlockReason(userId: string): Promise<string | null> {
     .in("status", ["pending", "approved"])
   if (error) return "O envio de vídeos está indisponível no momento."
   if (previous?.some((v: any) => v.status === "approved")) {
-    return "Você já ganhou o prêmio do vídeo."
+    return "Vídeo aprovado! Suas 3 músicas estão no saldo."
   }
   if (previous?.length) return "Seu vídeo já está em análise."
 
