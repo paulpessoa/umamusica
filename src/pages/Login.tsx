@@ -23,7 +23,7 @@ export default function Login() {
   const backendReady = useBackendReady();
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
-  const referralCode = searchParams.get("ref");
+  const referralCode = searchParams.get("ref") || localStorage.getItem("umamusica_ref");
   const magicEmail = searchParams.get("email");
   const magicToken = searchParams.get("token");
 

@@ -3,7 +3,7 @@ import { Navigate } from "react-router-dom"
 import { MotionConfig } from "motion/react"
 import { usePlayer } from "../contexts/PlayerContext"
 import { exampleSongs } from "../data/examples"
-import { occasions } from "../data/occasions"
+import { occasions, type Occasion } from "../data/occasions"
 import { usePageMeta } from "../lib/usePageMeta"
 import Hero from "../components/landing/Hero"
 import GiftPlayer from "../components/landing/GiftPlayer"
@@ -20,8 +20,17 @@ const DISPLAY_FONT =
 // Landing promocional por ocasião (/musica-para-<slug>), em largura total.
 // Todo o conteúdo está no HTML desde o carregamento; nada depende de rolagem.
 // O movimento (GSAP) vive em useLandingMotion e esta página é carregada sob demanda.
-export default function OccasionPage({ occasionKey }: { occasionKey: string }) {
-  const occasion = occasions[occasionKey]
+export default function OccasionPage({
+  occasionKey,
+  override,
+  priceNote,
+}: {
+  occasionKey: string
+  /** troca textos sobre a ocasião base (usado pela página de convite) */
+  override?: Partial<Occasion>
+  priceNote?: string
+}) {
+  const occasion = occasions[occasionKey] && { ...occasions[occasionKey], ...override }
   const { currentTrack } = usePlayer()
   const root = useRef<HTMLDivElement>(null)
   useLandingMotion(root, occasionKey)
@@ -61,7 +70,7 @@ export default function OccasionPage({ occasionKey }: { occasionKey: string }) {
           <StoryToLyrics occasion={occasion} />
           <GiftPhone occasion={occasion} />
           <Steps />
-          <PriceCall occasion={occasion} />
+          <PriceCall occasion={occasion} note={priceNote} />
           <LandingFaq occasion={occasion} />
         </main>
         <LandingFooter />
