@@ -1,12 +1,13 @@
 import React from "react"
-import { Play, Pause, X, Music, Rewind, FastForward } from "lucide-react"
+import { Play, Pause, X, Rewind, FastForward } from "lucide-react"
 import { usePlayer } from "../contexts/PlayerContext"
+import VinylDisc from "./VinylDisc"
 
 export default function MiniPlayer() {
-  const { currentTrack, isPlaying, currentTime, duration, togglePlay, dismiss, skip, seek } =
+  const { currentTrack, isPlaying, currentTime, duration, togglePlay, dismiss, skip, seek, visiblePlayerId } =
     usePlayer()
 
-  if (!currentTrack) return null
+  if (!currentTrack || currentTrack.orderId === visiblePlayerId) return null
 
   const pct = duration ? (currentTime / duration) * 100 : 0
 
@@ -30,9 +31,7 @@ export default function MiniPlayer() {
         />
       </div>
       <div className="flex items-center gap-3 px-4 py-2.5">
-        <div className="w-9 h-9 rounded-full bg-gray-800 flex items-center justify-center shrink-0">
-          <Music className="w-4 h-4 text-[#FF5A5F]" />
-        </div>
+        <VinylDisc spinning={isPlaying} className="h-10 w-10 shrink-0 ring-1 ring-white/20" />
         <div className="flex-1 min-w-0">
           <p className="text-xs font-bold truncate">{currentTrack.title}</p>
           <p className="text-[10px] text-gray-400 truncate">

@@ -17,6 +17,10 @@ import { motion, AnimatePresence } from "motion/react"
 import { useNavigate, useLocation } from "react-router-dom"
 import { Order } from "../types"
 import AudioPlayer from "./AudioPlayer"
+import MobileFrame from "./MobileFrame"
+import SongPage, { SongPageSkeleton } from "./SongPage"
+import { PriceCall } from "./landing/Closing"
+import { focusRing } from "./landing/CtaLink"
 import { useAuth } from "../contexts/AuthContext"
 import { apiFetch } from "../lib/api"
 
@@ -63,18 +67,18 @@ function SongFeedback({ orderId }: { orderId: string }) {
 
   if (sent) {
     return (
-      <p className="text-xs text-gray-500 text-center">
+      <p role="status" className="flex items-center rounded-[28px] bg-white p-6 text-[1.05rem] text-[#4B3B36] ring-1 ring-black/5">
         Obrigado pelo feedback! 💛
       </p>
     )
   }
 
   return (
-    <div className="bg-gray-50 border border-gray-100 rounded-2xl p-4 space-y-3">
-      <p className="text-xs font-bold text-gray-700 text-center">
+    <div className="space-y-4 rounded-[28px] bg-white p-6 ring-1 ring-black/5">
+      <p className="font-display text-[1.25rem] font-bold leading-tight tracking-[-0.02em]">
         O que achou da sua música?
       </p>
-      <div className="flex justify-center gap-3">
+      <div className="flex gap-3">
         {(["like", "dislike"] as const).map((value) => (
           <button
             key={value}
@@ -107,14 +111,14 @@ function SongFeedback({ orderId }: { orderId: string }) {
             onChange={(e) => setDetails(e.target.value)}
             placeholder="Conta pra gente o que podia ser melhor (letra, voz, estilo...)"
             rows={3}
-            className="w-full bg-white border border-gray-200 rounded-xl px-3 py-2 text-xs text-gray-800 focus:outline-none focus:ring-1 focus:ring-[#FF5A5F]"
+            className="w-full bg-white border border-gray-200 rounded-xl px-3 py-2 text-base text-gray-800 focus:outline-none focus:ring-2 focus:ring-[#FF5A5F]"
           />
           <button
             onClick={() => {
               submit("dislike", details.trim())
               setSent(true)
             }}
-            className="w-full bg-gray-900 hover:bg-gray-800 text-white text-xs font-bold py-2.5 rounded-xl cursor-pointer"
+            className="rounded-full bg-[#111827] px-6 py-3 text-[15px] font-semibold text-white hover:bg-black"
           >
             Enviar
           </button>
@@ -342,55 +346,69 @@ export default function SuccessSection({
     }
   }
 
-  if (!order) {
+  if (!order) return <SongPageSkeleton />
+
+  // Espera, revisão e erro seguem na moldura do app; a música pronta usa a da home.
+  const inProgress = ["processing", "paid", "lyrics_review", "failed_safety", "failed"].includes(order.status)
+  if (!inProgress) {
     return (
-      <div className="flex-1 overflow-y-auto px-5 py-6 space-y-6 bg-white animate-pulse">
-        {/* Skeleton Vinyl Disk */}
-        <div className="flex flex-col items-center justify-center space-y-4 py-4">
-          <div className="w-40 h-40 bg-gray-100 rounded-full flex items-center justify-center relative shadow-sm">
-            <div className="w-16 h-16 bg-gray-200 rounded-full flex items-center justify-center">
-              <div className="w-4 h-4 bg-gray-300 rounded-full"></div>
+      <SongPage>
+        {order.song_metadata && (
+          <AudioPlayer
+            orderId={order.id}
+            metadata={order.song_metadata}
+            hasAudio={order.hasAudio ?? false}
+            onDeleted={() => navigate("/minhas-musicas")}
+          />
+        )}
+
+        {isSharedView ? (
+          <div className="pb-16 lg:pb-24">
+            <PriceCall
+              occasion={{ hero: { src: "", fallback: "", alt: "" } }}
+              note="Conte a história de quem você ama. Ela vira canção."
+            />
+          </div>
+        ) : (
+          <section aria-label="Próximos passos" className="bg-[#FBF1EA]">
+            <div className="mx-auto max-w-6xl px-5 py-12 lg:px-8 lg:py-16">
+              <div className="grid gap-5 lg:grid-cols-2 lg:gap-6">
+                <SongFeedback orderId={order.id} />
+                <button
+                  type="button"
+                  onClick={() => navigate("/amigos")}
+                  className={`flex items-center gap-4 rounded-[28px] bg-white p-6 text-left ring-1 ring-black/5 transition-colors hover:bg-[#FFF4F2] ${focusRing}`}
+                >
+                  <Gift className="h-7 w-7 shrink-0 text-[#FF5A5F]" aria-hidden="true" />
+                  <span className="flex-1">
+                    <span className="block font-display text-[1.25rem] font-bold leading-tight tracking-[-0.02em]">
+                      Quer outra música grátis?
+                    </span>
+                    <span className="mt-1 block text-[15px] leading-snug text-[#4B3B36]">
+                      Convide um amigo: quando ele comprar a primeira música, vocês dois ganham 1.
+                    </span>
+                  </span>
+                  <ChevronRight className="h-5 w-5 shrink-0 text-gray-400" aria-hidden="true" />
+                </button>
+              </div>
+              <button
+                type="button"
+                onClick={cameFromMySongs ? () => navigate("/minhas-musicas") : onRestart}
+                className={`mt-8 inline-flex w-full items-center justify-center rounded-full px-7 py-4 text-base font-semibold text-white transition-[background-color,transform] active:scale-[0.98] sm:w-auto ${focusRing} ${
+                  cameFromMySongs ? "bg-[#111827] hover:bg-black" : "bg-[#FF5A5F] hover:bg-[#e94b50]"
+                }`}
+              >
+                {cameFromMySongs ? "Voltar às Minhas Músicas" : "Compor mais uma música"}
+              </button>
             </div>
-          </div>
-          <div className="h-4 bg-gray-200 rounded-md w-3/4 mx-auto"></div>
-          <div className="h-3 bg-gray-200 rounded-md w-1/2 mx-auto"></div>
-          <div className="flex gap-1.5 justify-center pt-2">
-            <div className="h-5 bg-gray-100 rounded-full w-16"></div>
-            <div className="h-5 bg-gray-100 rounded-full w-20"></div>
-          </div>
-        </div>
-
-        {/* Skeleton Progress */}
-        <div className="space-y-2.5 px-2">
-          <div className="h-1.5 bg-gray-100 rounded-full w-full"></div>
-          <div className="flex justify-between">
-            <div className="h-3 bg-gray-100 rounded-md w-10"></div>
-            <div className="h-3 bg-gray-100 rounded-md w-10"></div>
-          </div>
-        </div>
-
-        {/* Skeleton Controls */}
-        <div className="flex items-center justify-between gap-4 px-2 pt-2">
-          <div className="h-6 bg-gray-100 rounded-md w-20"></div>
-          <div className="w-14 h-14 bg-gray-200 rounded-full shrink-0"></div>
-          <div className="w-9 h-9 bg-gray-100 rounded-xl shrink-0"></div>
-        </div>
-
-        {/* Skeleton Lyrics Box */}
-        <div className="bg-gray-50 border border-gray-100 rounded-2xl p-5 space-y-3.5">
-          <div className="h-4 bg-gray-200 rounded-md w-1/4"></div>
-          <div className="space-y-2 pt-1">
-            <div className="h-3.5 bg-gray-200 rounded-md w-full"></div>
-            <div className="h-3.5 bg-gray-200 rounded-md w-5/6"></div>
-            <div className="h-3.5 bg-gray-200 rounded-md w-11/12"></div>
-            <div className="h-3.5 bg-gray-200 rounded-md w-3/4"></div>
-          </div>
-        </div>
-      </div>
+          </section>
+        )}
+      </SongPage>
     )
   }
 
   return (
+    <MobileFrame>
     <div className="flex-1 overflow-y-auto px-5 py-6 space-y-6 scrollbar-thin scrollbar-thumb-gray-200 bg-white">
       <AnimatePresence mode="wait">
         {order.status === "processing" ||
@@ -741,69 +759,9 @@ export default function SuccessSection({
                 : "Voltar ao Início"}
             </button>
           </motion.div>
-        ) : (
-          <motion.div
-            key="completed"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            className="space-y-6"
-          >
-            {/* Audio Player */}
-            {order.song_metadata && (
-              <AudioPlayer
-                orderId={order.id}
-                metadata={order.song_metadata}
-                hasAudio={order.hasAudio ?? false}
-                onDeleted={() => navigate("/minhas-musicas")}
-              />
-            )}
-
-            {!isSharedView && user && (
-              <>
-                <SongFeedback orderId={order.id} />
-                <button
-                  onClick={() => navigate("/amigos")}
-                  className="w-full bg-[#FFF0F0] border border-[#FF5A5F]/20 rounded-2xl p-4 flex items-center gap-3 text-left cursor-pointer hover:bg-[#FFE4E4] transition-all"
-                >
-                  <div className="w-10 h-10 bg-white rounded-xl flex items-center justify-center text-[#FF5A5F] shrink-0">
-                    <Gift className="w-5 h-5" />
-                  </div>
-                  <div className="flex-1">
-                    <p className="text-sm font-bold text-gray-900">
-                      Quer outra música grátis?
-                    </p>
-                    <p className="text-xs text-gray-600 leading-snug">
-                      Convide um amigo: quando ele comprar a primeira música, vocês dois ganham 1.
-                    </p>
-                  </div>
-                  <ChevronRight className="w-4 h-4 text-gray-400" />
-                </button>
-              </>
-            )}
-
-            {/* CTA */}
-            <div className="pt-2 text-center space-y-2">
-              {cameFromMySongs ? (
-                <button
-                  onClick={() => navigate("/minhas-musicas")}
-                  className="inline-flex items-center gap-1.5 bg-gray-100 hover:bg-gray-200 text-gray-700 text-xs font-bold py-3 px-6 rounded-full shadow-sm transition-all cursor-pointer"
-                >
-                  Voltar às Minhas Músicas
-                </button>
-              ) : (
-                <button
-                  onClick={onRestart}
-                  className="inline-flex items-center gap-1.5 bg-[#FF5A5F] hover:bg-[#e04f53] text-white text-xs font-bold py-3 px-6 rounded-full shadow-md shadow-[#FF5A5F]/15 transition-all cursor-pointer"
-                >
-                  {isSharedView
-                    ? "Quero criar uma música personalizada também! "
-                    : "Compor mais uma música?"}
-                </button>
-              )}
-            </div>
-          </motion.div>
-        )}
+        ) : null}
       </AnimatePresence>
     </div>
+    </MobileFrame>
   )
 }

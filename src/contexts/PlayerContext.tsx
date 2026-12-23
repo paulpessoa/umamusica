@@ -29,6 +29,9 @@ interface PlayerContextType {
   stop: () => void
   dismiss: () => void
   skip: (delta: number) => void
+  /** música cujo player grande está na tela: o mini player dela não aparece */
+  visiblePlayerId: string | null
+  setVisiblePlayerId: (id: string | null) => void
 }
 
 const PlayerContext = createContext<PlayerContextType | undefined>(undefined)
@@ -41,6 +44,7 @@ export const PlayerProvider: React.FC<{ children: React.ReactNode }> = ({
   const [currentTime, setCurrentTime] = useState(0)
   const [duration, setDuration] = useState(0)
   const [volume, setVolumeState] = useState(0.8)
+  const [visiblePlayerId, setVisiblePlayerId] = useState<string | null>(null)
   const audioRef = useRef<HTMLAudioElement | null>(null)
 
   if (typeof Audio !== "undefined" && !audioRef.current) {
@@ -126,16 +130,23 @@ export const PlayerProvider: React.FC<{ children: React.ReactNode }> = ({
     if (!a) return
     const onTime = () => setCurrentTime(a.currentTime)
     const onMeta = () => setDuration(a.duration || 0)
+    // O áudio também para por fora dos botões: fone desconectado, ligação, outro app.
+    const onPlaying = () => setIsPlaying(true)
+    const onPause = () => setIsPlaying(false)
     const onEnd = () => {
       setIsPlaying(false)
       setCurrentTime(0)
     }
     a.addEventListener("timeupdate", onTime)
     a.addEventListener("loadedmetadata", onMeta)
+    a.addEventListener("playing", onPlaying)
+    a.addEventListener("pause", onPause)
     a.addEventListener("ended", onEnd)
     return () => {
       a.removeEventListener("timeupdate", onTime)
       a.removeEventListener("loadedmetadata", onMeta)
+      a.removeEventListener("playing", onPlaying)
+      a.removeEventListener("pause", onPause)
       a.removeEventListener("ended", onEnd)
     }
   }, [])
@@ -228,7 +239,9 @@ export const PlayerProvider: React.FC<{ children: React.ReactNode }> = ({
         seek,
         stop,
         dismiss,
-        skip
+        skip,
+        visiblePlayerId,
+        setVisiblePlayerId
       }}
     >
       {children}
