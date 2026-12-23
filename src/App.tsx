@@ -62,7 +62,8 @@ function ChatRoute() {
           },
           body: JSON.stringify({
             email: user.email,
-            sessionId
+            sessionId,
+            messages: chatTranscript
           })
         }
       )
@@ -76,7 +77,8 @@ function ChatRoute() {
           }
         })
       } else {
-        throw new Error("Checkout failed")
+        const data = await response.json().catch(() => ({}))
+        alert(data.error || "Erro ao ir para o pagamento.")
       }
     } catch (e) {
       console.error(e)

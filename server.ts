@@ -2201,7 +2201,7 @@ app.post("/api/checkout", async (req, res) => {
     const verified = await verifySession(req, res)
     if (!verified) return
 
-    const { email, sessionId } = req.body
+    const { email, sessionId, messages } = req.body
     if (!email) {
       return res.status(400).json({ error: "Email é obrigatório" })
     }
@@ -2221,6 +2221,21 @@ app.post("/api/checkout", async (req, res) => {
       if (sessionData && sessionData.transcript) {
         chatTranscript = sessionData.transcript as any[]
       }
+    }
+
+    // Conversa reaberta pelo histórico não tem sessionId: usa a que veio da tela
+    if (!chatTranscript.length && Array.isArray(messages)) {
+      chatTranscript = messages.slice(-40).map((m: any) => ({
+        sender: m?.sender === "user" ? "user" : "ai",
+        text: String(m?.text || "").slice(0, 2000),
+        timestamp: String(m?.timestamp || "").slice(0, 20)
+      }))
+    }
+    // Sem conversa não há música: recusa antes de gastar o crédito
+    if (!chatTranscript.some((m: any) => m.sender === "user" && m.text?.trim())) {
+      return res.status(400).json({
+        error: "Não encontramos a sua conversa. Conte a história no chat antes de compor."
+      })
     }
 
     // Build optimized structured prompt
@@ -3194,7 +3209,7 @@ const SECTION_TAGS: [RegExp, string][] = [
   [/^intro/i, "Intro"],
   [/^verso|^verse|^estrofe/i, "Verse"],
   [/^pr[ée][- ]?refr[ãa]o|^pre[- ]?chorus/i, "Pre-Chorus"],
-  [/^refr[ãa]o|^chorus|^hook/i, "Chorus"],
+  [/^(final |[úu]ltimo )?(refr[ãa]o|chorus|hook)/i, "Chorus"],
   [/^ponte|^bridge/i, "Bridge"],
   [/^solo|^instrumental|^interl[úu]dio|^interlude|^break|^breque/i, "Interlude"],
   [/^outro|^sa[íi]da|^final|^encerramento|^fim\b/i, "Outro"]
@@ -3226,12 +3241,15 @@ function prepareLyricsForLyria(rawLyrics: string): PreparedLyrics {
     }
     const bracket = line.match(/^\[(.+)\]$/)
     if (bracket) {
-      const tag = toSectionTag(bracket[1])
+      // "[Verso 1: voz de criança]" é seção + indicação de produção
+      const [, head, detail] = bracket[1].match(/^([^:,;]*)[:,;]?(.*)$/)!
+      const tag = toSectionTag(head)
       if (tag) {
         current = tag
-        currentLabel = bracket[1].trim()
+        currentLabel = head.trim()
         if (out.length && out[out.length - 1] !== "") out.push("")
         out.push(`[${tag}]`)
+        if (detail.trim()) sectionNotes.push(`[${current}] ${currentLabel}: ${detail.trim()}`)
       } else {
         sectionNotes.push(`[${current}] ${currentLabel}: ${bracket[1].trim()}`)
       }
