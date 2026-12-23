@@ -4151,6 +4151,84 @@ async function performHardDeleteCleanup() {
 performHardDeleteCleanup()
 setInterval(performHardDeleteCleanup, 24 * 60 * 60 * 1000)
 
+// Devolve o saldo ou o cupom de um pedido que falhou (Pix é tratado à mão)
+async function returnFreeSong(order: any) {
+  if (order.payment_id?.startsWith("bonus_balance_") && order.user_id) {
+    await supabase.rpc("increment_free_songs", { p_user_id: order.user_id })
+  } else if (order.payment_id?.startsWith("coupon_")) {
+    await supabase.rpc("release_coupon", { p_order_id: order.id })
+  }
+}
+
+// ============================================================
+// RETOMADA: letra interrompida no meio (deploy ou queda do servidor)
+// ============================================================
+// Enquanto a letra é escrita o pedido fica em `lyrics_review` sem
+// song_metadata. Compor leva cerca de 1 min; passou de 3, quem compunha morreu.
+const COMPOSE_STUCK_MS = 3 * 60 * 1000
+const COMPOSE_MAX_RETRIES = 3
+
+async function resumeStuckCompositions() {
+  try {
+    const { data: stuck, error } = await supabase
+      .from("orders")
+      .select("*")
+      .eq("status", "lyrics_review")
+      .is("song_metadata", null)
+      .lt("updated_at", new Date(Date.now() - COMPOSE_STUCK_MS).toISOString())
+    if (error) throw error
+
+    for (const order of stuck || []) {
+      const attempts = order.attempts || 0
+      const giveUp = attempts >= COMPOSE_MAX_RETRIES
+      // O filtro por updated_at é a trava: só uma instância pega o pedido
+      const { data: locked } = await supabase
+        .from("orders")
+        .update({
+          ...(giveUp ? { status: "failed" } : { attempts: attempts + 1 }),
+          updated_at: new Date().toISOString()
+        })
+        .eq("id", order.id)
+        .eq("status", "lyrics_review")
+        .is("song_metadata", null)
+        .eq("updated_at", order.updated_at)
+        .select("id")
+      if (!locked || locked.length === 0) continue
+
+      if (giveUp) {
+        await returnFreeSong(order)
+        await sendAdminAlert({
+          subject: "[Retomada] Pedido sem letra marcado como failed",
+          alertHeader: "A composição da letra falhou várias vezes",
+          alertColor: "#dd4b39",
+          bodyHtml: `<p>O pedido <code>${escapeHtml(order.id)}</code> ficou sem letra depois de ${COMPOSE_MAX_RETRIES} retomadas. Saldo ou cupom já devolvido, quando aplicável; Pix precisa de estorno manual.</p>`
+        }).catch((e) => console.error("[Retomada] Alerta falhou:", e?.message || e))
+        continue
+      }
+
+      console.log(`[Retomada] Recompondo a letra do pedido ${order.id} (tentativa ${attempts + 1})`)
+      try {
+        const metadata = await generateDraftMetadata(order)
+        if (!metadata) throw new Error("letra vazia")
+        await supabase
+          .from("orders")
+          .update({ song_metadata: metadata, attempts: 0 })
+          .eq("id", order.id)
+          .eq("status", "lyrics_review")
+          .is("song_metadata", null)
+      } catch (e: any) {
+        // fica como está: a próxima rodada tenta de novo
+        console.error(`[Retomada] Pedido ${order.id} falhou:`, e?.message || e)
+      }
+    }
+  } catch (err: any) {
+    console.error("[Retomada] Erro:", err?.message || err)
+  }
+}
+
+resumeStuckCompositions()
+setInterval(resumeStuckCompositions, 60 * 1000)
+
 // ============================================================
 // REAPER: Clean up stuck processing orders
 // ============================================================
@@ -4178,12 +4256,7 @@ async function performProcessingReaper() {
           .update({ status: "failed", updated_at: new Date().toISOString() })
           .eq("id", order.id);
         failedOrderIds.push(order.id)
-
-        if (order.payment_id?.startsWith("bonus_balance_") && order.user_id) {
-          await supabase.rpc("increment_free_songs", { p_user_id: order.user_id })
-        } else if (order.payment_id?.startsWith("coupon_")) {
-          await supabase.rpc("release_coupon", { p_order_id: order.id })
-        }
+        await returnFreeSong(order)
       } else {
         console.log(`[Reaper] Order ${order.id} stuck. Reverting to lyrics_review (attempt ${attempts + 1}).`);
         await supabase

@@ -184,6 +184,8 @@ export default function SuccessSection({
     if (order && order.song_metadata) {
       if (!editedLyrics && order.song_metadata.lyrics) {
         setEditedLyrics(order.song_metadata.lyrics)
+        // a letra chegou: some o aviso de conexão perdida durante a composição
+        setErrorMessage(null)
       }
       if (!editedArrangement && order.song_metadata.arrangement) {
         setEditedArrangement(order.song_metadata.arrangement)
@@ -479,10 +481,12 @@ export default function SuccessSection({
 
             {errorMessage && (
               <p className="text-[10px] text-amber-600 font-mono italic max-w-xs">
-                {errorMessage}
+                {order.status === "lyrics_review"
+                  ? "A conexão caiu, mas sua letra não se perdeu. Ela volta a ser escrita sozinha e aparece aqui em alguns minutos."
+                  : errorMessage}
               </p>
             )}
-            {errorMessage && (
+            {errorMessage && order.status !== "lyrics_review" && (
               <button
                 onClick={handleRetryCompose}
                 disabled={isGenerating}
