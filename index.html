@@ -16,7 +16,7 @@
   <meta property="og:title" content="Música personalizada por R$ 1,00 | 1Música" />
   <meta property="og:description"
     content="Crie uma música personalizada para quem você ama por apenas R$ 1,00. Nossa inteligência artificial compõe letras e melodias únicas." />
-  <meta property="og:image" content="https://umamusica.vercel.app/og-image.png" />
+  <meta property="og:image" content="https://umamusica.vercel.app/og-image.jpg" />
 
   <!-- Twitter -->
   <meta name="twitter:card" content="summary_large_image" />
@@ -24,10 +24,18 @@
   <meta name="twitter:title" content="Música personalizada por R$ 1,00 | 1Música" />
   <meta name="twitter:description"
     content="Crie uma música personalizada para quem você ama por apenas R$ 1,00. Nossa inteligência artificial compõe letras e melodias únicas." />
-  <meta name="twitter:image" content="https://umamusica.vercel.app/og-image.png" />
+  <meta name="twitter:image" content="https://umamusica.vercel.app/og-image.jpg" />
 
   <!-- Favicon -->
   <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+
+  <!-- App na tela inicial: abre sem a barra de endereço -->
+  <link rel="manifest" href="/manifest.webmanifest" />
+  <link rel="apple-touch-icon" href="/icon-192.png" />
+  <meta name="theme-color" content="#FF5A5F" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="1Música" />
 
   <!-- Acorda a API (Render free dorme após 15 min) antes mesmo do React carregar -->
   <script>
@@ -38,15 +46,72 @@
     })();
   </script>
 
+  <!-- Fonte sem segurar a primeira pintura (a abertura aparece na hora) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&amp;family=JetBrains+Mono:wght@400;500;700&amp;display=swap" media="print" onload="this.media='all'" />
+  <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&amp;family=JetBrains+Mono:wght@400;500;700&amp;display=swap" /></noscript>
+
 </head>
 
 <body>
-  <div id="root"></div>
+  <!-- Logo animada: usada na abertura abaixo e em src/components/AnimatedLogo.tsx -->
+  <style>
+    .logo-screen { position: fixed; inset: 0; display: grid; place-items: center; background: #FBF1EA; }
+    .logo-anim { display: block; width: 96px; height: 96px; }
+    .logo-lid, .logo-box, .logo-note { transform-box: fill-box; animation: 1.6s ease-in-out var(--logo-delay, 0ms) infinite; }
+    .logo-lid { transform-origin: 15% 100%; animation-name: logo-lid; }
+    .logo-box { transform-origin: 50% 100%; animation-name: logo-box; }
+    .logo-note { transform-origin: 50% 0; animation-name: logo-note; }
+    @keyframes logo-lid {
+      0%, 48%, 100% { transform: none; }
+      6% { transform: translateY(2px); }
+      20% { transform: translateY(-5px) rotate(-8deg); }
+      34% { transform: translateY(1.5px); }
+      41% { transform: translateY(-1px); }
+    }
+    @keyframes logo-box {
+      0%, 48%, 100% { transform: none; }
+      6% { transform: scale(1.03, 0.94); }
+      20% { transform: scale(0.98, 1.03); }
+      34% { transform: scale(1.02, 0.96); }
+    }
+    @keyframes logo-note {
+      0%, 48%, 100% { transform: none; }
+      58% { transform: rotate(9deg); }
+      72% { transform: rotate(-8deg); }
+      86% { transform: rotate(4deg); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .logo-lid, .logo-box, .logo-note { animation: none; }
+    }
+  </style>
+  <!-- Abertura: aparece antes do JavaScript e o React a substitui assim que carrega -->
+  <div id="root">
+    <div id="splash" class="logo-screen" role="status" aria-label="Carregando">
+      <svg class="logo-anim" viewBox="0 0 100 100" width="96" height="96" aria-hidden="true">
+        <rect width="100" height="100" rx="22" fill="#FF5A5F" />
+        <g class="logo-lid">
+          <path d="M50 33C44 18 28 17 28 26c0 6 10 7 22 7zM50 33c6-15 22-16 22-7 0 6-10 7-22 7z" fill="none" stroke="#fff" stroke-width="5.5" stroke-linejoin="round" />
+          <rect x="19" y="33" width="62" height="13" rx="4" fill="#fff" />
+        </g>
+        <g class="logo-box">
+          <path d="M24 49.5h52V77a6 6 0 0 1-6 6H30a6 6 0 0 1-6-6z" fill="#fff" />
+          <g class="logo-note" fill="#FF5A5F">
+            <path d="M50.5 48h6v22h-6z" />
+            <ellipse cx="47" cy="70.5" rx="9.8" ry="7.6" transform="rotate(-18 47 70.5)" />
+          </g>
+        </g>
+      </svg>
+    </div>
+  </div>
   <noscript>
     <h1>1Música: música personalizada por R$ 1,00</h1>
     <p>Conte a história de quem você ama em um chat com perguntas fáceis e receba uma música feita para essa pessoa. Custa R$ 1,00 via Pix, ou é grátis ao indicar um amigo. É preciso ativar o JavaScript para usar o site.</p>
     <p><a href="/faq">Perguntas frequentes</a> · <a href="/termos">Termos de uso</a> · <a href="/privacidade">Privacidade</a></p>
   </noscript>
+  <!-- Separado do noscript acima, que scripts/occasion-meta.ts reescreve em cada ocasião -->
+  <noscript><style>#splash { display: none; }</style></noscript>
   <script type="module" src="/src/main.tsx"></script>
 </body>
 

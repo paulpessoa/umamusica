@@ -1,9 +1,9 @@
 import React, { useEffect, useRef, useState } from "react"
-import { Music } from "lucide-react"
 import { motion, AnimatePresence } from "motion/react"
 import { useLocation } from "react-router-dom"
+import AnimatedLogo from "./AnimatedLogo"
 
-// Global overlay shown briefly during route transitions, using the spinning
+// Global overlay shown briefly during route transitions, using the animated
 // brand logo as a loading indicator. Skips the very first render.
 export default function RouteLoader() {
   const location = useLocation()
@@ -34,14 +34,7 @@ export default function RouteLoader() {
           transition={{ duration: 0.2 }}
           className="fixed inset-0 z-[100] flex items-center justify-center bg-white/70 backdrop-blur-sm"
         >
-          <div className="relative w-12 h-12 flex items-center justify-center">
-            <motion.div
-              animate={{ rotate: 360 }}
-              transition={{ repeat: Infinity, duration: 1.2, ease: "linear" }}
-              className="absolute inset-0 rounded-xl bg-[#FF5A5F] shadow-md shadow-[#FF5A5F]/30"
-            />
-            <Music className="relative z-10 w-6 h-6 text-white" />
-          </div>
+          <AnimatedLogo />
         </motion.div>
       )}
     </AnimatePresence>

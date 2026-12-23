@@ -36,6 +36,7 @@ import AdminCosts from "./pages/AdminCosts"
 import Friends from "./pages/Friends"
 import MiniPlayer from "./components/MiniPlayer"
 import RouteLoader from "./components/RouteLoader"
+import { LogoScreen } from "./components/AnimatedLogo"
 import { PlayerProvider } from "./contexts/PlayerContext"
 
 function ChatRoute() {
@@ -152,7 +153,7 @@ export default function App() {
       <AuthProvider>
         <PlayerProvider>
           <Routes>
-            <Route path="/" element={<Suspense fallback={<div className="min-h-dvh bg-[#FBF1EA]" />}><Home /></Suspense>} />
+            <Route path="/" element={<Suspense fallback={<LogoScreen />}><Home /></Suspense>} />
             <Route path="/login" element={<Login />} />
             <Route path="/menu" element={<Menu />} />
             <Route path="/minhas-musicas" element={<RequireAuth><MySongs /></RequireAuth>} />
@@ -168,7 +169,7 @@ export default function App() {
             <Route path="/musica/:id" element={<SuccessRoute />} />
             <Route path="/convite/:code" element={<Invite />} />
             {Object.entries(occasions).map(([key, o]) => (
-              <Route key={key} path={o.path} element={<Suspense fallback={<div className="min-h-dvh bg-[#FBF1EA]" />}><OccasionPage occasionKey={key} /></Suspense>} />
+              <Route key={key} path={o.path} element={<Suspense fallback={<LogoScreen />}><OccasionPage occasionKey={key} /></Suspense>} />
             ))}
             <Route path="/termos" element={<Terms />} />
             <Route path="/privacidade" element={<Privacy />} />

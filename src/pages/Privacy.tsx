@@ -33,7 +33,7 @@ export default function Privacy() {
             <section className="space-y-2">
               <h3 className="font-bold text-gray-800 text-sm">1. Introdução</h3>
               <p>
-                O 1Música se compromete a proteger a sua privacidade. Esta política explica como coletamos, usamos e protegemos as suas informações ao utilizar a nossa plataforma.
+                O responsável pelos seus dados no 1Música é a QiSites (contato@qisites.com.br). O 1Música se compromete a proteger a sua privacidade. Esta política explica como coletamos, usamos e protegemos as suas informações ao utilizar a nossa plataforma.
               </p>
             </section>
 
@@ -91,6 +91,16 @@ export default function Privacy() {
               <h3 className="font-bold text-gray-800 text-sm">5. Gestão de Consentimento</h3>
               <p>
                 Você pode revogar ou alterar o seu consentimento de cookies analíticos limpando os cookies do seu navegador ou limpando o armazenamento local da plataforma a qualquer momento.
+              </p>
+            </section>
+
+            <section className="space-y-2">
+              <h3 className="font-bold text-gray-800 text-sm">6. Com quem compartilhamos</h3>
+              <p>
+                Para criar e entregar a sua música, usamos serviços de terceiros, que recebem apenas o necessário: Google (IA que conversa, transcreve a sua voz, escreve a letra e gera o áudio), Groq (IA usada como alternativa no chat e na transcrição), Supabase (banco de dados e arquivos), Brevo (envio de e-mails), Mercado Pago (pagamento), Vercel e Render (hospedagem). Parte desses serviços pode processar dados fora do Brasil.
+              </p>
+              <p>
+                Você pode pedir acesso, correção ou exclusão dos seus dados pelo e-mail contato@qisites.com.br.
               </p>
             </section>
           </div>

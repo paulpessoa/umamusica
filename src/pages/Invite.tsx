@@ -1,7 +1,8 @@
 import React, { useEffect, useState } from "react";
 import { useParams, useNavigate } from "react-router-dom";
-import { ArrowRight, Loader2, Gift } from "lucide-react";
+import { ArrowRight, Gift } from "lucide-react";
 import MobileFrame from "../components/MobileFrame";
+import AnimatedLogo from "../components/AnimatedLogo";
 
 export default function Invite() {
   const { code } = useParams();
@@ -41,7 +42,7 @@ export default function Invite() {
     <MobileFrame>
       <div className="flex-1 bg-white flex flex-col items-center justify-center p-6 text-center">
         {loading ? (
-          <Loader2 className="w-10 h-10 text-[#FF5A5F] animate-spin" />
+          <AnimatedLogo />
         ) : error ? (
           <div className="flex flex-col items-center">
             <div className="w-20 h-20 bg-red-50 rounded-full flex items-center justify-center mb-6">
