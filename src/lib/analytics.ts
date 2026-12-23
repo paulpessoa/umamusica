@@ -1,3 +1,4 @@
+import { priceAt } from "../types"
 // Medição de conversão. Nada carrega nem é enviado antes do aceite no banner de cookies.
 // GA4 e Meta Pixel só ligam se VITE_GA_ID / VITE_META_PIXEL_ID existirem no build.
 export const GA_ID: string = import.meta.env.VITE_GA_ID || ""
@@ -71,7 +72,7 @@ export function track(event: ConversionEvent, orderId?: string) {
       if (localStorage.getItem(key)) return
       localStorage.setItem(key, "1")
     }
-    const money = event === "compra_pix" || event === "checkout_aberto" ? { value: 1, currency: "BRL" } : {}
+    const money = event === "compra_pix" || event === "checkout_aberto" ? { value: priceAt(), currency: "BRL" } : {}
     w().clarity?.("event", event)
     w().gtag?.("event", GA_NAMES[event] ?? event, { ...money, ...(orderId ? { transaction_id: orderId } : {}) })
     const meta = META_NAMES[event]

@@ -9,7 +9,7 @@ import { createClient } from "@supabase/supabase-js"
 import cors from "cors"
 import crypto from "crypto"
 import http from "http"
-import { ChatMessage, Order, MusicStatus, SongMetadata } from "./src/types.js"
+import { ChatMessage, Order, MusicStatus, SongMetadata, priceAt } from "./src/types.js"
 
 // Load environment variables
 dotenv.config()
@@ -117,7 +117,7 @@ function getEmailFooterHtml() {
   return `
     <hr style="border: 0; border-top: 1px solid #eaeaea; margin: 24px 0;" />
     <p style="font-size: 12px; color: #666; text-align: center; font-style: italic; margin-bottom: 8px;">
-      "Transformando memórias e sentimentos em músicas exclusivas por R$ 1,00."
+      "Transformando memórias e sentimentos em músicas exclusivas."
     </p>
     <p style="font-size: 11px; color: #999; text-align: center; margin: 0; line-height: 1.5;">
       <a href="https://umamusica.vercel.app/termos" style="color: #FF5A5F; text-decoration: none; font-weight: 500;">Termos de Uso</a> &nbsp;•&nbsp;
@@ -1383,7 +1383,7 @@ app.get("/api/admin/cost-logs", async (req, res) => {
     // Coupons, simulated (local) and free-balance orders are 100% off (free).
     const { data: completedOrders, error: coErr } = await supabase
       .from("orders")
-      .select("payment_id")
+      .select("payment_id, created_at")
       .eq("status", "completed")
 
     if (coErr) {
@@ -1396,7 +1396,9 @@ app.get("/api/admin/cost-logs", async (req, res) => {
     ).length
     const completedCount = (completedOrders || []).length
 
-    const revenue = paidOrders * 1.0
+    const revenue = (completedOrders || [])
+      .filter((o: any) => isMercadoPago(o.payment_id))
+      .reduce((sum: number, o: any) => sum + priceAt(o.created_at), 0)
 
     // Funil (P2.5): quantos chats viram checkout, quantos checkouts viram
     // pagamento, quantos pagamentos viram música entregue, e a taxa de
@@ -2319,7 +2321,7 @@ app.post("/api/orders/:id/generate-pix", async (req, res) => {
               "X-Idempotency-Key": `${id}:${order.payment_id}`
             },
             body: JSON.stringify({
-              transaction_amount: 1.0,
+              transaction_amount: priceAt(),
               description: "Música Personalizada — 1Música",
               payment_method_id: "pix",
               payer: { email: order.email },
@@ -2784,7 +2786,10 @@ async function settleMercadoPagoPaymentIfApproved(
   if (!paymentRes.ok) return false
   const payment: any = await paymentRes.json()
 
-  if (!(payment.status === "approved" && payment.transaction_amount >= 1.0)) {
+  // Vale o preço de quando o Pix foi criado (com folga de relógio): um Pix
+  // gerado antes da virada e pago depois continua aceito.
+  const expected = priceAt(Date.parse(payment.date_created) - 5 * 60 * 1000)
+  if (!(payment.status === "approved" && payment.transaction_amount >= expected)) {
     return false
   }
 
@@ -3636,7 +3641,7 @@ app.post("/api/orders/:id/generate", async (req, res) => {
           <h3 style="color: #dd4b39; text-align: center; margin-top: 0;">Infelizmente ocorreu um erro de processamento</h3>
           <p>Olá,</p>
           <p>Pedimos imensas desculpas. Devido a uma instabilidade temporária no nosso motor de composição de inteligência artificial, não foi possível gerar a sua canção personalizada.</p>
-          <p>Para sua total segurança e conforme prometido, <strong>um estorno integral do valor de R$ 1,00 já foi processado automaticamente</strong> de volta para a sua conta Pix no Mercado Pago.</p>
+          <p>Para sua total segurança e conforme prometido, <strong>um estorno integral do valor pago já foi processado automaticamente</strong> de volta para a sua conta Pix no Mercado Pago.</p>
           <p>O valor deve constar na sua conta em alguns minutos (Ticket: ${ticketId.substring(0, 8)}).</p>
           <p>Se tiver qualquer dúvida, entre em contato respondendo a este e-mail ou enviando mensagem para <strong>contato@qisites.com.br</strong>.</p>
           <br/>

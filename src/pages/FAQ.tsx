@@ -1,3 +1,4 @@
+import { formatBRL, priceAt } from "../types"
 import React from "react"
 import { ArrowLeft } from "lucide-react"
 import { useNavigate } from "react-router-dom"
@@ -9,7 +10,7 @@ export default function FAQ() {
   const faqData = [
     {
       q: "Como funciona o 1Música?",
-      a: "Você responde algumas perguntas simples no chat sobre a pessoa homenageada e a ocasião, escolhe um estilo musical, e nossa inteligência artificial cria uma canção personalizada em minutos. Você pode liberar a música de graça convidando um amigo, ou pagar R$ 1,00 via Pix."
+      a: "Você responde algumas perguntas simples no chat sobre a pessoa homenageada e a ocasião, escolhe um estilo musical, e nossa inteligência artificial cria uma canção personalizada em minutos. Você pode liberar a música de graça convidando um amigo, ou pagar " + formatBRL(priceAt()) + " via Pix."
     },
     {
       q: "Como ganho músicas grátis?",

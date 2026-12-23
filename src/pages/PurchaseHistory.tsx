@@ -1,3 +1,4 @@
+import { formatBRL, priceAt } from "../types"
 import React, { useEffect, useState } from "react"
 import {
   ArrowLeft,
@@ -9,25 +10,26 @@ import { useNavigate } from "react-router-dom"
 import { useAuth } from "../contexts/AuthContext"
 import MobileFrame from "../components/MobileFrame"
 
-function paymentMethodLabel(paymentId: string | undefined): {
+function paymentMethodLabel(paymentId: string | undefined, createdAt?: string): {
   label: string
   icon: "gift" | "card" | "free"
   value: string
 } {
-  if (!paymentId) return { label: "Outro", icon: "card", value: "R$ 1,00" }
+  const price = formatBRL(priceAt(createdAt))
+  if (!paymentId) return { label: "Outro", icon: "card", value: price }
   if (paymentId.startsWith("coupon_"))
     return { label: "Cupom de Presente", icon: "gift", value: "Grátis" }
   if (paymentId.startsWith("bonus_balance_"))
     return { label: "Saldo Grátis", icon: "free", value: "Grátis" }
   if (paymentId.startsWith("pending_mp_"))
-    return { label: "Pix (pendente)", icon: "card", value: "R$ 1,00" }
+    return { label: "Pix (pendente)", icon: "card", value: price }
   if (paymentId.startsWith("pay_"))
-    return { label: "Teste (aprovado)", icon: "card", value: "R$ 1,00" }
+    return { label: "Teste (aprovado)", icon: "card", value: price }
   if (paymentId.startsWith("mock") || paymentId.startsWith("simulated"))
-    return { label: "Ambiente de Teste", icon: "card", value: "R$ 1,00" }
+    return { label: "Ambiente de Teste", icon: "card", value: price }
   if (/^\d+$/.test(paymentId))
-    return { label: "Pix (Mercado Pago)", icon: "card", value: "R$ 1,00" }
-  return { label: "Outro", icon: "card", value: "R$ 1,00" }
+    return { label: "Pix (Mercado Pago)", icon: "card", value: price }
+  return { label: "Outro", icon: "card", value: price }
 }
 
 function statusLabel(status: string): { text: string; tone: string } {
@@ -159,7 +161,7 @@ export default function PurchaseHistory() {
             </div>
           ) : (
             orders.map((order) => {
-              const method = paymentMethodLabel(order.payment_id)
+              const method = paymentMethodLabel(order.payment_id, order.created_at)
               const status = statusLabel(order.status)
               const title = order.song_metadata?.title || "Música Personalizada"
               const action = statusAction(order.status, navigate)
