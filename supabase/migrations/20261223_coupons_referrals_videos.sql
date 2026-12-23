@@ -6,6 +6,7 @@ alter table public.coupons add column if not exists starts_at timestamptz;
 alter table public.coupons add column if not exists description text; -- sem descrição, não aparece em /cupons
 alter table public.coupons add column if not exists first_song_only boolean not null default false;
 alter table public.coupons add column if not exists paid_only boolean not null default false;
+alter table public.coupons add column if not exists only_email text; -- cupom pessoal: só essa conta, sem limite de uso
 alter table public.coupons add column if not exists created_at timestamptz default now();
 
 -- Sem FK para orders: a limpeza da lixeira apaga pedidos, e o uso precisa continuar registrado.
@@ -35,6 +36,11 @@ begin
   if not found then return 'not_found'; end if;
   if c.starts_at is not null and now() < c.starts_at then return 'not_started'; end if;
   if c.expires_at is not null and now() > c.expires_at then return 'expired'; end if;
+  if c.only_email is not null then
+    if lower(p_email) <> lower(c.only_email) then return 'not_yours'; end if;
+    update public.coupons set current_uses = current_uses + 1 where code = p_code;
+    return 'ok';
+  end if;
   if exists (select 1 from public.coupon_redemptions where code = p_code and user_id = p_user_id) then
     return 'already_used';
   end if;
