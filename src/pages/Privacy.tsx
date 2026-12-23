@@ -103,6 +103,13 @@ export default function Privacy() {
                 Você pode pedir acesso, correção ou exclusão dos seus dados pelo e-mail contato@qisites.com.br.
               </p>
             </section>
+
+            <section className="space-y-2">
+              <h3 className="font-bold text-gray-800 text-sm">7. Vídeos de reação</h3>
+              <p>
+                Se você enviar um vídeo de reação, guardamos o arquivo em área privada, junto com o texto da autorização que você aceitou e a data. Usamos o vídeo para analisar o envio e, aprovado, para divulgar o 1Música. Para retirar a autorização e apagar o arquivo, escreva para contato@qisites.com.br. Publicações já feitas são removidas dos nossos canais, mas não conseguimos apagar cópias feitas por terceiros.
+              </p>
+            </section>
           </div>
 
           <div className="bg-gray-50 border border-gray-100 rounded-2xl p-4.5 text-center space-y-2">

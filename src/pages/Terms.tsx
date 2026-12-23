@@ -58,7 +58,14 @@ export default function Terms() {
             </section>
 
             <section className="space-y-2">
-              <h3 className="font-bold text-gray-800 text-sm">5. Cookies e Privacidade</h3>
+              <h3 className="font-bold text-gray-800 text-sm">5. Músicas grátis: indicação, cupons e vídeos</h3>
+              <p>
+                Indicação: quem convida e quem foi convidado ganham 1 música cada quando o convidado cria a conta pelo link e a primeira música paga com Pix dele fica pronta, até 3 convidados premiados por mês para quem convida. Cupons: cada um vale uma vez por conta (alguns só para a primeira música, outros só para quem já comprou), dentro da validade e do limite de usos mostrados na <a href="/cupons" className="text-purple-600 underline font-medium">página de cupons</a>. Vídeo de reação: um envio aprovado por conta vale 3 músicas; a aprovação é nossa e o vídeo pode ser recusado. Ao enviar, você autoriza o uso do vídeo, com imagem e voz, para divulgação em redes sociais, anúncios e no site, sem pagamento, e declara que todas as pessoas que aparecem são maiores de 18 anos e autorizaram. Vídeos com menores de idade não são aceitos. Você pode pedir a remoção pelo e-mail contato@qisites.com.br. Músicas grátis não têm valor em dinheiro, e contas criadas para burlar essas regras podem perder o saldo.
+              </p>
+            </section>
+
+            <section className="space-y-2">
+              <h3 className="font-bold text-gray-800 text-sm">6. Cookies e Privacidade</h3>
               <p>
                 Utilizamos armazenamento local e cookies de terceiros para melhorar o serviço e autenticar seu perfil. A aceitação e recusa de cookies de análise podem ser gerenciadas diretamente pelo banner de cookies na tela inicial do site. Para mais detalhes consulte a nossa <a href="/privacidade" className="text-purple-600 underline font-medium">Política de Privacidade</a>.
               </p>

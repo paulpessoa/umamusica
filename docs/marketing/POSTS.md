@@ -16,13 +16,13 @@ Hashtags base (usar 5–8 por post): `#1Musica #UmAmigoUmaMusica #MusicaPersonal
 
 > Agora é assim: **um amigo, uma música.** 🎶
 >
-> Você convida 1 amigo pro 1Música. Ele cria a conta e **vocês dois ganham uma música personalizada grátis** — com nome, história e o estilo que a pessoa ama.
+> Você convida 1 amigo pro 1Música. Quando a primeira música paga dele ficar pronta, **vocês dois ganham uma música grátis** — com nome, história e o estilo que a pessoa ama.
 >
-> Quer mais rápido? Também dá pra liberar por R$ 1,00 no Pix. Mas convenhamos: com amigo é mais gostoso. 💛
+> A sua sai por R$ 1,00 no Pix até 25/12. 💛
 >
 > 👉 Link na bio. Pega seu link de convite em "amigos" no menu.
 
-**Alt text:** Arte coral com o texto "Um amigo, uma música. Convide 1 amigo. Vocês dois ganham 1 música personalizada grátis."
+**Alt text:** Arte coral com o texto "Um amigo, uma música. Quando seu amigo comprar a primeira música dele, vocês dois ganham 1."
 
 ---
 
@@ -35,7 +35,7 @@ Hashtags base (usar 5–8 por post): `#1Musica #UmAmigoUmaMusica #MusicaPersonal
 > 2️⃣ A IA compõe letra e melodia
 > 3️⃣ Você ouve, baixa e manda o link pra pessoa
 >
-> Sem senha, sem app pra instalar. E a primeira é por conta de um amigo. 😉
+> Sem senha, sem app pra instalar. 😉
 
 **Alt text:** Lista de 3 passos: conte a história no chat; a IA compõe letra e melodia; ouça, baixe e mande pra quem você ama.
 
@@ -62,7 +62,7 @@ Hashtags base (usar 5–8 por post): `#1Musica #UmAmigoUmaMusica #MusicaPersonal
 > Não precisa saber compor. Nem cantar. Nem rimar. 🙃
 > É só conversar: pra quem é, o que vocês viveram, qual o estilo. O 1Música faz o resto.
 >
-> Testa agora — grátis com 1 amigo.
+> Testa agora, no link da bio.
 
 **Alt text:** Celular mostrando o chat do 1Música perguntando para quem é a música e qual o estilo.
 
@@ -73,9 +73,9 @@ Hashtags base (usar 5–8 por post): `#1Musica #UmAmigoUmaMusica #MusicaPersonal
 
 > O melhor momento é quando a pessoa aperta o play. 🥹
 >
-> **Desafio #MinhaMúsica1:** grave a reação de quem recebeu a música e marque a gente. Toda sexta a gente reposta os mais bonitos — e os escolhidos ganham **+3 músicas grátis**.
+> **Desafio #MinhaMúsica1:** grave a reação de quem recebeu a música e envie pelo site, em Indicações. Vídeo aprovado ganha **+3 músicas grátis**.
 
-**Operação:** os +3 créditos são dados manualmente no Supabase (`users.free_songs_balance`) ou pela RPC `increment_free_songs` (3×). Peça autorização por DM antes de repostar.
+**Operação:** o envio e a autorização ficam no site. Para creditar, rode `select approve_video('ID')` (o ID chega no e-mail de aviso). Só adultos no vídeo.
 
 **Alt text:** Fundo escuro com o texto "Mostra a reação" e barras de equalizador.
 
@@ -106,6 +106,7 @@ Hashtags base (usar 5–8 por post): `#1Musica #UmAmigoUmaMusica #MusicaPersonal
 ---
 
 ## 08 · Black Friday — desconto de 100%
+> **Não publicar:** promete a regra antiga de indicação (música grátis só por convidar).
 **Arte:** `img/post-08-black-friday.png` · **GIF:** `gif/post-08-black-friday.gif` · **Formato:** feed + Stories (GIF) + WhatsApp
 
 > Black Friday no 1Música: **desconto de 100%.** 🖤
@@ -123,7 +124,7 @@ Hashtags base (usar 5–8 por post): `#1Musica #UmAmigoUmaMusica #MusicaPersonal
 >
 > Dá uma música com o nome, as manias e as histórias da pessoa. Ninguém vai repetir esse presente.
 >
-> Grátis com 1 amigo — ou R$ 1,00 no Pix. Faz até 24/12 que ainda dá tempo.
+> R$ 1,00 no Pix até 25/12. Faz até 24/12 que ainda dá tempo.
 
 **Carrossel sugerido:** "pro chefe" (sertanejo engraçado) · "pra tia do pavê" (forró) · "pro colega que só fala de café" (bossa nova) · "pro crush do RH" (pop romântico).
 

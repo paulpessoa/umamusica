@@ -3,6 +3,13 @@ import { ArrowLeft, Copy, Check, Gift, Music, Users } from "lucide-react"
 import { useNavigate } from "react-router-dom"
 import { useAuth } from "../contexts/AuthContext"
 import MobileFrame from "../components/MobileFrame"
+import VideoReaction from "../components/VideoReaction"
+
+const REFERRAL_LABELS: Record<string, string> = {
+  pending: "aguardando a primeira música paga",
+  rewarded: "bônus liberado",
+  capped: "passou do limite do mês"
+}
 
 export default function Friends() {
   const { user } = useAuth()
@@ -66,15 +73,16 @@ export default function Friends() {
                   Ganhe músicas grátis
                 </p>
                 <p className="text-xs text-gray-500">
-                  Você e seu amigo ganham 1 música cada
+                  Você e seu amigo ganham 1 música cada na primeira compra
                 </p>
               </div>
             </div>
 
             <p className="text-xs text-gray-600 leading-relaxed">
-              Quando o seu amigo se cadastrar e confirmar o e-mail,{" "}
-              <strong>você e ele ganham 1 música grátis!</strong> (Limite de 3
-              amigos por mês).
+              Quando o seu amigo criar a conta pelo seu link e a primeira música
+              paga dele ficar pronta,{" "}
+              <strong>você e ele ganham 1 música grátis.</strong> Música com
+              cupom ou grátis não conta. Até 3 amigos por mês.
             </p>
 
             <div className="bg-white rounded-xl p-3 border border-gray-200 space-y-3">
@@ -100,6 +108,8 @@ export default function Friends() {
               </div>
             </div>
           </div>
+
+          <VideoReaction />
 
           <div className="space-y-3">
             <div className="flex items-center gap-2">
@@ -135,7 +145,9 @@ export default function Friends() {
                           {friend.email}
                         </p>
                         <p className="text-[10px] text-gray-400">
-                          {new Date(friend.created_at).toLocaleDateString()}
+                          {new Date(friend.created_at).toLocaleDateString("pt-BR")}
+                          {REFERRAL_LABELS[friend.referralStatus] &&
+                            ` · ${REFERRAL_LABELS[friend.referralStatus]}`}
                         </p>
                       </div>
                     </div>
