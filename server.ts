@@ -1814,7 +1814,7 @@ app.get("/api/users/me", async (req, res) => {
     const { data: orders } = await supabase
       .from("orders")
       .select(
-        "id, song_metadata, audio_storage_path, status, created_at, user_id"
+        "id, song_metadata, audio_storage_path, status, created_at, user_id, chat_transcript"
       )
       .in("status", [
         "completed",
