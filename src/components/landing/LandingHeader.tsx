@@ -31,14 +31,14 @@ export default function LandingHeader({ account = false }: { account?: boolean }
             <>
               <Link
                 to="/menu"
-                className={`rounded-full px-3 py-2 text-[15px] font-semibold text-[#111827] hover:text-[#FF5A5F] ${focusRing}`}
+                className={`rounded-full bg-white/85 px-3 py-2 text-[15px] backdrop-blur-sm font-semibold text-[#111827] hover:text-[#FF5A5F] ${focusRing}`}
               >
                 Menu
               </Link>
               <button
                 type="button"
                 onClick={logout}
-                className={`cursor-pointer rounded-full px-3 py-2 text-[15px] font-medium text-[#4B3B36] hover:text-[#111827] ${focusRing}`}
+                className={`cursor-pointer rounded-full bg-white/85 px-3 py-2 text-[15px] font-semibold text-[#111827] backdrop-blur-sm hover:text-[#FF5A5F] ${focusRing}`}
               >
                 Sair
               </button>
