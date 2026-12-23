@@ -275,6 +275,8 @@ Login (OTP 6 díg.) ──► /chat (Groq/Gemini, N turnos) ──► POST /api/
 **Aceite:** pagamento feito às 03:00 tem a música entregue depois do resume, sem intervenção manual (via reconciliação no boot ou no `railway-resume.yml`).
 
 > **Atualização (2026-10-05):** o backend migrou para o Render free (`render.yaml`) com keep-alive 24/7 (`.github/workflows/keep-alive.yml`), então não há mais pausa noturna. Foram removidos `railway-pause.yml`, `railway-resume.yml`, `MaintenanceOverlay.tsx` e `isInNightlyMaintenanceWindow()`. A reconciliação no boot continua cobrindo webhooks perdidos enquanto o serviço dorme/reinicia.
+>
+> **Atualização (2026-12-22):** o keep-alive do GitHub Actions foi trocado por um cron no Supabase, ativo das 07h à 00h de Brasília. De madrugada a API volta a dormir.
 
 ---
 

@@ -38,7 +38,7 @@ flowchart LR
     BRV["Brevo transactional e-mail"]
   end
 
-  GHA["GitHub Actions: CI gate, smoke test, keep-alive"]
+  GHA["GitHub Actions: CI gate, smoke test"]
 
   SPA -->|"HTTPS + Bearer session_token"| ROUTES
   VE -. "serves" .-> SPA

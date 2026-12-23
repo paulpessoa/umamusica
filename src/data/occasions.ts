@@ -362,7 +362,7 @@ export const occasions: Record<string, Occasion> = {
     hero: {
       src: "/assets/occasions/hero-avos.webp",
       fallback: "/assets/occasions/avos.svg",
-      alt: "Caixa de som, envelopes, flores secas e fones vermelhos sobre a mesa",
+      alt: "Livro, óculos, xícara de chá, novelo de lã e fones vermelhos sobre a mesa",
     },
     chat: ["Na saída a vó sempre manda marmita: 'traz meu pote de volta!'.", "Os dois dão bronca na novela como se a TV ouvisse."],
     lyric: {

@@ -32,5 +32,5 @@ e critério de aceite. Ao concluir um item, marque-o no arquivo.
 ## Deploy (custo zero)
 - **Frontend**: Vercel (estático, não dorme). `VITE_API_URL` aponta para o backend.
 - **Backend**: Render free via [`render.yaml`](render.yaml) — builda só a API (`npm run build:server`) e só redeploya quando `server.ts`/`src/types.ts`/`package*.json` mudam.
-- O Render free dorme após 15 min sem tráfego. [`keep-alive.yml`](.github/workflows/keep-alive.yml) faz ping em `/api/health` a cada 10 min (var `RENDER_API_URL` no GitHub).
+- O Render free dorme após 15 min sem tráfego. Um cron no Supabase (pg_cron + pg_net, ver [`20261222_keep_api_awake.sql`](supabase/migrations/20261222_keep_api_awake.sql)) faz ping em `/api/health` a cada 10 min, das 07h à 00h de Brasília. O cron do GitHub Actions atrasava horas e foi removido.
 - No frontend, `waitForBackend()` (`src/lib/api.ts`) é aguardado por `apiFetch`; use `useBackendReady()` para mostrar estado de "acordando" em botões.
