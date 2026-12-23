@@ -25,7 +25,7 @@ e critério de aceite. Ao concluir um item, marque-o no arquivo.
 "Um amigo, uma música": indicação dá 1 música grátis **real** (Lyria) para quem indica e para o amigo; Pix R$ 1,00 segue como opção. Detalhes, custos e riscos em [`docs/MODELO-UM-AMIGO-UMA-MUSICA.md`](docs/MODELO-UM-AMIGO-UMA-MUSICA.md). Flag: `FREE_SONGS_REAL_AUDIO`.
 
 ## Custo por música
-- Alvo: Lyria ~R$ 0,20/música. Preço de venda MVP: R$ 1,00.
+- Alvo: Lyria ~R$ 0,20/música. Preço de venda: R$ 1,00 até 25/12/2026 e R$ 9,90 a partir de 26/12 (`priceAt()` em `src/types.ts`).
 - Instrumentação: `logCost` em `/api/chat`, `/api/speech-to-text`, `/api/orders/:id/compose-lyrics`, `/api/orders/:id/generate`.
 - Dashboard: `/admin/custos` (AdminCosts.tsx) com filtros e breakdown por etapa.
 

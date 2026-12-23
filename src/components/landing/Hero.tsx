@@ -76,7 +76,7 @@ export default function Hero({
           </p>
           <div data-hero-rise className="mt-7 hidden flex-wrap items-center gap-x-5 gap-y-3 lg:flex">
             <CtaLink />
-            <span className="text-[15px] text-[#4B3B36]">Você revisa a letra antes de pagar</span>
+            <span className="text-[15px] text-[#4B3B36]">Você revisa a letra antes de a música ser criada</span>
           </div>
         </div>
 

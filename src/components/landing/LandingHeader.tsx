@@ -1,3 +1,4 @@
+import PromoBanner from "../PromoBanner"
 import React from "react"
 import { Link } from "react-router-dom"
 import { useAuth } from "../../contexts/AuthContext"
@@ -22,6 +23,7 @@ export default function LandingHeader({ account = false }: { account?: boolean }
   const showAccount = account && !!user
   return (
     <header className="relative z-20">
+      <PromoBanner />
       <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-5 py-4 lg:px-8 lg:py-5">
         <BrandMark />
         <div className="flex items-center gap-1 sm:gap-3">

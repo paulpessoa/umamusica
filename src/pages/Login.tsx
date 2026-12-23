@@ -335,7 +335,7 @@ export default function Login() {
             </motion.div>
           )}
           </div>
-          <p className="text-xs text-gray-600 text-center">Você revisa a letra antes de pagar.</p>
+          <p className="text-xs text-gray-600 text-center">Você revisa a letra antes de a música ser criada.</p>
         </div>
       </div>
     </MobileFrame>

@@ -175,7 +175,7 @@ export default function AdminCosts() {
                     {fmtBRL(summary.revenue)}
                   </p>
                   <p className="text-[10px] text-emerald-600">
-                    {summary.paidOrders} pagas via Mercado Pago (R$ 1,00)
+                    {summary.paidOrders} pagas via Mercado Pago
                   </p>
                 </div>
 

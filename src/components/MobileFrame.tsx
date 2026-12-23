@@ -1,3 +1,4 @@
+import { formatBRL, priceAt } from "../types"
 import React from "react"
 import { motion, useReducedMotion } from "motion/react"
 import { useState, useEffect } from "react"
@@ -145,7 +146,7 @@ const featureItems = [
     icon: <IllustrationPix />,
     title: "Um amigo, uma música",
     sub1: "Convide 1 amigo e ganhe",
-    sub2: "Vocês dois ganham 1 música grátis, ou pague R$ 1,00 via Pix"
+    sub2: `Vocês dois ganham 1 música grátis, ou pague ${formatBRL(priceAt())} via Pix`
   },
   {
     icon: <IllustrationDownload />,
@@ -255,7 +256,7 @@ export default function MobileFrame({
                   1<span className="text-[#FF5A5F]">Música</span>
                 </span>
                 <span className="text-sm font-bold text-[#FF5A5F] bg-white ring-1 ring-[#FF5A5F]/20 rounded-full px-3 py-1">
-                  R$ 1,00
+                  {formatBRL(priceAt())}
                 </span>
               </div>
             </div>
@@ -373,7 +374,7 @@ export default function MobileFrame({
                     </span>
                   </div>
                   <span className="text-xs font-bold text-[#FF5A5F] bg-[#FFF4F2] ring-1 ring-[#FF5A5F]/20 rounded-full px-2 py-0.5">
-                    R$ 1,00
+                    {formatBRL(priceAt())}
                   </span>
                 </div>
               </button>

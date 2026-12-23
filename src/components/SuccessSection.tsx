@@ -702,7 +702,7 @@ export default function SuccessSection({
                     Estorno Automático Processado!
                   </span>
                   <p className="leading-relaxed text-emerald-700">
-                    Um estorno automático e integral de <strong>R$ 1,00</strong>{" "}
+                    Um estorno automático e <strong>integral</strong> do valor pago{" "}
                     foi devolvido para a sua conta Pix no Mercado Pago. Você não
                     precisa fazer nada – o reembolso chegará automaticamente em
                     sua conta. Em caso de dúvidas, entre em contato conosco em{" "}

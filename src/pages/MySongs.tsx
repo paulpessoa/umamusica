@@ -1,3 +1,4 @@
+import { formatBRL, priceAt } from "../types"
 import React, { useEffect, useState } from "react"
 import {
   ArrowLeft,
@@ -176,7 +177,7 @@ export default function MySongs() {
                           >
                             Retomar Pagamento
                             <span className="text-[10px] opacity-90">
-                              R$ 1,00
+                              {formatBRL(priceAt())}
                             </span>
                             <ArrowRight className="w-3.5 h-3.5" />
                           </button>

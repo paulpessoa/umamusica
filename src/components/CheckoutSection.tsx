@@ -1,3 +1,4 @@
+import { formatBRL, priceAt } from "../types"
 import React, { useState, useEffect } from "react"
 import {
   Check,
@@ -333,7 +334,7 @@ export default function CheckoutSection({
                 <span>Gerando Pix...</span>
               </>
             ) : (
-              "Pagar R$ 1,00 via Pix"
+              `Pagar ${formatBRL(priceAt())} via Pix`
             )}
           </button>
           {pixError && (
@@ -428,7 +429,7 @@ export default function CheckoutSection({
         <div className="bg-[#FFFDF9] border border-amber-100 p-4.5 rounded-2xl space-y-3 shadow-sm">
           <p className="text-[11px] text-gray-600 leading-relaxed">
             Para testar e simular o recebimento do Pix sem precisar fazer um
-            pagamento real de R$ 1,00.
+            pagamento real de {formatBRL(priceAt())}.
           </p>
           <button
             onClick={handleSimulatePayment}

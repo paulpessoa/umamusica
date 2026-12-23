@@ -54,3 +54,18 @@ export interface Order {
   created_at: string
   updated_at: string
 }
+
+// ─── Preço ───────────────────────────────────────────────────
+// Um lugar só para site e API. Fica neste arquivo porque o Render só republica
+// quando mudam server.ts, src/types.ts ou package*.json.
+export const PRICE_CHANGE_AT = "2026-12-26T00:00:00-03:00"
+export const PROMO_PRICE = 1
+export const REGULAR_PRICE = 9.9
+
+export function priceAt(date: Date | string | number = Date.now()): number {
+  return new Date(date).getTime() < Date.parse(PRICE_CHANGE_AT) ? PROMO_PRICE : REGULAR_PRICE
+}
+
+export function formatBRL(value: number): string {
+  return `R$ ${value.toFixed(2).replace(".", ",")}`
+}
