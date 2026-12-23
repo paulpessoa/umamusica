@@ -6,7 +6,7 @@
     "gif": true,
     "kicker": "Novidade no 1Música",
     "title": "Um amigo,\numa música.",
-    "body": "Convide 1 amigo. Vocês dois ganham 1 música personalizada grátis.",
+    "body": "Quando seu amigo comprar a primeira música dele, vocês dois ganham 1.",
     "cta": "umamusica.vercel.app"
   },
   {
@@ -21,7 +21,7 @@
       "A IA compõe letra e melodia",
       "Ouça, baixe e mande pra quem você ama"
     ],
-    "cta": "Comece grátis com 1 amigo"
+    "cta": "Comece pelo link na bio"
   },
   {
     "id": "03",
@@ -42,7 +42,7 @@
     "kicker": "Bastidores",
     "title": "É só conversar.",
     "body": "Sem cadastro chato, sem senha. Você responde umas perguntas e a música nasce.",
-    "cta": "Teste grátis com 1 amigo"
+    "cta": "Comece a sua"
   },
   {
     "id": "05",
@@ -51,7 +51,7 @@
     "gif": false,
     "kicker": "Desafio #MinhaMúsica1",
     "title": "Mostra a\nreação.",
-    "body": "Grave quem recebeu a música dando o play e marque a gente. Os vídeos mais bonitos ganham +3 músicas.",
+    "body": "Grave quem recebeu a música dando o play e envie pelo site, em Indicações. Vídeo aprovado ganha +3 músicas.",
     "cta": "Repost toda sexta"
   },
   {
@@ -93,7 +93,7 @@
     "gif": false,
     "kicker": "Amigo secreto · Natal",
     "title": "O presente que\nninguém vai\nrepetir.",
-    "body": "Uma música com o nome, as manias e as histórias de quem você tirou. Grátis com 1 amigo ou R$ 1,00 no Pix.",
+    "body": "Uma música com o nome, as manias e as histórias de quem você tirou. R$ 1,00 no Pix até 25/12.",
     "cta": "Faça até 24/12"
   },
   {

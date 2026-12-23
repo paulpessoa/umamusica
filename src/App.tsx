@@ -19,6 +19,7 @@ import BackendWakeup from "./components/BackendWakeup"
 import Login from "./pages/Login"
 import Menu from "./pages/Menu"
 import MySongs from "./pages/MySongs"
+import Coupons from "./pages/Coupons"
 import FAQ from "./pages/FAQ"
 import NotFound from "./pages/NotFound"
 import Invite from "./pages/Invite"
@@ -164,6 +165,7 @@ export default function App() {
             <Route path="/indicacoes" element={<RequireAuth><Friends /></RequireAuth>} />
             <Route path="/admin/custos" element={<AdminCosts />} />
             <Route path="/faq" element={<FAQ />} />
+            <Route path="/cupons" element={<Coupons />} />
             <Route path="/chat" element={<RequireAuth><ChatRoute /></RequireAuth>} />
             <Route path="/checkout/:id" element={<CheckoutRoute />} />
             <Route path="/musica/:id" element={<SuccessRoute />} />

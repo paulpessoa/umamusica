@@ -279,8 +279,8 @@ export default function CheckoutSection({
         <div className="bg-emerald-50 border border-emerald-100 rounded-3xl p-5 flex flex-col items-center space-y-3 shadow-sm w-full">
           <p className="text-xs text-emerald-800 text-center leading-relaxed">
             Você tem <strong>{freeSongsBalance}</strong>{" "}
-            {freeSongsBalance === 1 ? "música grátis" : "músicas grátis"} de
-            indicação.
+            {freeSongsBalance === 1 ? "música grátis" : "músicas grátis"} no
+            seu saldo.
           </p>
           <button
             onClick={handleUseFreeSong}
@@ -313,8 +313,8 @@ export default function CheckoutSection({
               Um amigo, uma música
             </p>
             <p className="text-xs text-gray-600 leading-snug">
-              Convide 1 amigo e vocês dois ganham 1 música grátis. Esta música
-              fica salva aqui esperando você.
+              Quando um amigo indicado comprar a primeira música dele, vocês
+              dois ganham 1. Esta música fica salva aqui.
             </p>
           </div>
         </button>
@@ -400,7 +400,7 @@ export default function CheckoutSection({
               setCouponError(null)
               setCouponSuccess(null)
             }}
-            placeholder="Ex: PRESENTE"
+            placeholder="Digite o código"
             className="flex-1 bg-white border border-gray-200 rounded-xl px-3 py-2.5 text-xs text-gray-800 uppercase font-mono placeholder-gray-400 focus:outline-none focus:ring-1 focus:ring-[#FF5A5F]"
           />
           <button
@@ -412,12 +412,12 @@ export default function CheckoutSection({
           </button>
         </div>
         {couponError && (
-          <p className="text-[10px] text-rose-500 font-mono mt-1">
+          <p role="alert" className="text-xs leading-snug text-rose-600 font-medium mt-1">
             {couponError}
           </p>
         )}
         {couponSuccess && (
-          <p className="text-[10px] text-emerald-600 font-mono mt-1 font-semibold flex items-center gap-1">
+          <p role="status" className="text-xs text-emerald-700 mt-1 font-semibold flex items-center gap-1">
             <Check className="w-3.5 h-3.5 text-emerald-500" />
             {couponSuccess}
           </p>

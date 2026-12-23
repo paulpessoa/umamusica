@@ -23,7 +23,7 @@ export function PriceCall({ occasion }: { occasion: Pick<Occasion, "hero"> }) {
             <span data-price className="block text-[4.6rem] sm:text-[6rem] lg:text-[8.5rem]">{formatBRL(priceAt())}</span>
             <span className="mt-3 block text-[1.5rem] tracking-[-0.03em] lg:text-[2rem]">por música, via Pix</span>
           </h2>
-          <p className="mt-4 text-[1.05rem] text-white/90 lg:text-[1.2rem]">Ou grátis quando você indica um amigo, até 3 por mês.</p>
+          <p className="mt-4 text-[1.05rem] text-white/90 lg:text-[1.2rem]">Indique um amigo: quando ele comprar a primeira música, vocês dois ganham 1.</p>
           <div className="mt-9 flex flex-wrap items-center gap-x-5 gap-y-3">
             <CtaLink variant="light" />
             <span className="text-[15px] text-white/90">Você revisa a letra antes de a música ser criada</span>

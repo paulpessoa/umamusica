@@ -142,7 +142,7 @@ function isRealMercadoPagoPayment(paymentId?: string) {
   return !!paymentId && /^\d+$/.test(paymentId)
 }
 
-// "Um amigo, uma música": songs earned through referrals (payment_id
+// "Um amigo, uma música": songs earned through referrals and videos (payment_id
 // bonus_balance_*) are real Lyria songs, not the sandbox demo file — the
 // free song IS the product while we grow. Set FREE_SONGS_REAL_AUDIO=false to
 // fall back to the demo file if referral cost gets out of hand. Coupons and
@@ -1464,11 +1464,80 @@ const otpLimitByEmail = rateLimit(5, 10 * 60 * 1000, (req) =>
     : null
 )
 
-// Teto de bônus de indicação por mês (quem indica e o convidado)
+// Teto de indicações premiadas por mês, para quem indica
 const MAX_REFERRALS_PER_MONTH = parseInt(
   process.env.MAX_REFERRALS_PER_MONTH || "3",
   10
 )
+
+// Indicação só vale quando o amigo compra: chamar apenas depois de uma música
+// paga com Pix ficar pronta. O banco (reward_referral) garante uma vez só.
+async function rewardReferral(friendEmail: string): Promise<void> {
+  const { data: friend } = await supabase
+    .from("users")
+    .select("id, email, referred_by")
+    .eq("email", friendEmail.toLowerCase().trim())
+    .eq("referral_status", "pending")
+    .maybeSingle()
+  if (!friend) return
+
+  const { data: rewarded, error } = await supabase.rpc("reward_referral", {
+    p_friend_id: String(friend.id),
+    p_monthly_limit: MAX_REFERRALS_PER_MONTH
+  })
+  if (error) {
+    console.error("[Referral] reward_referral falhou:", error.message)
+    return
+  }
+  if (!rewarded) return
+
+  const { data: referrer } = await supabase
+    .from("users")
+    .select("email")
+    .eq("id", friend.referred_by)
+    .maybeSingle()
+
+  const notify = (to: string, text: string) =>
+    sendEmailViaBrevo({
+      to,
+      subject: "Você ganhou 1 música grátis!",
+      htmlContent: `
+        <div style="font-family: 'Segoe UI', sans-serif; max-width: 480px; margin: 0 auto; padding: 32px; text-align: center;">
+          <h2 style="color: #FF5A5F; margin-bottom: 8px;">1Música</h2>
+          <p style="color: #555; font-size: 14px;">${text}</p>
+          <div style="background: #FFF0F0; border-radius: 12px; padding: 20px; margin: 20px 0;">
+            <span style="font-size: 24px; font-weight: bold; color: #FF5A5F;">+1 Música Grátis</span>
+          </div>
+          <p style="color: #888; font-size: 12px;">Seu novo saldo já está disponível na sua conta.</p>
+          ${getEmailFooterHtml()}
+        </div>
+      `
+    })
+
+  if (referrer?.email) {
+    await notify(referrer.email, "Boas notícias! A primeira música paga de um amigo que você convidou ficou pronta.")
+  }
+  await notify(friend.email, "Sua primeira música paga ficou pronta, e a indicação liberou um presente para você.")
+}
+
+// Recupera prêmios que ficaram para trás (servidor caiu no meio, por exemplo).
+async function reconcileReferralRewards(): Promise<void> {
+  const { data: pending } = await supabase
+    .from("users")
+    .select("email")
+    .eq("referral_status", "pending")
+    .limit(200)
+  for (const friend of pending || []) {
+    const { data: orders } = await supabase
+      .from("orders")
+      .select("payment_id")
+      .eq("email", friend.email)
+      .eq("status", "completed")
+    if (orders?.some((o: any) => isRealMercadoPagoPayment(o.payment_id))) {
+      await rewardReferral(friend.email)
+    }
+  }
+}
 
 // Só para cadastro novo: quem já tem conta continua entrando normalmente.
 // Devolve o motivo da recusa, ou null.
@@ -1668,56 +1737,14 @@ app.post("/api/verify-otp", async (req, res) => {
       // Create new user
       const { referralCode } = req.body
       let referredBy = null
-      let initialBalance = 0
 
       if (referralCode) {
         const { data: refUser } = await supabase
           .from("users")
-          .select("id, email, free_songs_balance")
-          .eq("referral_code", referralCode.trim().toUpperCase())
+          .select("id")
+          .eq("referral_code", String(referralCode).trim().toUpperCase())
           .single()
-        if (refUser) {
-          referredBy = refUser.id
-
-          // Teto mensal: acima dele nem o convidado nem quem indicou ganham
-          const startOfMonth = new Date()
-          startOfMonth.setDate(1)
-          startOfMonth.setHours(0, 0, 0, 0)
-
-          const { count, error: countError } = await supabase
-            .from("users")
-            .select("id", { count: "exact" })
-            .eq("referred_by", referredBy)
-            .gte("created_at", startOfMonth.toISOString())
-
-          if (countError) {
-            console.error(
-              "[Referral] Failed to check monthly referral count, skipping bonus:",
-              countError.message
-            )
-          } else if (count !== null && count < MAX_REFERRALS_PER_MONTH) {
-            initialBalance = 1 // o convidado ganha só dentro do teto
-            // Referrer gets 1 free song
-            await supabase.rpc("increment_free_songs", { p_user_id: referredBy })
-
-            // Send notification email to referrer via Brevo API
-            await sendEmailViaBrevo({
-              to: refUser.email,
-              subject: "Você ganhou 1 música grátis!",
-              htmlContent: `
-                <div style="font-family: 'Segoe UI', sans-serif; max-width: 480px; margin: 0 auto; padding: 32px; text-align: center;">
-                  <h2 style="color: #FF5A5F; margin-bottom: 8px;">1Música</h2>
-                  <p style="color: #555; font-size: 14px;">Boas notícias! Um amigo acabou de se cadastrar usando seu link.</p>
-                  <div style="background: #FFF0F0; border-radius: 12px; padding: 20px; margin: 20px 0;">
-                    <span style="font-size: 24px; font-weight: bold; color: #FF5A5F;">+1 Música Grátis</span>
-                  </div>
-                  <p style="color: #888; font-size: 12px;">Seu novo saldo já está disponível na sua conta.</p>
-                  ${getEmailFooterHtml()}
-                </div>
-              `
-            })
-          }
-        }
+        if (refUser) referredBy = refUser.id
       }
 
       const newReferralCode = await generateUniqueReferralCode()
@@ -1728,7 +1755,7 @@ app.post("/api/verify-otp", async (req, res) => {
           email: cleanEmail,
           referral_code: newReferralCode,
           referred_by: referredBy,
-          free_songs_balance: initialBalance,
+          free_songs_balance: 0,
           session_token: sessionToken
         })
         .select(
@@ -1738,6 +1765,16 @@ app.post("/api/verify-otp", async (req, res) => {
 
       if (!createError && newUser) {
         user = newUser
+        // Separado do insert: se falhar, o cadastro continua valendo.
+        if (referredBy) {
+          const { error: referralError } = await supabase
+            .from("users")
+            .update({ referral_status: "pending" })
+            .eq("id", newUser.id)
+          if (referralError) {
+            console.error("[Referral] Falha ao registrar indicação:", referralError.message)
+          }
+        }
       }
     }
 
@@ -1794,14 +1831,15 @@ app.get("/api/users/me", async (req, res) => {
     // Fetch referred contacts (masked for privacy)
     const { data: referredUsers } = await supabase
       .from("users")
-      .select("id, email, created_at")
+      .select("id, email, created_at, referral_status")
       .eq("referred_by", user.id)
       .order("created_at", { ascending: false })
 
     const maskedReferred = (referredUsers || []).map((u) => ({
       id: u.id,
       email: u.email.replace(/(.{2})(.*)(@.*)/, "$1***$3"),
-      created_at: u.created_at
+      created_at: u.created_at,
+      referralStatus: u.referral_status
     }))
 
     res.json({ user, orders: orders || [], referredUsers: maskedReferred })
@@ -2499,6 +2537,164 @@ app.post("/api/orders/:id/simulate-payment", async (req, res) => {
   }
 })
 
+// ─── Coupons ─
+const formatBrDate = (iso: string) =>
+  new Date(iso).toLocaleDateString("pt-BR", { timeZone: "America/Sao_Paulo" })
+
+async function couponRefusal(reason: string, code: string): Promise<string> {
+  const { data } = await supabase.from("coupons").select("starts_at, expires_at").eq("code", code).maybeSingle()
+  const messages: Record<string, string> = {
+    not_found: `O cupom ${code} não existe. Confira se digitou certo.`,
+    not_started: `O cupom ${code} só vale a partir de ${data?.starts_at ? formatBrDate(data.starts_at) : "outra data"}.`,
+    expired: `O cupom ${code} venceu${data?.expires_at ? ` em ${formatBrDate(data.expires_at)}` : ""}.`,
+    already_used: `Você já usou o cupom ${code}. Cada cupom vale uma vez por conta.`,
+    not_first: `O cupom ${code} só vale para a primeira música da conta.`,
+    not_buyer: `O cupom ${code} é para quem já comprou uma música. Pague esta com Pix e use o cupom na próxima.`,
+    exhausted: `O cupom ${code} esgotou: todos os usos já foram feitos.`
+  }
+  return messages[reason] ?? "Este cupom não pode ser aplicado."
+}
+
+// Lista pública: só cupons com descrição, sem contadores de uso.
+app.get("/api/coupons", rateLimit(30, 60 * 1000, (req) => `coupons:${clientIp(req)}`), async (_req, res) => {
+  const { data, error } = await supabase
+    .from("coupons")
+    .select("code, description, starts_at, expires_at, max_uses, current_uses")
+    .not("description", "is", null)
+    .order("code")
+  if (error) {
+    console.error("[Coupon] Falha ao listar:", error.message)
+    return res.status(500).json({ error: "Não foi possível carregar os cupons." })
+  }
+  const now = Date.now()
+  res.json({
+    coupons: (data || []).map((c: any) => ({
+      code: c.code,
+      description: c.description,
+      startsAt: c.starts_at,
+      expiresAt: c.expires_at,
+      status:
+        c.expires_at && Date.parse(c.expires_at) < now ? "expirado"
+        : c.current_uses >= c.max_uses ? "esgotado"
+        : c.starts_at && Date.parse(c.starts_at) > now ? "agendado"
+        : "ativo"
+    }))
+  })
+})
+
+// ─── Vídeo de reação: 3 músicas depois de aprovado à mão ───
+const VIDEO_MAX_BYTES = 50 * 1024 * 1024
+const VIDEO_TYPES: Record<string, string> = {
+  "video/mp4": "mp4",
+  "video/quicktime": "mov",
+  "video/webm": "webm"
+}
+// Texto aceito pelo usuário; fica gravado junto com o envio.
+const VIDEO_CONSENT_TEXT =
+  "Sou maior de 18 anos e autorizo o 1Música (QiSites) a usar este vídeo, com imagem e voz, para divulgação em redes sociais, anúncios e no site, sem pagamento. Todas as pessoas que aparecem são maiores de 18 anos e autorizaram esse uso. Posso pedir a remoção pelo contato do site."
+
+const videoLimit = rateLimit(10, 60 * 60 * 1000, (req) => `video:${clientIp(req)}`)
+
+// Devolve o motivo de não poder enviar, ou null.
+async function videoBlockReason(userId: string): Promise<string | null> {
+  const { data: previous, error } = await supabase
+    .from("video_submissions")
+    .select("status")
+    .eq("user_id", userId)
+    .in("status", ["pending", "approved"])
+  if (error) return "O envio de vídeos está indisponível no momento."
+  if (previous?.some((v: any) => v.status === "approved")) {
+    return "Você já ganhou o prêmio do vídeo."
+  }
+  if (previous?.length) return "Seu vídeo já está em análise."
+
+  const { count } = await supabase
+    .from("orders")
+    .select("id", { count: "exact", head: true })
+    .eq("user_id", userId)
+    .eq("status", "completed")
+  return count ? null : "Crie sua primeira música para poder enviar o vídeo da reação."
+}
+
+app.get("/api/videos/me", async (req, res) => {
+  const verified = await verifySession(req, res)
+  if (!verified) return
+  res.json({
+    blocked: await videoBlockReason(String(verified.userId)),
+    consentText: VIDEO_CONSENT_TEXT
+  })
+})
+
+// O arquivo vai direto do navegador para o Storage (bucket privado).
+app.post("/api/videos/upload-url", videoLimit, async (req, res) => {
+  const verified = await verifySession(req, res)
+  if (!verified) return
+  const ext = VIDEO_TYPES[String(req.body?.contentType)]
+  if (!ext) return res.status(400).json({ error: "Envie um vídeo MP4, MOV ou WebM." })
+  if (!(Number(req.body?.size) > 0 && Number(req.body.size) <= VIDEO_MAX_BYTES)) {
+    return res.status(400).json({ error: "O vídeo precisa ter até 50 MB." })
+  }
+  const blocked = await videoBlockReason(String(verified.userId))
+  if (blocked) return res.status(409).json({ error: blocked })
+
+  const path = `${verified.userId}/${crypto.randomUUID()}.${ext}`
+  const { data, error } = await supabase.storage.from("reaction-videos").createSignedUploadUrl(path)
+  if (error || !data) {
+    console.error("[Video] Falha ao gerar URL de envio:", error?.message)
+    return res.status(500).json({ error: "Não foi possível iniciar o envio. Tente de novo." })
+  }
+  res.json({ uploadUrl: data.signedUrl, path })
+})
+
+app.post("/api/videos", videoLimit, async (req, res) => {
+  const verified = await verifySession(req, res)
+  if (!verified) return
+  const userId = String(verified.userId)
+  const path = String(req.body?.path || "")
+  if (req.body?.consent !== true) {
+    return res.status(400).json({ error: "Marque a autorização de uso do vídeo." })
+  }
+  const [folder, file, ...rest] = path.split("/")
+  if (folder !== userId || !file || rest.length) {
+    return res.status(400).json({ error: "Arquivo inválido." })
+  }
+  const blocked = await videoBlockReason(userId)
+  if (blocked) return res.status(409).json({ error: blocked })
+
+  const bucket = supabase.storage.from("reaction-videos")
+  const { data: found } = await bucket.list(userId, { search: file })
+  if (!found?.some((f: any) => f.name === file)) {
+    return res.status(400).json({ error: "O vídeo não chegou. Envie de novo." })
+  }
+
+  const { data: submission, error } = await supabase
+    .from("video_submissions")
+    .insert({ user_id: userId, path, consent_text: VIDEO_CONSENT_TEXT })
+    .select("id")
+    .single()
+  if (error || !submission) {
+    console.error("[Video] Falha ao registrar:", error?.message)
+    return res.status(500).json({ error: "Não foi possível registrar o vídeo. Tente de novo." })
+  }
+
+  const { data: link } = await bucket.createSignedUrl(path, 7 * 24 * 60 * 60)
+  await sendAdminAlert({
+    subject: "[1Música] Vídeo de reação para analisar",
+    alertHeader: "Novo vídeo de reação",
+    alertColor: "#2e7d32",
+    bodyHtml: `
+      <p>Enviado por ${escapeHtml(verified.email)}.</p>
+      <p><a href="${link?.signedUrl ?? ""}">Assistir ao vídeo</a> (link vale 7 dias)</p>
+      <p>No SQL Editor do Supabase, para aprovar e creditar 3 músicas:</p>
+      <pre>select approve_video('${submission.id}');</pre>
+      <p>Para recusar:</p>
+      <pre>select reject_video('${submission.id}');</pre>
+    `
+  }).catch((e) => console.error("[Video] Falha no aviso:", e?.message || e))
+
+  res.json({ success: true })
+})
+
 // ─── Apply Coupon ──────────────────────────────────────────
 // ─── Use a free song (referral balance) on a pending order ──
 // Orders created while the user had no balance sit in pending_payment. If the
@@ -2592,28 +2788,8 @@ app.post("/api/orders/:id/apply-coupon", async (req, res) => {
 
     const { id } = req.params
     const { coupon } = req.body
-    const cleanCoupon = coupon ? coupon.trim().toUpperCase() : ""
-
-    // Check in the coupons table
-    const { data: couponData, error: couponError } = await supabase
-      .from("coupons")
-      .select("*")
-      .eq("code", cleanCoupon)
-      .single()
-
-    if (!couponData || couponError) {
-      return res.status(400).json({ error: "Cupom inválido ou inexistente" })
-    }
-
-    if (couponData.current_uses >= couponData.max_uses) {
-      return res
-        .status(400)
-        .json({ error: "O limite de uso deste cupom foi atingido" })
-    }
-
-    if (couponData.expires_at && new Date(couponData.expires_at) < new Date()) {
-      return res.status(400).json({ error: "Este cupom já expirou" })
-    }
+    const cleanCoupon = coupon ? String(coupon).trim().toUpperCase() : ""
+    if (!cleanCoupon) return res.status(400).json({ error: "Digite o código do cupom." })
 
     // Fetch current order to verify ownership and see if it has a Mercado Pago payment to cancel
     const orderData = await loadOwnedOrder(
@@ -2630,65 +2806,49 @@ app.post("/api/orders/:id/apply-coupon", async (req, res) => {
         .json({ error: "Este pedido não está aguardando pagamento." })
     }
 
-    if (orderData.payment_id) {
-      const isMPPayment = isRealMercadoPagoPayment(orderData.payment_id)
-      const mpToken = process.env.ML_TOKEN || process.env.ML_TOKEN_TEST
-      if (isMPPayment && mpToken) {
-        // Pix já pago (webhook atrasado ou perdido): o cupom não pode
-        // sobrescrever o pagamento, senão o cliente recebe a música demo.
-        if (
-          await settleMercadoPagoPaymentIfApproved(
-            orderData.payment_id,
-            "[Coupon]"
-          )
-        ) {
-          return res.json({
-            success: true,
-            status: "paid",
-            message: "Seu Pix já foi confirmado. O cupom não foi usado."
-          })
-        }
-        try {
-          console.log(
-            `[Coupon] Cancelling Mercado Pago payment ${orderData.payment_id} since coupon was applied...`
-          )
-          await fetch(
-            `https://api.mercadopago.com/v1/payments/${orderData.payment_id}`,
-            {
-              method: "PUT",
-              headers: {
-                Authorization: `Bearer ${mpToken}`,
-                "Content-Type": "application/json"
-              },
-              body: JSON.stringify({ status: "cancelled" })
-            }
-          )
-        } catch (err: any) {
-          console.error(
-            "[Coupon] Failed to cancel Mercado Pago payment:",
-            err.message
-          )
-        }
-      }
+    const mpToken = process.env.ML_TOKEN || process.env.ML_TOKEN_TEST
+    const pendingPix =
+      mpToken && isRealMercadoPagoPayment(orderData.payment_id) ? orderData.payment_id : null
+    // Pix já pago (webhook atrasado ou perdido): o cupom não pode
+    // sobrescrever o pagamento, senão o cliente gasta o cupom à toa.
+    if (pendingPix && (await settleMercadoPagoPaymentIfApproved(pendingPix, "[Coupon]"))) {
+      return res.json({
+        success: true,
+        status: "paid",
+        message: "Seu Pix já foi confirmado. O cupom não foi usado."
+      })
     }
 
     if (await freeSongCapReached()) {
       return res.status(429).json({ error: FREE_SONGS_CAP_MESSAGE })
     }
 
-    // Reserva o uso antes de liberar o pedido. A condição em current_uses faz
-    // só uma de duas chamadas simultâneas passar, sem estourar max_uses.
-    const { data: claimed, error: claimError } = await supabase
-      .from("coupons")
-      .update({ current_uses: couponData.current_uses + 1 })
-      .eq("code", cleanCoupon)
-      .eq("current_uses", couponData.current_uses)
-      .select("code")
+    // Valida e reserva o uso numa transação só (trava a linha do cupom).
+    const { data: result, error: claimError } = await supabase.rpc("claim_coupon", {
+      p_code: cleanCoupon,
+      p_user_id: String(verified.userId),
+      p_order_id: id,
+      p_email: verified.email
+    })
+    if (claimError) {
+      console.error("[Coupon] claim_coupon falhou:", claimError.message)
+      return res.status(500).json({ error: "Não foi possível validar o cupom agora. Tente de novo." })
+    }
+    if (result !== "ok") {
+      return res.status(400).json({ error: await couponRefusal(String(result), cleanCoupon), reason: result })
+    }
 
-    if (claimError || !claimed || claimed.length === 0) {
-      return res
-        .status(409)
-        .json({ error: "Não foi possível aplicar o cupom agora. Tente de novo." })
+    // Só cancela o Pix depois do cupom aceito: recusa não pode matar o QR.
+    if (pendingPix) {
+      try {
+        await fetch(`https://api.mercadopago.com/v1/payments/${pendingPix}`, {
+          method: "PUT",
+          headers: { Authorization: `Bearer ${mpToken}`, "Content-Type": "application/json" },
+          body: JSON.stringify({ status: "cancelled" })
+        })
+      } catch (err: any) {
+        console.error("[Coupon] Failed to cancel Mercado Pago payment:", err.message)
+      }
     }
 
     const { data: paidOrder } = await supabase
@@ -2704,7 +2864,7 @@ app.post("/api/orders/:id/apply-coupon", async (req, res) => {
       .select("id")
 
     if (!paidOrder || paidOrder.length === 0) {
-      await supabase.rpc("decrement_coupon_uses", { p_code: cleanCoupon })
+      await supabase.rpc("release_coupon", { p_order_id: id })
       return res
         .status(409)
         .json({ error: "Este pedido não está aguardando pagamento." })
@@ -3483,6 +3643,12 @@ app.post("/api/orders/:id/generate", async (req, res) => {
       })
       .eq("id", order.id)
 
+    if (isRealMercadoPagoPayment(order.payment_id)) {
+      await rewardReferral(order.email).catch((e) =>
+        console.error("[Referral] Falha ao premiar:", e?.message || e)
+      )
+    }
+
     // Send email with download link via Brevo API
     const isProduction = process.env.NODE_ENV === "production"
     const frontendUrl =
@@ -3588,10 +3754,7 @@ app.post("/api/orders/:id/generate", async (req, res) => {
       if (fetchedOrder.payment_id?.startsWith("bonus_balance_") && fetchedOrder.user_id) {
         await supabase.rpc("increment_free_songs", { p_user_id: fetchedOrder.user_id })
       } else if (fetchedOrder.payment_id?.startsWith("coupon_")) {
-        const couponMatch = fetchedOrder.payment_id.match(/^coupon_([^_]+)_/)
-        if (couponMatch) {
-          await supabase.rpc("decrement_coupon_uses", { p_code: couponMatch[1] })
-        }
+        await supabase.rpc("release_coupon", { p_order_id: fetchedOrder.id })
       }
 
       const mpToken = process.env.ML_TOKEN || process.env.ML_TOKEN_TEST
@@ -4001,10 +4164,7 @@ async function performProcessingReaper() {
         if (order.payment_id?.startsWith("bonus_balance_") && order.user_id) {
           await supabase.rpc("increment_free_songs", { p_user_id: order.user_id })
         } else if (order.payment_id?.startsWith("coupon_")) {
-          const couponMatch = order.payment_id.match(/^coupon_([^_]+)_/)
-          if (couponMatch) {
-            await supabase.rpc("decrement_coupon_uses", { p_code: couponMatch[1] })
-          }
+          await supabase.rpc("release_coupon", { p_order_id: order.id })
         }
       } else {
         console.log(`[Reaper] Order ${order.id} stuck. Reverting to lyrics_review (attempt ${attempts + 1}).`);
@@ -4098,6 +4258,9 @@ setInterval(checkDailyFailureRate, 30 * 60 * 1000)
 // the service was asleep or restarting (Render free tier).
 reconcilePendingPayments().catch((e) =>
   console.error("[Reconcile] Startup run failed:", e?.message || e)
+)
+reconcileReferralRewards().catch((e) =>
+  console.error("[Referral] Startup run failed:", e?.message || e)
 )
 
 // ============================================================

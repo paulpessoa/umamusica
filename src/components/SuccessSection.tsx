@@ -769,7 +769,7 @@ export default function SuccessSection({
                       Quer outra música grátis?
                     </p>
                     <p className="text-xs text-gray-600 leading-snug">
-                      Um amigo, uma música: convide alguém e vocês dois ganham.
+                      Convide um amigo: quando ele comprar a primeira música, vocês dois ganham 1.
                     </p>
                   </div>
                   <ChevronRight className="w-4 h-4 text-gray-400" />

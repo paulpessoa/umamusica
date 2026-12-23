@@ -145,8 +145,8 @@ const featureItems = [
   {
     icon: <IllustrationPix />,
     title: "Um amigo, uma música",
-    sub1: "Convide 1 amigo e ganhe",
-    sub2: `Vocês dois ganham 1 música grátis, ou pague ${formatBRL(priceAt())} via Pix`
+    sub1: "Indique e ganhem juntos",
+    sub2: `Música por ${formatBRL(priceAt())} via Pix. Quando seu amigo comprar a dele, vocês dois ganham 1`
   },
   {
     icon: <IllustrationDownload />,

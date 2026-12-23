@@ -9,12 +9,16 @@ export default function FAQ() {
 
   const faqData = [
     {
+      q: "Tem cupom de desconto?",
+      a: "Sim. Os cupons dão uma música grátis e cada um vale uma vez por conta. Alguns são só para quem já comprou uma música. Veja quais estão ativos e as regras em umamusica.vercel.app/cupons."
+    },
+    {
       q: "Como funciona o 1Música?",
-      a: "Você responde algumas perguntas simples no chat sobre a pessoa homenageada e a ocasião, escolhe um estilo musical, e nossa inteligência artificial cria uma canção personalizada em minutos. Você pode liberar a música de graça convidando um amigo, ou pagar " + formatBRL(priceAt()) + " via Pix."
+      a: "Você responde algumas perguntas simples no chat sobre a pessoa homenageada e a ocasião, escolhe um estilo musical, e nossa inteligência artificial cria uma canção personalizada em minutos. Você paga " + formatBRL(priceAt()) + " via Pix, ou usa um cupom ou uma música grátis que já tenha ganho."
     },
     {
       q: "Como ganho músicas grátis?",
-      a: "Um amigo, uma música! No menu, em \"amigos · músicas grátis\", você encontra seu link de convite. Quando um amigo cria a conta pelo seu link, vocês dois ganham 1 música grátis (até 3 amigos por mês). Se você já criou uma música e ela está aguardando pagamento, é só abrir o pedido e tocar em \"Usar minha música grátis\"."
+      a: "Um amigo, uma música! No menu, em \"amigos · músicas grátis\", você encontra seu link de convite. Quando um amigo cria a conta pelo seu link e a primeira música paga dele fica pronta, vocês dois ganham 1 música grátis (até 3 amigos por mês). Você também pode ganhar 3 músicas enviando um vídeo da reação de quem recebeu o presente, se o vídeo for aprovado. Se você já criou uma música e ela está aguardando pagamento, é só abrir o pedido e tocar em \"Usar minha música grátis\"."
     },
     {
       q: "Posso compartilhar as minhas músicas?",

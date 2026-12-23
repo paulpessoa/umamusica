@@ -40,7 +40,7 @@ export const occasions: Record<string, Occasion> = {
     path: "/musica-para-mae",
     title: "Música personalizada para o Dia das Mães | 1Música",
     description:
-      "Presenteie sua mãe com uma música feita a partir da história de vocês. Conte no chat, revise a letra e receba por e-mail. Pague com Pix ou ganhe grátis ao indicar um amigo.",
+      "Presenteie sua mãe com uma música feita a partir da história de vocês. Conte no chat, revise a letra e receba por e-mail. Pague com Pix e ganhe música grátis quando um amigo indicado também comprar a dele.",
     h1: "Uma música feita para a sua mãe",
     tagline: "Conte a história de vocês no chat. Ela vira canção.",
     giftTag: "Para você, mãe",
@@ -75,7 +75,7 @@ export const occasions: Record<string, Occasion> = {
     path: "/musica-para-pai",
     title: "Música personalizada para o Dia dos Pais | 1Música",
     description:
-      "Presenteie seu pai com uma música feita a partir da história de vocês. Conte no chat, revise a letra e receba por e-mail. Pague com Pix ou ganhe grátis ao indicar um amigo.",
+      "Presenteie seu pai com uma música feita a partir da história de vocês. Conte no chat, revise a letra e receba por e-mail. Pague com Pix e ganhe música grátis quando um amigo indicado também comprar a dele.",
     h1: "Uma música feita para o seu pai",
     tagline: "Conte a história de vocês no chat. Ela vira canção.",
     giftTag: "Para você, pai",
@@ -110,7 +110,7 @@ export const occasions: Record<string, Occasion> = {
     path: "/musica-para-namorados",
     title: "Música personalizada para o Dia dos Namorados | 1Música",
     description:
-      "Presenteie quem você namora com uma música feita a partir da história de vocês. Conte no chat, revise a letra e receba por e-mail. Pague com Pix ou ganhe grátis ao indicar um amigo.",
+      "Presenteie quem você namora com uma música feita a partir da história de vocês. Conte no chat, revise a letra e receba por e-mail. Pague com Pix e ganhe música grátis quando um amigo indicado também comprar a dele.",
     h1: "Uma música feita para vocês dois",
     tagline: "Conte a história do casal no chat. Ela vira canção.",
     giftTag: "Para você, amor",
@@ -145,7 +145,7 @@ export const occasions: Record<string, Occasion> = {
     path: "/musica-para-aniversario",
     title: "Música personalizada de aniversário | 1Música",
     description:
-      "Dê de aniversário uma música feita a partir da história de quem você ama. Conte no chat, revise a letra e receba por e-mail. Pague com Pix ou ganhe grátis ao indicar um amigo.",
+      "Dê de aniversário uma música feita a partir da história de quem você ama. Conte no chat, revise a letra e receba por e-mail. Pague com Pix e ganhe música grátis quando um amigo indicado também comprar a dele.",
     h1: "Um parabéns que vira música",
     tagline: "Conte a história de quem faz aniversário. Ela vira canção.",
     giftTag: "Feliz aniversário",
@@ -180,7 +180,7 @@ export const occasions: Record<string, Occasion> = {
     path: "/musica-para-natal",
     title: "Música personalizada de Natal para a família | 1Música",
     description:
-      "Dê de Natal uma música feita com as histórias da sua família. Conte no chat, revise a letra e receba por e-mail. Pague com Pix ou ganhe grátis ao indicar um amigo.",
+      "Dê de Natal uma música feita com as histórias da sua família. Conte no chat, revise a letra e receba por e-mail. Pague com Pix e ganhe música grátis quando um amigo indicado também comprar a dele.",
     h1: "Uma música de Natal da sua família",
     tagline: "Conte as histórias da família no chat. Elas viram canção.",
     giftTag: "Para a família",
@@ -215,7 +215,7 @@ export const occasions: Record<string, Occasion> = {
     path: "/musica-para-casamento",
     title: "Música personalizada para casamento e bodas | 1Música",
     description:
-      "Uma música com a história do casal para casamento, noivado ou bodas. Conte no chat, revise a letra e receba por e-mail. Pague com Pix ou ganhe grátis ao indicar um amigo.",
+      "Uma música com a história do casal para casamento, noivado ou bodas. Conte no chat, revise a letra e receba por e-mail. Pague com Pix e ganhe música grátis quando um amigo indicado também comprar a dele.",
     h1: "A história do casal, em música",
     tagline: "Conte como tudo começou. Vira canção.",
     giftTag: "Para os noivos",
@@ -250,7 +250,7 @@ export const occasions: Record<string, Occasion> = {
     path: "/musica-para-formatura",
     title: "Música personalizada de formatura | 1Música",
     description:
-      "Celebre a formatura com uma música feita a partir da história de quem se forma. Conte no chat, revise a letra e receba por e-mail. Pague com Pix ou ganhe grátis ao indicar um amigo.",
+      "Celebre a formatura com uma música feita a partir da história de quem se forma. Conte no chat, revise a letra e receba por e-mail. Pague com Pix e ganhe música grátis quando um amigo indicado também comprar a dele.",
     h1: "O diploma virou música",
     tagline: "Conte o caminho até aqui. Vira canção.",
     giftTag: "Parabéns, formado!",
@@ -285,7 +285,7 @@ export const occasions: Record<string, Occasion> = {
     path: "/musica-para-ano-novo",
     title: "Música personalizada de Ano Novo | 1Música",
     description:
-      "Uma música personalizada de Ano Novo, feita a partir da sua história. Conte no chat, revise a letra e receba por e-mail. Pague com Pix ou ganhe grátis ao indicar um amigo.",
+      "Uma música personalizada de Ano Novo, feita a partir da sua história. Conte no chat, revise a letra e receba por e-mail. Pague com Pix e ganhe música grátis quando um amigo indicado também comprar a dele.",
     h1: "O seu ano, em uma música",
     tagline: "Conte o que vocês viveram. Vira canção.",
     giftTag: "Feliz ano novo",
@@ -320,7 +320,7 @@ export const occasions: Record<string, Occasion> = {
     path: "/musica-para-bebe",
     title: "Música personalizada para nascimento de bebê | 1Música",
     description:
-      "Uma música personalizada para nascimento de bebê, feita a partir da sua história. Conte no chat, revise a letra e receba por e-mail. Pague com Pix ou ganhe grátis ao indicar um amigo.",
+      "Uma música personalizada para nascimento de bebê, feita a partir da sua história. Conte no chat, revise a letra e receba por e-mail. Pague com Pix e ganhe música grátis quando um amigo indicado também comprar a dele.",
     h1: "A primeira música de quem chegou",
     tagline: "Conte a espera. Vira canção.",
     giftTag: "Bem-vindo, bebê",
@@ -355,7 +355,7 @@ export const occasions: Record<string, Occasion> = {
     path: "/musica-para-avos",
     title: "Música personalizada para os avós | 1Música",
     description:
-      "Uma música personalizada para os avós, feita a partir da sua história. Conte no chat, revise a letra e receba por e-mail. Pague com Pix ou ganhe grátis ao indicar um amigo.",
+      "Uma música personalizada para os avós, feita a partir da sua história. Conte no chat, revise a letra e receba por e-mail. Pague com Pix e ganhe música grátis quando um amigo indicado também comprar a dele.",
     h1: "A história dos avós, em música",
     tagline: "Conte as lembranças. Vira canção.",
     giftTag: "Para os avós",
@@ -390,7 +390,7 @@ export const occasions: Record<string, Occasion> = {
     path: "/musica-para-amizade",
     title: "Música personalizada para amigos | 1Música",
     description:
-      "Uma música personalizada para amigos, feita a partir da sua história. Conte no chat, revise a letra e receba por e-mail. Pague com Pix ou ganhe grátis ao indicar um amigo.",
+      "Uma música personalizada para amigos, feita a partir da sua história. Conte no chat, revise a letra e receba por e-mail. Pague com Pix e ganhe música grátis quando um amigo indicado também comprar a dele.",
     h1: "Uma música para a amizade de vocês",
     tagline: "Conte os rolês. Vira canção.",
     giftTag: "Para a amizade",
@@ -425,7 +425,7 @@ export const occasions: Record<string, Occasion> = {
     path: "/musica-para-criancas",
     title: "Música personalizada para o Dia das Crianças | 1Música",
     description:
-      "Uma música personalizada para o Dia das Crianças, feita a partir da sua história. Conte no chat, revise a letra e receba por e-mail. Pague com Pix ou ganhe grátis ao indicar um amigo.",
+      "Uma música personalizada para o Dia das Crianças, feita a partir da sua história. Conte no chat, revise a letra e receba por e-mail. Pague com Pix e ganhe música grátis quando um amigo indicado também comprar a dele.",
     h1: "Uma música com o nome da criança",
     tagline: "Conte do que ela gosta. Vira canção.",
     giftTag: "Para a criança",

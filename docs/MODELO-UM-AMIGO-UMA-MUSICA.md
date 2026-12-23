@@ -1,5 +1,9 @@
 # Modelo "Um amigo, uma música"
 
+> **Regra atual (23/12/2026):** o prêmio (1 para cada) só sai quando a primeira música paga com Pix do amigo
+> fica pronta, no máximo 3 por mês para quem indica. Nada é creditado no cadastro. Vídeo de reação aprovado vale
+> 3 músicas. O texto abaixo descreve a regra antiga.
+
 > Decisão de produto (out/2026): até o fim do ano o 1Música cresce por **indicação**,
 > não por venda. Cada amigo que entra = uma música grátis. Pagar (R$ 1,00 via Pix)
 > continua disponível para quem não quer esperar ou quer mais músicas.

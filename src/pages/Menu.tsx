@@ -3,6 +3,7 @@ import {
   ArrowLeft,
   Check,
   Music,
+  Ticket,
   HelpCircle,
   ChevronRight,
   Trash2
@@ -258,6 +259,26 @@ export default function Menu() {
                   </p>
                   <p className="text-[10px] text-gray-400 mt-0.5">
                     Ver histórico e músicas pendentes
+                  </p>
+                </div>
+              </div>
+              <ChevronRight className="w-4 h-4 text-gray-400 group-hover:translate-x-0.5 transition-transform" />
+            </button>
+
+            <button
+              onClick={() => navigate("/cupons")}
+              className="w-full bg-white border border-gray-100 hover:border-gray-200 shadow-sm rounded-2xl p-4.5 flex items-center justify-between transition-all group cursor-pointer"
+            >
+              <div className="flex items-center gap-3">
+                <div className="w-9 h-9 bg-blue-50 rounded-xl flex items-center justify-center text-blue-500 group-hover:scale-105 transition-transform">
+                  <Ticket className="w-4.5 h-4.5" />
+                </div>
+                <div className="text-left">
+                  <p className="font-bold text-sm text-gray-900">
+                    Cupons
+                  </p>
+                  <p className="text-[10px] text-gray-400 mt-0.5">
+                    Cupons ativos e regras
                   </p>
                 </div>
               </div>

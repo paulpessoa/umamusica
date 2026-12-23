@@ -6,7 +6,7 @@ Imagens prontas em `slides/`, na ordem.
 2. **Uma música, um sonho guardado.** Aquela lembrança que só vocês entendem pode tocar na ceia.
 3. **Para mãe, pai, avós, amor ou amigos.** O apelido, o conselho de sempre, a piada interna. Tudo vira verso.
 4. **Você conta. Você aprova a letra.** Conte no chat, faça o Pix e ajuste a letra. A IA cria a música.
-5. **Um real no Pix. Ou grátis com um amigo.** Quando ele cria a conta pelo seu link, vocês dois ganham 1 música.
+5. **Um real no Pix. Um presente inteiro.** E quando um amigo seu comprar a dele, vocês dois ganham mais 1 música.
 6. **Dê o play neste Natal.** Aprovou a letra, a música chega no e-mail em minutos. Toque em Saiba mais.
 
 ## Legenda
@@ -15,7 +15,7 @@ Uma música, um presente. Uma música, um sonho.
 
 Conte no chat uma história da sua família: a mania da vó, o conselho do pai, a piada que só vocês entendem. Você faz o Pix, revisa a letra e a nossa IA cria a música. Ela chega no seu e-mail em minutos depois que você aprova a letra, pronta para mandar no grupo da família.
 
-Custa R$ 1,00 no Pix. Ou sai grátis com um amigo: quando ele cria a conta pelo seu link, vocês dois ganham 1 música. Até 3 amigos por mês, e as músicas grátis têm limite diário.
+Custa R$ 1,00 no Pix até 25/12. E quando um amigo criar a conta pelo seu link e comprar a primeira música dele, vocês dois ganham mais 1. Até 3 amigos por mês, e as músicas grátis têm limite diário.
 
 Toque em Saiba mais e crie a sua.
 
