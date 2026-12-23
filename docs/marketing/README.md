@@ -66,7 +66,7 @@ creditar +3 músicas aos vídeos escolhidos do desafio #MinhaMúsica1.
 
 ## Antes de publicar (checklist)
 
-- [ ] Confirmar o @ do perfil e o domínio usado nas artes (`umamusica.com.br`).
+- [ ] Confirmar o @ do perfil. O domínio das artes é `umamusica.vercel.app` (o `.com.br` é de outro site).
 - [ ] Post 03: trocar o trecho de letra ilustrativo pelo trecho real de `bodas_de_diamante.mp3`.
 - [ ] Post 05: decidir quem aprova os +3 créditos e como (SQL/RPC `increment_free_songs`).
 - [ ] Merge e deploy dos PRs de backend e frontend **antes de 03/11** — sem eles, a música
