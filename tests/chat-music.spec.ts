@@ -1,125 +1,119 @@
-import { test, expect } from "@playwright/test";
+import { test, expect } from "@playwright/test"
 
-test("deve completar o fluxo completo de criacao de musica, chat e checkout simulado", async ({ page }) => {
-  // Capturar erros do console e exceções não tratadas da página
-  page.on("pageerror", (exception) => {
-    console.error(`[PAGE ERROR] Uncaught exception: "${exception.message}"\nStack:\n${exception.stack}`);
-  });
+const ORDER_ID = "test_order_123"
+const user = {
+  id: "u1",
+  email: "paul@example.com",
+  name: "Paul",
+  free_songs_balance: 0,
+  session_token: "token-de-teste"
+}
+const song = {
+  title: "Samba do Carlos",
+  lyrics: "[Verso 1]\nCarlos faz sessenta com a família no quintal",
+  style: "Samba",
+  tempo: "Alegre",
+  vibe: "Festa",
+  arrangement: "cavaquinho e pandeiro",
+  artistName: "Compositor IA",
+  keyMemories: ["churrasco", "pescar"],
+  dedicatedTo: "Carlos"
+}
 
-  page.on("console", (msg) => {
-    console.log(`[PAGE CONSOLE] [${msg.type()}]: ${msg.text()}`);
-  });
+test("deve completar o fluxo: chat, checkout com Pix, revisão da letra e música pronta", async ({ page }) => {
+  // Estado do pedido no "servidor". Nenhuma chamada sai para a API real.
+  let status = "pending_payment"
+  let checkoutBody: any = null
+  let generateBody: any = null
+  let chatTurns = 0
 
-  // 1. Configurar mocks de API para reproduzir o ciclo de vida real
-  let orderStatus = "pending";
+  const order = () => ({
+    id: ORDER_ID,
+    email: user.email,
+    status,
+    payment_id: "123456",
+    song_metadata: ["lyrics_review", "processing", "completed"].includes(status) ? song : null,
+    hasAudio: status === "completed"
+  })
 
-  await page.route("**/api/chat", async (route) => {
-    await route.fulfill({
-      status: 200,
-      contentType: "application/json",
-      json: {
-        text: "Que história linda! Para quem é essa música e qual é o estilo que você prefere (ex: Sertanejo, Samba, MPB)?"
-      }
-    });
-  });
+  await page.route("**/api/**", async (route) => {
+    const path = new URL(route.request().url()).pathname
+    const body = () => route.request().postDataJSON()
 
-  await page.route("**/api/checkout", async (route) => {
-    await route.fulfill({
-      status: 200,
-      contentType: "application/json",
-      json: {
-        orderId: "test_order_123",
-        paymentQr: "https://api.qrserver.com/v1/create-qr-code/?size=300x300&data=mock-pix-test_order_123",
-        paymentCopiaCola: "00020126580014br.gov.bcb.pix0136unamusica-pay-mock-test_order_123"
-      }
-    });
-  });
+    if (path === "/api/health") return route.fulfill({ json: { status: "ok" } })
+    if (path === "/api/users/me") return route.fulfill({ json: { user, orders: [], referredUsers: [] } })
+    if (path === "/api/chat") {
+      chatTurns++
+      return route.fulfill({ json: { text: `Resposta ${chatTurns}: me conta mais?`, sessionId: "sessao-1" } })
+    }
+    if (path === "/api/checkout") {
+      checkoutBody = body()
+      return route.fulfill({ json: { orderId: ORDER_ID, status } })
+    }
+    if (path === `/api/orders/${ORDER_ID}/generate-pix`) {
+      return route.fulfill({
+        json: { paymentId: "123456", paymentQr: "data:image/png;base64,AAAA", paymentCopiaCola: "pix-de-teste" }
+      })
+    }
+    if (path === `/api/orders/${ORDER_ID}/compose-lyrics`) {
+      status = "lyrics_review"
+      return route.fulfill({ json: { status, song_metadata: song } })
+    }
+    if (path === `/api/orders/${ORDER_ID}/generate`) {
+      generateBody = body()
+      status = "completed"
+      return route.fulfill({ status: 202, json: { status: "processing" } })
+    }
+    if (path === `/api/orders/${ORDER_ID}`) return route.fulfill({ json: order() })
+    return route.fulfill({ status: 404, json: { error: "não simulado" } })
+  })
 
-  await page.route("**/api/orders/test_order_123/simulate-payment", async (route) => {
-    orderStatus = "paid";
-    await route.fulfill({
-      status: 200,
-      contentType: "application/json",
-      json: { status: "ok" }
-    });
-  });
+  // 1. Página inicial
+  await page.goto("/")
+  await expect(page).toHaveTitle(/1Música/i)
 
-  await page.route("**/api/orders/test_order_123/generate", async (route) => {
-    orderStatus = "completed";
-    await route.fulfill({
-      status: 200,
-      contentType: "application/json",
-      json: { status: "ok" }
-    });
-  });
+  // 2. Chat, já logado (o login tem teste próprio em login.spec.ts)
+  await page.evaluate((u) => localStorage.setItem("umamusica_user", JSON.stringify(u)), user)
+  await page.goto("/chat")
+  await expect(page.getByText("Vou te ajudar a transformar essa história")).toBeVisible()
 
-  await page.route("**/api/orders/test_order_123", async (route) => {
-    await route.fulfill({
-      status: 200,
-      contentType: "application/json",
-      json: {
-        id: "test_order_123",
-        email: "paul@example.com",
-        status: orderStatus,
-        prompt: "Música de aniversário",
-        style: "Samba",
-        lyrics: "Parabéns pra você, nesta data querida...",
-        audio_url: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3",
-        video_url: orderStatus === "completed" ? "https://www.w3schools.com/html/mov_bbb.mp4" : null,
-        song_metadata: orderStatus === "completed" ? {
-          title: "Samba do Carlos",
-          lyrics: "Carlos faz 60 anos, churrasco e pescaria, a família toda junta na maior alegria...",
-          style: "Samba",
-          tempo: "Alegre",
-          vibe: "Festa",
-          artistName: "Compositor IA",
-          keyMemories: ["churrasco", "pescar"],
-          dedicatedTo: "Carlos"
-        } : null
-      }
-    });
-  });
+  const chatInput = page.getByPlaceholder("Digite sua mensagem...")
+  const composeButton = page.getByRole("button", { name: "Concluir e Compor Música" })
+  await expect(composeButton).toBeHidden()
 
-  // 2. Navegar para a página inicial
-  await page.goto("/");
-  await expect(page).toHaveTitle(/1Musica/i);
+  const messages = [
+    "É para o aniversário de 60 anos do meu pai Carlos.",
+    "Ele ama churrasco, pescar e a família reunida.",
+    "Quero um samba bem alegre."
+  ]
+  for (const [i, text] of messages.entries()) {
+    await chatInput.fill(text)
+    await chatInput.press("Enter")
+    await expect(page.getByText(`Resposta ${i + 1}:`)).toBeVisible()
+  }
 
-  // 3. Preencher e-mail e iniciar criação
-  const emailInput = page.locator('input[type="email"]');
-  await emailInput.fill("paul@example.com");
+  // 3. Checkout: a conversa precisa ir junto, senão a letra sai do nada
+  await composeButton.click()
+  await expect(page).toHaveURL(new RegExp(`/checkout/${ORDER_ID}`))
+  expect(checkoutBody.sessionId).toBe("sessao-1")
+  expect(
+    checkoutBody.messages.filter((m: any) => m.sender === "user").map((m: any) => m.text)
+  ).toEqual(messages)
 
-  const startButton = page.locator('button:has-text("Criar Música Agora")');
-  await startButton.click();
+  // 4. Pix gerado e depois pago
+  await page.getByRole("button", { name: /Pagar R\$.*via Pix/ }).click()
+  await expect(page.getByRole("button", { name: "Copiar Pix" })).toBeVisible()
+  status = "paid"
 
-  // 4. Fluxo de Chat (conversação de 3 mensagens para habilitar a composição)
-  const chatInput = page.locator('input[placeholder="Converse com a IA Compositora..."]');
+  // 5. Revisão da letra
+  await expect(page.getByRole("heading", { name: "Revise sua letra" })).toBeVisible({ timeout: 15000 })
+  const lyrics = page.locator("textarea")
+  await expect(lyrics).toHaveValue(song.lyrics)
+  await lyrics.fill(`${song.lyrics}\nE o samba não tem hora pra acabar`)
+  await page.getByRole("button", { name: "Gerar minha música" }).click()
 
-  // Enviar Mensagem 1
-  await expect(page.locator("text=Vou te ajudar a transformar sua história")).toBeVisible();
-  await chatInput.fill("É para o aniversário de 60 anos do meu pai Carlos.");
-  await chatInput.press("Enter");
-
-  // Enviar Mensagem 2
-  await chatInput.fill("Ele ama churrasco, pescar e a família reunida.");
-  await chatInput.press("Enter");
-
-  // Enviar Mensagem 3
-  await chatInput.fill("Gostaria de um estilo Samba bem alegre.");
-  await chatInput.press("Enter");
-
-  // 5. Concluir e ir para o Checkout
-  const composeButton = page.locator('button:has-text("Concluir e Compor Música")');
-  await expect(composeButton).toBeVisible();
-  await composeButton.click();
-
-  // 6. Verificar a tela de checkout e simular pagamento Pix
-  await expect(page.locator("text=Quase lá! Componha por R$ 1,00")).toBeVisible();
-
-  const simulatePaymentButton = page.locator('button:has-text("Simular Pagamento Pix")');
-  await expect(simulatePaymentButton).toBeVisible();
-  await simulatePaymentButton.click();
-
-  // 7. Verificar a tela de sucesso
-  await expect(page.locator("text=produzida com sucesso")).toBeVisible({ timeout: 15000 });
-  await expect(page.locator("text=Carlos").first()).toBeVisible();
-});
+  // 6. Música pronta, gerada com a letra editada
+  await expect(page.getByRole("button", { name: /Compor mais uma música/ })).toBeVisible({ timeout: 15000 })
+  await expect(page.getByText(song.title).first()).toBeVisible()
+  expect(generateBody.lyrics).toContain("E o samba não tem hora pra acabar")
+})
