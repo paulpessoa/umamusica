@@ -105,7 +105,7 @@ function layoutBody(p) {
 
 function html(p) {
   const t = THEMES[themeFor[p.id] || "light"]
-  return `<!doctype html><html><head><meta charset="utf-8"><style>
+  return `<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800;900&display=block"><style>
   *{box-sizing:border-box;margin:0;padding:0}
   html,body{width:${W}px;height:${H}px;overflow:hidden}
   body{font-family:Inter,"Noto Color Emoji",sans-serif;background:${t.bg};color:${t.fg};
@@ -175,7 +175,7 @@ async function seek(page, ms) {
 }
 
 const browser = await chromium.launch(
-  fs.existsSync("/opt/pw-browsers/chromium") ? { executablePath: "/opt/pw-browsers/chromium" } : {}
+  fs.existsSync("/opt/pw-browsers/chromium") ? { executablePath: "/opt/pw-browsers/chromium" } : { channel: "chrome" }
 )
 const page = await browser.newPage({ viewport: { width: W, height: H } })
 
