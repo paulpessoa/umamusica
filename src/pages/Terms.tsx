@@ -32,14 +32,14 @@ export default function Terms() {
             <section className="space-y-2">
               <h3 className="font-bold text-gray-800 text-sm">1. Aceitação dos Termos</h3>
               <p>
-                Ao utilizar a plataforma 1Música, você concorda em cumprir e estar vinculado a estes termos de uso. Se você não concordar com algum destes termos, não utilize o nosso serviço.
+                O 1Música é operado pela QiSites. Ao utilizar a plataforma 1Música, você concorda em cumprir e estar vinculado a estes termos de uso. Se você não concordar com algum destes termos, não utilize o nosso serviço.
               </p>
             </section>
 
             <section className="space-y-2">
               <h3 className="font-bold text-gray-800 text-sm">2. O Serviço e as Músicas</h3>
               <p>
-                O 1Música é um estúdio virtual autônomo baseado em inteligência artificial. Criamos composições líricas e melódicas personalizadas com base nos inputs inseridos no chat pelo usuário. As criações destinam-se exclusivamente para fins de entretenimento pessoal e presentes.
+                O 1Música é um estúdio virtual autônomo baseado em inteligência artificial. Criamos composições líricas e melódicas personalizadas com base nos inputs inseridos no chat pelo usuário. A música gerada é sua para usar como quiser, inclusive em redes sociais, vídeos e fins comerciais.
               </p>
             </section>
 
@@ -53,7 +53,7 @@ export default function Terms() {
             <section className="space-y-2">
               <h3 className="font-bold text-gray-800 text-sm">4. Compras e Reembolsos</h3>
               <p>
-                Cada criação personalizada custa R$ 1,00 e o pagamento é efetuado via Pix através do provedor Mercado Pago. Por se tratar de um produto digital gerado de forma imediata e personalizada com base nos seus inputs exclusivos, as transações concluídas são definitivas e não elegíveis para reembolso, exceto em caso de falha técnica comprovada no processamento da melodia.
+                Cada criação personalizada custa R$ 1,00 e o pagamento é feito via Pix pelo Mercado Pago. Se a música não for gerada, você pode pedir o reembolso em até 7 dias após o pagamento, pelo e-mail contato@qisites.com.br. Depois de gerada, por ser um produto digital feito sob medida, não há reembolso, exceto em caso de falha técnica comprovada.
               </p>
             </section>
 
