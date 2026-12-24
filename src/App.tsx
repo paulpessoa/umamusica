@@ -1,4 +1,4 @@
-import React, { Suspense, lazy } from "react"
+import React, { Suspense, lazy, useEffect } from "react"
 import {
   Routes,
   Route,
@@ -39,6 +39,7 @@ import MiniPlayer from "./components/MiniPlayer"
 import RouteLoader from "./components/RouteLoader"
 import { LogoScreen } from "./components/AnimatedLogo"
 import { PlayerProvider } from "./contexts/PlayerContext"
+import { saveReferralFromUrl } from "./lib/referral"
 
 function ChatRoute() {
   const { user } = useAuth()
@@ -137,6 +138,13 @@ function SuccessRoute() {
   const { id } = useParams()
   const navigate = useNavigate()
   const { user } = useAuth()
+  const { search } = useLocation()
+
+  // O link do WhatsApp chega aqui com ?ref=CODIGO; só interessa para quem ainda não tem conta.
+  useEffect(() => {
+    if (!user) saveReferralFromUrl(search)
+  }, [search, user])
+
   if (!id) return null
 
   return (
