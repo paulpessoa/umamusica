@@ -1,11 +1,6 @@
 import React, { useState, useEffect } from "react"
 import {
   CheckCircle2,
-  Headphones,
-  Radio,
-  Zap,
-  Volume2,
-  Waves,
   AlertCircle,
   RefreshCw,
   ChevronRight,
@@ -18,6 +13,7 @@ import { useNavigate, useLocation } from "react-router-dom"
 import { Order } from "../types"
 import AudioPlayer from "./AudioPlayer"
 import MobileFrame from "./MobileFrame"
+import VinylDisc from "./VinylDisc"
 import SongPage, { SongPageSkeleton, SongUnavailable } from "./SongPage"
 import { PriceCall } from "./landing/Closing"
 import { focusRing } from "./landing/CtaLink"
@@ -32,6 +28,16 @@ interface SuccessSectionProps {
 
 // Quick 👍/👎 after the song is delivered — the free phase exists to collect
 // feedback, so ask at the moment people have just listened.
+// Espera, revisão e erro (dentro da moldura do app)
+const card = "w-full max-w-md rounded-[28px] bg-white p-4 ring-1 ring-black/5 sm:p-6"
+const screenTitle = "font-display text-[2rem] font-bold leading-[0.98] tracking-[-0.045em] text-[#111827] text-balance"
+const fieldLabel = "block text-sm font-semibold text-[#111827]"
+const field = "w-full rounded-2xl border border-black/15 bg-white px-4 text-base text-[#111827] focus:border-transparent focus:outline-none focus:ring-2 focus:ring-[#FF5A5F]"
+const pill = `inline-flex min-h-12 items-center justify-center gap-2 rounded-full px-6 text-base font-semibold transition-colors cursor-pointer disabled:opacity-60 ${focusRing}`
+const coralPill = `${pill} bg-[#FF5A5F] text-white hover:bg-[#e94b50]`
+const whitePill = `${pill} bg-white text-[#111827] ring-1 ring-black/10 hover:bg-[#FFF4F2]`
+const inlineError = "mt-3 text-sm text-rose-700"
+
 function SongFeedback({ orderId }: { orderId: string }) {
   const storageKey = `umamusica_feedback_${orderId}`
   const [rating, setRating] = useState<"like" | "dislike" | null>(null)
@@ -141,15 +147,7 @@ export default function SuccessSection({
   const [loadingStep, setLoadingStep] = useState(0)
   const [errorMessage, setErrorMessage] = useState<string | null>(null)
   const [isGenerating, setIsGenerating] = useState(false)
-  const [currentInstrumentIndex, setCurrentInstrumentIndex] = useState(0)
 
-  const instruments = [
-    { icon: <Headphones className="w-8 h-8" />, label: "Headphones" },
-    { icon: <Volume2 className="w-8 h-8" />, label: "Speaker" },
-    { icon: <Waves className="w-8 h-8" />, label: "Waves" },
-    { icon: <Radio className="w-8 h-8" />, label: "Radio" },
-    { icon: <Zap className="w-8 h-8" />, label: "Electric" }
-  ]
   const loadingPhrases = [
     "Analisando memórias e sentimentos... 🧠",
     "Compondo versos rimados... ✍️",
@@ -158,16 +156,6 @@ export default function SuccessSection({
     "Sintetizando vocais... 🎙️",
     "Preparando seu presente... 🎁"
   ]
-
-  // Auto-rotate instruments every 1 second
-  useEffect(() => {
-    const interval = setInterval(() => {
-      setCurrentInstrumentIndex(
-        (prev: number) => (prev + 1) % instruments.length
-      )
-    }, 1000)
-    return () => clearInterval(interval)
-  }, [])
 
   const [editedLyrics, setEditedLyrics] = useState("")
   const [editedArrangement, setEditedArrangement] = useState("")
@@ -424,7 +412,7 @@ export default function SuccessSection({
 
   return (
     <MobileFrame>
-    <div className="flex-1 overflow-y-auto px-5 py-6 space-y-6 scrollbar-thin scrollbar-thumb-gray-200 bg-white">
+    <div className="flex-1 overflow-y-auto px-4 py-4 space-y-6 scrollbar-thin scrollbar-thumb-gray-200 bg-[#FBF1EA]">
       <AnimatePresence mode="wait">
         {order.status === "processing" ||
         order.status === "paid" ||
@@ -436,33 +424,9 @@ export default function SuccessSection({
             initial={{ opacity: 0, scale: 0.95 }}
             animate={{ opacity: 1, scale: 1 }}
             exit={{ opacity: 0, scale: 0.95 }}
-            className="h-full flex flex-col justify-center items-center text-center space-y-7 py-12 px-2"
+            className="h-full flex flex-col justify-center items-center text-center space-y-6 py-8 px-2"
           >
-            {/* Rotating square with pulsing halo and instruments */}
-            <div className="relative w-32 h-32 flex items-center justify-center">
-              <motion.div
-                animate={{ scale: [1, 1.22, 1], opacity: [0.35, 0.08, 0.35] }}
-                transition={{ repeat: Infinity, duration: 2.4, ease: "easeInOut" }}
-                className="absolute inset-0 rounded-3xl bg-[#FF5A5F]"
-              />
-              {/* Rotating square */}
-              <motion.div
-                animate={{ rotate: 360 }}
-                transition={{ repeat: Infinity, duration: 6, ease: "linear" }}
-                className="absolute inset-0 rounded-2xl bg-[#FF5A5F] shadow-md shadow-[#FF5A5F]/20"
-              />
-
-              {/* Instrument icon in center */}
-              <motion.div
-                key={currentInstrumentIndex}
-                initial={{ scale: 0.8, opacity: 0 }}
-                animate={{ scale: 1, opacity: 1 }}
-                transition={{ duration: 0.25 }}
-                className="relative z-10 w-16 h-16 flex items-center justify-center text-white"
-              >
-                {instruments[currentInstrumentIndex].icon}
-              </motion.div>
-            </div>
+            <VinylDisc spinning named className="h-40 w-40" />
 
             {/* Equalizer bars */}
             <div className="flex items-end justify-center gap-1.5 h-6" aria-hidden="true">
@@ -482,7 +446,7 @@ export default function SuccessSection({
             </div>
 
             <div className="space-y-2.5">
-              <h3 className="font-bold text-lg text-gray-900">
+              <h3 className={screenTitle}>
                 {order.status === "paid"
                   ? "Escrevendo a letra da sua música!"
                   : "Sua canção está sendo composta!"}
@@ -494,17 +458,17 @@ export default function SuccessSection({
                   animate={{ opacity: 1, y: 0 }}
                   exit={{ opacity: 0, y: -6 }}
                   transition={{ duration: 0.25 }}
-                  className="text-xs text-[#FF5A5F] font-semibold font-mono tracking-wide min-h-[1.25rem]"
+                  className="min-h-[1.5rem] text-[15px] font-semibold text-[#111827]"
                 >
                   {loadingPhrases[loadingStep]}
                 </motion.p>
               </AnimatePresence>
-              <p className="text-[11px] text-gray-500 max-w-xs leading-relaxed">
+              <p className="mx-auto max-w-xs text-sm text-[#4B3B36]">
                 Em menos de um minuto...
               </p>
             </div>
 
-            <div className="w-full max-w-xs h-1.5 bg-gray-100 rounded-full overflow-hidden border border-gray-200/50">
+            <div className="w-full max-w-xs h-1.5 bg-white rounded-full overflow-hidden">
               <motion.div
                 className="h-full bg-[#FF5A5F] rounded-full"
                 animate={{ width: ["10%", "30%", "65%", "85%", "98%"] }}
@@ -513,7 +477,7 @@ export default function SuccessSection({
             </div>
 
             {errorMessage && (
-              <p className="text-[10px] text-amber-600 font-mono italic max-w-xs">
+              <p className="max-w-xs text-sm text-amber-800">
                 {order.status === "lyrics_review"
                   ? "A conexão caiu, mas sua letra não se perdeu. Ela volta a ser escrita sozinha e aparece aqui em alguns minutos."
                   : errorMessage}
@@ -523,9 +487,9 @@ export default function SuccessSection({
               <button
                 onClick={handleRetryCompose}
                 disabled={isGenerating}
-                className="inline-flex items-center gap-1.5 bg-white border border-[#FF5A5F]/30 text-[#FF5A5F] font-bold py-2.5 px-5 rounded-xl hover:bg-[#FFF0F0] transition-all text-xs cursor-pointer disabled:opacity-50"
+                className={whitePill}
               >
-                <RefreshCw className="w-3.5 h-3.5" />
+                <RefreshCw className="w-4 h-4" />
                 Tentar novamente
               </button>
             )}
@@ -535,39 +499,35 @@ export default function SuccessSection({
             key="lyrics_review"
             initial={{ opacity: 0, scale: 0.95 }}
             animate={{ opacity: 1, scale: 1 }}
-            className="flex flex-col justify-center items-center text-center space-y-5 py-6 px-4"
+            className="flex flex-col items-center gap-4 text-center"
           >
-            <div className="w-14 h-14 rounded-full bg-[#FFF0F0] border border-[#FF5A5F]/20 flex items-center justify-center text-[#FF5A5F] shadow-sm">
-              <CheckCircle2 className="w-7 h-7" />
-            </div>
-
-            <div className="space-y-2.5 max-w-md w-full">
-              <h2 className="font-extrabold text-xl text-gray-900">
+            <div className={`${card} space-y-3`}>
+              <h2 className={screenTitle}>
                 Revise sua letra
               </h2>
-              <p className="text-xs text-[#FF5A5F] font-bold font-mono tracking-wide">
+              <p className="text-base font-semibold text-[#111827]">
                 Quase lá! Confira o que compusemos
               </p>
-              <p className="text-xs text-gray-500 leading-relaxed">
+              <p className="text-[15px] leading-snug text-[#4B3B36]">
                 Leia a letra abaixo. Você pode ajustar as palavras livremente —
                 o <strong>estilo musical será mantido</strong> exatamente igual
                 quando gerarmos o áudio.
               </p>
 
               <div className="mt-4 text-left space-y-1">
-                <label className="text-[10px] uppercase font-bold tracking-wider text-gray-400">
+                <label className={fieldLabel}>
                   Letra da Música
                 </label>
                 <textarea
                   value={editedLyrics}
                   onChange={(e) => setEditedLyrics(e.target.value)}
                   rows={10}
-                  className="w-full bg-gray-50 border border-gray-200 rounded-2xl p-4 text-xs text-gray-700 focus:outline-none focus:ring-2 focus:ring-[#FF5A5F]/20 focus:border-[#FF5A5F] transition-all resize-none scrollbar-thin"
+                  className={`${field} py-3 leading-snug resize-none scrollbar-thin`}
                 />
               </div>
 
               <div className="mt-3 text-left space-y-2">
-                <label className="text-[10px] uppercase font-bold tracking-wider text-gray-400 block">
+                <label className={fieldLabel}>
                   Instrumentos, Arranjo e Efeitos (opcional)
                 </label>
                 <input
@@ -576,7 +536,7 @@ export default function SuccessSection({
                   onChange={(e) => setEditedArrangement(e.target.value)}
                   placeholder="Ex.: violino, sanfona, som de chuva no início, voz feminina suave..."
                   maxLength={300}
-                  className="w-full bg-gray-50 border border-gray-200 rounded-xl px-3.5 py-2.5 text-xs text-gray-700 focus:outline-none focus:ring-2 focus:ring-[#FF5A5F]/20 focus:border-[#FF5A5F] transition-all"
+                  className={`${field} h-12`}
                 />
                 <div className="flex flex-wrap gap-1.5">
                   {[
@@ -603,10 +563,10 @@ export default function SuccessSection({
                             prev.trim() ? `${prev.trim()}, ${item}` : item
                           )
                         }}
-                        className={`px-2.5 py-1 rounded-full text-[11px] font-medium border transition-all cursor-pointer ${
+                        className={`rounded-full border px-3 py-1.5 text-[13px] font-semibold transition-colors cursor-pointer ${focusRing} ${
                           already
-                            ? "bg-[#FFF0F0] border-[#FF5A5F]/40 text-[#FF5A5F]"
-                            : "bg-white border-gray-200 text-gray-600 hover:border-[#FF5A5F]/40 hover:text-[#FF5A5F]"
+                            ? "bg-[#111827] border-[#111827] text-white"
+                            : "bg-white border-black/10 text-[#111827] hover:border-[#FF5A5F]"
                         }`}
                       >
                         + {item}
@@ -617,7 +577,7 @@ export default function SuccessSection({
               </div>
 
               {errorMessage && (
-                <p className="text-[10px] text-rose-500 font-mono italic mt-2">
+                <p className={inlineError}>
                   {errorMessage}
                 </p>
               )}
@@ -627,12 +587,12 @@ export default function SuccessSection({
               <button
                 onClick={handleRecompose}
                 disabled={isGenerating || !editedLyrics.trim()}
-                className="w-full bg-[#FF5A5F] hover:bg-[#e04f53] disabled:bg-gray-100 disabled:text-gray-400 text-white font-bold py-3.5 px-4 rounded-xl shadow-md flex items-center justify-center gap-2 text-sm transition-all cursor-pointer"
+                className={`${coralPill} w-full min-h-14`}
               >
                 {isGenerating ? "Gerando sua música..." : "Gerar minha música"}
                 {!isGenerating && <ChevronRight className="w-4 h-4" />}
               </button>
-              <p className="text-[10px] text-gray-400 leading-relaxed">
+              <p className="text-[13px] text-[#4B3B36]">
                 Ao gerar, você receberá o link por e-mail e poderá compartilhar.
               </p>
             </div>
@@ -642,20 +602,16 @@ export default function SuccessSection({
             key="failed_safety"
             initial={{ opacity: 0, scale: 0.95 }}
             animate={{ opacity: 1, scale: 1 }}
-            className="flex flex-col justify-center items-center text-center space-y-5 py-6 px-4"
+            className="flex flex-col items-center gap-4 text-center"
           >
-            <div className="w-14 h-14 rounded-full bg-amber-50 border border-amber-100 flex items-center justify-center text-amber-500 shadow-sm">
-              <AlertCircle className="w-7 h-7" />
-            </div>
-
-            <div className="space-y-2.5 max-w-md w-full">
-              <h2 className="font-extrabold text-xl text-gray-900">
+            <div className={`${card} space-y-3`}>
+              <h2 className={screenTitle}>
                 Ajuste sua letra!
               </h2>
-              <p className="text-xs text-amber-600 font-bold font-mono tracking-wide">
+              <p className="text-base font-semibold text-amber-800">
                 Filtro de segurança da IA acionado
               </p>
-              <p className="text-xs text-gray-500 leading-relaxed">
+              <p className="text-[15px] leading-snug text-[#4B3B36]">
                 Algumas palavras ou combinações poéticas na sua letra acionaram
                 as diretrizes de moderação do Google. Não se preocupe! Seu
                 crédito foi preservado. Ajuste o texto abaixo (dica: simplifique
@@ -664,28 +620,28 @@ export default function SuccessSection({
               </p>
 
               <div className="mt-4 text-left space-y-1">
-                <label className="text-[10px] uppercase font-bold tracking-wider text-gray-400">
+                <label className={fieldLabel}>
                   Letra da Música
                 </label>
                 <textarea
                   value={editedLyrics}
                   onChange={(e) => setEditedLyrics(e.target.value)}
                   rows={10}
-                  className="w-full bg-gray-50 border border-gray-200 rounded-2xl p-4 text-xs text-gray-700 focus:outline-none focus:ring-2 focus:ring-[#FF5A5F]/20 focus:border-[#FF5A5F] transition-all resize-none scrollbar-thin"
+                  className={`${field} py-3 leading-snug resize-none scrollbar-thin`}
                 />
               </div>
 
               {errorMessage && (
-                <p className="text-[10px] text-rose-500 font-mono italic mt-2">
+                <p className={inlineError}>
                   {errorMessage}
                 </p>
               )}
             </div>
 
-            <div className="flex gap-3 pt-2">
+            <div className="flex w-full max-w-md flex-col-reverse gap-3 sm:flex-row sm:justify-center">
               <button
                 onClick={handleBackNavigation}
-                className="bg-gray-100 hover:bg-gray-200 text-gray-700 font-bold py-3 px-6 rounded-2xl transition-all duration-200 text-xs shadow-sm cursor-pointer"
+                className={whitePill}
               >
                 {cameFromMySongs
                   ? "Voltar às Minhas Músicas"
@@ -694,7 +650,7 @@ export default function SuccessSection({
               <button
                 onClick={handleRecompose}
                 disabled={isGenerating || !editedLyrics.trim()}
-                className="bg-gray-800 hover:bg-gray-900 disabled:opacity-50 text-white font-bold py-3 px-6 rounded-2xl transition-all duration-200 text-xs shadow-sm cursor-pointer"
+                className={`${pill} bg-[#111827] text-white hover:bg-black`}
               >
                 {isGenerating ? "Compondo..." : "Re-compor Manual"}
               </button>
@@ -705,14 +661,10 @@ export default function SuccessSection({
             key="failed"
             initial={{ opacity: 0, scale: 0.95 }}
             animate={{ opacity: 1, scale: 1 }}
-            className="h-full flex flex-col justify-center items-center text-center space-y-6 py-8 px-4"
+            className="h-full flex flex-col justify-center items-center text-center space-y-5 py-6"
           >
-            <div className="w-16 h-16 rounded-full bg-rose-50 border border-rose-100 flex items-center justify-center text-rose-500 shadow-sm">
-              <AlertCircle className="w-8 h-8 text-rose-500" />
-            </div>
-
-            <div className="space-y-3">
-              <h2 className="font-extrabold text-xl text-gray-900">
+            <div className={`${card} space-y-3`}>
+              <h2 className={screenTitle}>
                 {order.payment_id &&
                 !order.payment_id.startsWith("mock") &&
                 !order.payment_id.startsWith("simulated") &&
@@ -720,10 +672,10 @@ export default function SuccessSection({
                   ? "Estorno Efetuado! 💸"
                   : "Erro ao Compor! ⚠️"}
               </h2>
-              <p className="text-xs text-rose-600 font-bold font-mono tracking-wide">
+              <p className="text-base font-semibold text-rose-700">
                 Geração de música indisponível
               </p>
-              <p className="text-sm text-gray-600 max-w-xs leading-relaxed">
+              <p className="text-[15px] leading-snug text-[#4B3B36]">
                 Lamentamos muito! Devido a uma instabilidade no nosso motor de
                 composição de IA, não foi possível gerar a sua música
                 personalizada.
@@ -733,12 +685,12 @@ export default function SuccessSection({
               !order.payment_id.startsWith("mock") &&
               !order.payment_id.startsWith("simulated") &&
               !order.payment_id.startsWith("coupon") ? (
-                <div className="bg-emerald-50 border border-emerald-100 rounded-2xl p-4.5 text-left text-xs text-emerald-800 space-y-1.5 max-w-xs mx-auto shadow-sm">
+                <div className="rounded-2xl bg-emerald-50 p-4 text-left text-sm text-emerald-900 space-y-1.5">
                   <span className="font-bold flex items-center gap-1.5 text-emerald-950">
                     <CheckCircle2 className="w-4 h-4 text-emerald-600" />
                     Estorno Automático Processado!
                   </span>
-                  <p className="leading-relaxed text-emerald-700">
+                  <p className="leading-relaxed text-emerald-800">
                     Um estorno automático e <strong>integral</strong> do valor pago{" "}
                     foi devolvido para a sua conta Pix no Mercado Pago. Você não
                     precisa fazer nada – o reembolso chegará automaticamente em
@@ -747,16 +699,16 @@ export default function SuccessSection({
                   </p>
                 </div>
               ) : (
-                <div className="bg-gray-50 border border-gray-100 rounded-2xl p-4.5 text-left text-xs text-gray-700 space-y-1.5 max-w-xs mx-auto shadow-sm">
-                  <span className="font-bold flex items-center gap-1.5 text-gray-900">
+                <div className="rounded-2xl bg-[#FBF1EA] p-4 text-left text-sm text-[#4B3B36] space-y-1.5">
+                  <span className="font-bold flex items-center gap-1.5 text-[#111827]">
                     <CheckCircle2 className="w-4 h-4 text-gray-500" />
                     Pedido Cancelado
                   </span>
-                  <p className="leading-relaxed text-gray-600">
+                  <p className="leading-relaxed">
                     Como este pedido foi iniciado via cupom ou ambiente de
                     testes, nenhuma cobrança financeira foi realizada. Em caso
                     de dúvidas, fale conosco em{" "}
-                    <span className="font-bold text-[#FF5A5F]">
+                    <span className="font-bold text-[#111827] break-all">
                       contato@qisites.com.br
                     </span>
                     .
@@ -767,7 +719,7 @@ export default function SuccessSection({
 
             <button
               onClick={handleBackNavigation}
-              className="bg-[#FF5A5F] hover:bg-[#e04f53] text-white font-bold py-3 px-6 rounded-2xl transition-all duration-200 text-xs shadow-sm cursor-pointer"
+              className={coralPill}
             >
               {cameFromMySongs
                 ? "Voltar às Minhas Músicas"
