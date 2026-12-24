@@ -18,7 +18,7 @@ import { useNavigate, useLocation } from "react-router-dom"
 import { Order } from "../types"
 import AudioPlayer from "./AudioPlayer"
 import MobileFrame from "./MobileFrame"
-import SongPage, { SongPageSkeleton } from "./SongPage"
+import SongPage, { SongPageSkeleton, SongUnavailable } from "./SongPage"
 import { PriceCall } from "./landing/Closing"
 import { focusRing } from "./landing/CtaLink"
 import { useAuth } from "../contexts/AuthContext"
@@ -137,6 +137,7 @@ export default function SuccessSection({
   const navigate = useNavigate()
   const location = useLocation()
   const [order, setOrder] = useState<Order | null>(null)
+  const [unavailable, setUnavailable] = useState(false)
   const [loadingStep, setLoadingStep] = useState(0)
   const [errorMessage, setErrorMessage] = useState<string | null>(null)
   const [isGenerating, setIsGenerating] = useState(false)
@@ -213,12 +214,24 @@ export default function SuccessSection({
 
   // Fetch order periodically when in paid or processing state
   useEffect(() => {
+    let refusals = 0
+    let intervalId: NodeJS.Timeout | null = null
     const fetchOrder = async () => {
       try {
         const res = await apiFetch(`/api/orders/${orderId}`)
         if (res.ok) {
           const data: Order = await res.json()
           setOrder(data)
+          setUnavailable(false)
+        } else if (!order && [401, 403, 404].includes(res.status)) {
+          // A API responde 404 também quando o banco oscila: só vale na segunda recusa seguida.
+          refusals++
+          if (refusals >= 2) {
+            if (intervalId) clearInterval(intervalId)
+            setUnavailable(true)
+          }
+        } else {
+          refusals = 0
         }
       } catch {
         console.error("Failed to load order")
@@ -227,7 +240,6 @@ export default function SuccessSection({
 
     fetchOrder()
 
-    let intervalId: NodeJS.Timeout | null = null
     if (
       !order ||
       order.status === "paid" ||
@@ -346,6 +358,9 @@ export default function SuccessSection({
     }
   }
 
+  // "deleted" só chega para o dono; para os outros a API recusa o pedido.
+  const deleted = (order?.status as string | undefined) === "deleted"
+  if (deleted || (!order && unavailable)) return <SongUnavailable loggedIn={!!user} />
   if (!order) return <SongPageSkeleton />
 
   // Espera, revisão e erro seguem na moldura do app; a música pronta usa a da home.
