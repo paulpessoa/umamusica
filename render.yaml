@@ -17,6 +17,7 @@ services:
       paths:
         - server.ts
         - email-guard.ts
+        - email-templates.ts
         - src/types.ts
         - package.json
         - package-lock.json
