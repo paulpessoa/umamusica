@@ -1,5 +1,13 @@
 // Server main entrypoint for 1Música platform
 import { blockedSignupReason, canonicalEmail, gmailLookupPattern } from "./email-guard"
+import {
+  adminAlertEmail,
+  escapeHtml,
+  generationFailedEmail,
+  otpEmail,
+  referralRewardEmail,
+  songReadyEmail,
+} from "./email-templates"
 import express from "express"
 import path from "path"
 import fs from "fs"
@@ -110,21 +118,6 @@ async function sendEmailViaBrevo(params: {
     console.error("[Brevo] Email send error:", error.message || error)
     return { success: false, error: error.message }
   }
-}
-
-// Shared footer template for all system emails
-function getEmailFooterHtml() {
-  return `
-    <hr style="border: 0; border-top: 1px solid #eaeaea; margin: 24px 0;" />
-    <p style="font-size: 12px; color: #666; text-align: center; font-style: italic; margin-bottom: 8px;">
-      "Transformando memórias e sentimentos em músicas exclusivas."
-    </p>
-    <p style="font-size: 11px; color: #999; text-align: center; margin: 0; line-height: 1.5;">
-      <a href="https://umamusica.vercel.app/termos" style="color: #FF5A5F; text-decoration: none; font-weight: 500;">Termos de Uso</a> &nbsp;•&nbsp;
-      <a href="https://umamusica.vercel.app/faq" style="color: #FF5A5F; text-decoration: none; font-weight: 500;">FAQ</a> &nbsp;•&nbsp;
-      <a href="https://qisites.com.br/privacidade" style="color: #FF5A5F; text-decoration: none; font-weight: 500;">Privacidade</a>
-    </p>
-  `
 }
 
 // Utility to remove emojis and special formatting
@@ -241,17 +234,6 @@ async function loadOwnedOrder(
   return order
 }
 
-// Escape untrusted text before interpolating it into an HTML e-mail body
-// (song titles come from the LLM, endpoints/messages can contain user
-// input via query/body echoed back in error logs).
-function escapeHtml(value: string): string {
-  return String(value ?? "")
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;")
-    .replace(/'/g, "&#39;")
-}
 
 // Build optimized structured prompt from chat transcript
 function buildStructuredPrompt(chatTranscript: ChatMessage[]): any {
@@ -402,17 +384,7 @@ async function sendAdminAlert(params: {
     console.warn("[AdminAlert] ADMIN_EMAILS not configured. Alert not sent.")
     return
   }
-  const htmlContent = `
-    <div style="font-family: 'Segoe UI', sans-serif; max-width: 650px; margin: 0 auto; padding: 24px; border: 1px solid #eaeaea; border-radius: 12px; background: #ffffff;">
-      <h2 style="color: #FF5A5F; text-align: center; margin-bottom: 20px;">1Música - Central de Alertas</h2>
-      <div style="background: ${params.alertColor || "#dd4b39"}; color: white; padding: 16px; border-radius: 8px; font-weight: bold; margin-bottom: 20px;">
-        ⚠️ ${params.alertHeader}
-      </div>
-      ${params.bodyHtml}
-      <hr style="border: 0; border-top: 1px solid #eaeaea; margin: 24px 0;" />
-      <p style="font-size: 11px; color: #999; text-align: center;">Este é um e-mail automático enviado pela Central de Logs do 1Música.</p>
-    </div>
-  `
+  const htmlContent = adminAlertEmail(params)
   for (const adminEmail of adminEmails) {
     await sendEmailViaBrevo({ to: adminEmail, subject: params.subject, htmlContent })
   }
@@ -662,31 +634,18 @@ async function handleRateLimitHit(params: {
   // Só envia e-mail ao admin no primeiro bloqueio do dia deste usuário.
   if (!isFirstToday) return
 
-  const adminEmails = getAdminEmails()
-
-  const htmlContent = `
-    <div style="font-family: 'Segoe UI', sans-serif; max-width: 600px; margin: 0 auto; padding: 24px; border: 1px solid #eaeaea; border-radius: 12px; background: #ffffff;">
-      <h2 style="color: #FF5A5F; text-align: center; margin-bottom: 20px;">1Música - Alerta de Limite Diário</h2>
-      <div style="background: #ff9800; color: white; padding: 16px; border-radius: 8px; font-weight: bold; margin-bottom: 20px;">
-        ⚠️ Um usuário atingiu o teto diário de custo de IA
-      </div>
-      <p><strong>Usuário:</strong> ${email}</p>
-      <p><strong>Endpoint:</strong> <code>${endpoint}</code></p>
+  await sendAdminAlert({
+    subject: "[1Música] Usuário atingiu o limite diário de IA",
+    alertHeader: "Um usuário atingiu o teto diário de custo de IA",
+    alertColor: "#ff9800",
+    bodyHtml: `
+      <p><strong>Usuário:</strong> ${escapeHtml(email)}</p>
+      <p><strong>Endpoint:</strong> <code>${escapeHtml(endpoint)}</code></p>
       <p><strong>Gasto hoje:</strong> R$ ${currentCostBRL.toFixed(4)}</p>
       <p><strong>Teto configurado:</strong> R$ ${limitBRL.toFixed(4)}</p>
-      <p style="color: #555; font-size: 13px;">O usuário foi bloqueado com uma mensagem amigável e orientado a finalizar a composição. Este alerta é enviado apenas uma vez por dia por usuário.</p>
-      <hr style="border: 0; border-top: 1px solid #eaeaea; margin: 24px 0;" />
-      <p style="font-size: 11px; color: #999; text-align: center;">E-mail automático da Central de Limites do 1Música.</p>
-    </div>
-  `
-
-  for (const adminEmail of adminEmails) {
-    await sendEmailViaBrevo({
-      to: adminEmail,
-      subject: "[1Música] Usuário atingiu o limite diário de IA",
-      htmlContent
-    })
-  }
+      <p>O usuário foi bloqueado com uma mensagem amigável e orientado a finalizar a composição. Este alerta é enviado apenas uma vez por dia por usuário.</p>
+    `
+  })
 }
 
 // Mensagem amigável exibida ao usuário quando o teto é atingido.
@@ -1501,17 +1460,7 @@ async function rewardReferral(friendEmail: string): Promise<void> {
     sendEmailViaBrevo({
       to,
       subject: "Você ganhou 1 música grátis!",
-      htmlContent: `
-        <div style="font-family: 'Segoe UI', sans-serif; max-width: 480px; margin: 0 auto; padding: 32px; text-align: center;">
-          <h2 style="color: #FF5A5F; margin-bottom: 8px;">1Música</h2>
-          <p style="color: #555; font-size: 14px;">${text}</p>
-          <div style="background: #FFF0F0; border-radius: 12px; padding: 20px; margin: 20px 0;">
-            <span style="font-size: 24px; font-weight: bold; color: #FF5A5F;">+1 Música Grátis</span>
-          </div>
-          <p style="color: #888; font-size: 12px;">Seu novo saldo já está disponível na sua conta.</p>
-          ${getEmailFooterHtml()}
-        </div>
-      `
+      htmlContent: referralRewardEmail({ message: text })
     })
 
   if (referrer?.email) {
@@ -1630,18 +1579,7 @@ app.post("/api/send-otp", otpLimitByIp, otpLimitByEmail, otpLimitGlobal, async (
     await sendEmailViaBrevo({
       to: email,
       subject: "Código de verificação",
-      htmlContent: `
-        <div style="font-family: 'Segoe UI', sans-serif; max-width: 480px; margin: 0 auto; padding: 32px; text-align: center;">
-          <h2 style="color: #FF5A5F; margin-bottom: 8px;">1Música</h2>
-          <p style="color: #555; font-size: 14px;">Seu código de verificação é:</p>
-          <div style="background: #FFF0F0; border: 2px solid #FF5A5F; border-radius: 12px; padding: 20px; margin: 20px 0; user-select: all; -webkit-user-select: all;">
-            <span style="font-size: 36px; font-weight: bold; letter-spacing: 8px; color: #FF5A5F; font-family: monospace; user-select: all; -webkit-user-select: all;">${code}</span>
-          </div>
-          <a href="${magicLink}" style="display: inline-block; background: #FF5A5F; color: #fff; text-decoration: none; font-weight: bold; padding: 14px 28px; border-radius: 12px; font-size: 14px; margin: 8px 0 20px;">Acessar Conta Automaticamente ⚡</a>
-          <p style="color: #888; font-size: 12px;">Este código expira em 5 minutos.<br/>Se você não solicitou este código, ignore este e-mail.</p>
-          ${getEmailFooterHtml()}
-        </div>
-      `
+      htmlContent: otpEmail({ code, magicLink })
     })
 
     res.json({ success: true })
@@ -3685,24 +3623,13 @@ app.post("/api/orders/:id/generate", async (req, res) => {
     await sendEmailViaBrevo({
       to: order.email,
       subject: `Sua música "${songMetadata.title}" está pronta!`,
-      htmlContent: `
-        <div style="font-family: 'Segoe UI', sans-serif; max-width: 600px; margin: 0 auto; padding: 24px; border: 1px solid #eaeaea; border-radius: 12px;">
-          <h2 style="color: #FF5A5F; text-align: center;">1Música</h2>
-          <p>Olá!</p>
-          <p>Sua música personalizada <strong>"${escapeHtml(songMetadata.title)}"</strong> ficou pronta!</p>
-          <div style="background: #f9f9f9; padding: 16px; border-radius: 8px; margin: 20px 0; text-align: center;">
-            <h3 style="margin: 0; color: #333;">${escapeHtml(songMetadata.title)}</h3>
-            <p style="margin: 5px 0; color: #666; font-size: 14px;">Estilo: ${escapeHtml(songMetadata.style)} • Por: ${escapeHtml(songMetadata.artistName)}</p>
-          </div>
-          <div style="text-align: center; margin: 30px 0;">
-            <a href="${frontendUrl}/musica/${order.id}" style="background: #FF5A5F; color: white; padding: 14px 28px; text-decoration: none; border-radius: 8px; font-weight: bold; display: inline-block;">Ouvir e Baixar Música</a>
-          </div>
-          <div style="text-align: center; margin: 20px 0;">
-            <a href="${apiUrl}/api/orders/${order.id}/download" style="color: #666; font-size: 13px;">Download direto do MP3 →</a>
-          </div>
-          ${getEmailFooterHtml()}
-        </div>
-      `
+      htmlContent: songReadyEmail({
+        songTitle: songMetadata.title,
+        style: songMetadata.style,
+        artistName: songMetadata.artistName,
+        listenUrl: `${frontendUrl}/musica/${order.id}`,
+        downloadUrl: `${apiUrl}/api/orders/${order.id}/download`
+      })
     })
 
     // Removed synchronous res.json as we already responded 202
@@ -3815,32 +3742,10 @@ app.post("/api/orders/:id/generate", async (req, res) => {
         ? "⚠️ Estorno efetuado — Falha na geração da sua música"
         : "⚠️ Pedido cancelado — Falha na geração da sua música"
 
-      const emailHtml = isRealPayment
-        ? `
-        <div style="font-family: 'Segoe UI', sans-serif; max-width: 600px; margin: 0 auto; padding: 24px; border: 1px solid #eaeaea; border-radius: 12px;">
-          <h2 style="color: #FF5A5F; text-align: center;">1Música</h2>
-          <h3 style="color: #dd4b39; text-align: center; margin-top: 0;">Infelizmente ocorreu um erro de processamento</h3>
-          <p>Olá,</p>
-          <p>Pedimos imensas desculpas. Devido a uma instabilidade temporária no nosso motor de composição de inteligência artificial, não foi possível gerar a sua canção personalizada.</p>
-          <p>Para sua total segurança e conforme prometido, <strong>um estorno integral do valor pago já foi processado automaticamente</strong> de volta para a sua conta Pix no Mercado Pago.</p>
-          <p>O valor deve constar na sua conta em alguns minutos (Ticket: ${ticketId.substring(0, 8)}).</p>
-          <p>Se tiver qualquer dúvida, entre em contato respondendo a este e-mail ou enviando mensagem para <strong>contato@qisites.com.br</strong>.</p>
-          <br/>
-          ${getEmailFooterHtml()}
-        </div>
-      `
-        : `
-        <div style="font-family: 'Segoe UI', sans-serif; max-width: 600px; margin: 0 auto; padding: 24px; border: 1px solid #eaeaea; border-radius: 12px;">
-          <h2 style="color: #FF5A5F; text-align: center;">1Música</h2>
-          <h3 style="color: #dd4b39; text-align: center; margin-top: 0;">Infelizmente ocorreu um erro de processamento</h3>
-          <p>Olá,</p>
-          <p>Pedimos imensas desculpas. Devido a uma instabilidade temporária no nosso motor de composição de inteligência artificial, não foi possível gerar a sua canção personalizada.</p>
-          <p>Como este pedido foi iniciado de forma gratuita (via cupom ou testes), nenhuma cobrança foi realizada e sua compra foi cancelada com sucesso (Ticket: ${ticketId.substring(0, 8)}).</p>
-          <p>Se tiver qualquer dúvida, entre em contato respondendo a este e-mail ou enviando mensagem para <strong>contato@qisites.com.br</strong>.</p>
-          <br/>
-          ${getEmailFooterHtml()}
-        </div>
-      `
+      const emailHtml = generationFailedEmail({
+        refunded: isRealPayment,
+        ticket: ticketId.substring(0, 8)
+      })
 
       await sendEmailViaBrevo({
         to: fetchedOrder.email,
