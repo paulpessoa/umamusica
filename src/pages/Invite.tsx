@@ -70,6 +70,7 @@ export default function Invite() {
           path: `/convite/${code}`,
           title: "Você ganhou um convite | 1Música",
           h1: "Um amigo te convidou para o 1Música",
+          maskTagline: true, // a frase traz o e-mail de quem convidou
           tagline: `${inviter ?? "Seu amigo"} chamou você. Na sua primeira música paga, vocês dois ganham mais 1.`,
           faq: [
             {

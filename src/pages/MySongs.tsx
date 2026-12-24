@@ -9,6 +9,7 @@ import DeleteMusicModal from "../components/DeleteMusicModal"
 import VinylDisc from "../components/VinylDisc"
 import { focusRing } from "../components/landing/CtaLink"
 import ScreenHeader from "../components/ScreenHeader"
+import { trackUx } from "../lib/analytics"
 
 export default function MySongs() {
   const { user } = useAuth()
@@ -128,11 +129,12 @@ export default function MySongs() {
                     Pedido de {new Date(order.created_at).toLocaleDateString("pt-BR")}
                   </p>
                   <button
-                    onClick={() =>
+                    onClick={() => {
+                      trackUx("pagamento_retomado")
                       navigate(`/checkout/${order.id}`, {
                         state: { from: "my-songs" }
                       })
-                    }
+                    }}
                     className={`mt-3 min-h-12 w-full cursor-pointer rounded-full bg-[#FF5A5F] px-6 text-base font-semibold text-white transition-colors hover:bg-[#e94b50] ${focusRing}`}
                   >
                     Retomar Pagamento, {formatBRL(priceAt())}
@@ -151,6 +153,7 @@ export default function MySongs() {
                   <div
                     key={order.id}
                     onClick={open}
+                    data-clarity-mask="true"
                     className="flex cursor-pointer items-center gap-3 rounded-[28px] bg-white p-4 ring-1 ring-black/5 transition-shadow hover:shadow-md"
                   >
                     <VinylDisc spinning={playing} className="h-12 w-12 shrink-0" />

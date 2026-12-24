@@ -6,6 +6,8 @@ import React, {
   useEffect
 } from "react"
 import { SongMetadata } from "../types"
+import { useAuth } from "./AuthContext"
+import { trackUx } from "../lib/analytics"
 
 export interface PlayerTrack {
   orderId: string
@@ -47,6 +49,13 @@ export const PlayerProvider: React.FC<{ children: React.ReactNode }> = ({
   const [visiblePlayerId, setVisiblePlayerId] = useState<string | null>(null)
   const audioRef = useRef<HTMLAudioElement | null>(null)
 
+  // medição: o listener de `playing` é registrado uma vez só, então lê por ref
+  const { user } = useAuth()
+  const userRef = useRef(user)
+  userRef.current = user
+  const trackRef = useRef<PlayerTrack | null>(null)
+  const playedRef = useRef(new Set<string>())
+
   if (typeof Audio !== "undefined" && !audioRef.current) {
     audioRef.current = new Audio()
     audioRef.current.volume = volume
@@ -62,11 +71,13 @@ export const PlayerProvider: React.FC<{ children: React.ReactNode }> = ({
   }
 
   const setTrack = (t: PlayerTrack) => {
+    trackRef.current = t
     setCurrentTrack(t)
     if (audioRef.current) applySrc(audioRef.current, t.src)
   }
 
   const playTrack = (t: PlayerTrack) => {
+    trackRef.current = t
     setCurrentTrack(t)
     const a = audioRef.current
     if (!a) return
@@ -115,6 +126,7 @@ export const PlayerProvider: React.FC<{ children: React.ReactNode }> = ({
     setIsPlaying(false)
     setCurrentTime(0)
     setCurrentTrack(null)
+    trackRef.current = null
   }
 
   const skip = (delta: number) => {
@@ -131,7 +143,13 @@ export const PlayerProvider: React.FC<{ children: React.ReactNode }> = ({
     const onTime = () => setCurrentTime(a.currentTime)
     const onMeta = () => setDuration(a.duration || 0)
     // O áudio também para por fora dos botões: fone desconectado, ligação, outro app.
-    const onPlaying = () => setIsPlaying(true)
+    const onPlaying = () => {
+      setIsPlaying(true)
+      const t = trackRef.current
+      if (!t || playedRef.current.has(t.orderId)) return
+      playedRef.current.add(t.orderId)
+      trackUx(!t.metadata ? "exemplo_tocado" : userRef.current ? "musica_tocada" : "presente_tocado")
+    }
     const onPause = () => setIsPlaying(false)
     const onEnd = () => {
       setIsPlaying(false)

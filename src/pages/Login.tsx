@@ -10,7 +10,7 @@ import { useBackendReady } from "../components/BackendWakeup";
 import { REFERRAL_KEY } from "../lib/referral"
 import { readUtm } from "../lib/utm"
 import { waitForBackend } from "../lib/api";
-import { track } from "../lib/analytics";
+import { track, trackUx } from "../lib/analytics";
 
 const journey = ["E-mail", "Conversa", "Música"];
 
@@ -29,6 +29,7 @@ export default function Login() {
   const [error, setError] = useState("");
   const [timeLeft, setTimeLeft] = useState(300); // 5 minutes (300 seconds), igual ao servidor
   const { login } = useAuth();
+  const codeSentRef = React.useRef(false);
   const backendReady = useBackendReady();
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
@@ -38,6 +39,13 @@ export default function Login() {
 
   // Auto-login via magic link (same 10-min validity as the OTP code)
   useEffect(() => {
+    // Tira e-mail e token da barra de endereço antes que a medição grave a URL (os valores já foram lidos acima).
+    const url = new URL(window.location.href);
+    if (url.searchParams.has("email") || url.searchParams.has("token")) {
+      url.searchParams.delete("email");
+      url.searchParams.delete("token");
+      window.history.replaceState(window.history.state, "", url.pathname + url.search + url.hash);
+    }
     if (magicEmail && magicToken && !loading) {
       setEmail(magicEmail);
       setCode(magicToken);
@@ -168,8 +176,11 @@ export default function Login() {
 
       setTimeLeft(300); // Reset timer to 5 min
       setStep("code");
+      trackUx(codeSentRef.current ? "codigo_reenviado" : "codigo_enviado");
+      codeSentRef.current = true;
     } catch (err: any) {
       setError(err.message || "Erro de conexão");
+      trackUx("login_falhou");
     } finally {
       setLoading(false);
     }
@@ -203,6 +214,7 @@ export default function Login() {
       }
     } catch (err: any) {
       setError(err.message || "Código incorreto. Verifique e tente novamente.");
+      trackUx("login_falhou");
     } finally {
       setLoading(false);
     }
@@ -278,7 +290,7 @@ export default function Login() {
 
               <h1 className={`${title} mb-2`}>Digite o código</h1>
               <p className="text-base text-[#4B3B36] mb-4 break-words">
-                Enviado para <strong className="text-[#111827]">{email}</strong>
+                Enviado para <strong data-clarity-mask="true" className="text-[#111827]">{email}</strong>
               </p>
 
               {/* Countdown Timer */}

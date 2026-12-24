@@ -82,3 +82,47 @@ export function track(event: ConversionEvent, orderId?: string) {
     // medição nunca pode quebrar o fluxo de compra
   }
 }
+
+// Eventos de comportamento: só para o Clarity, nunca para GA ou Meta.
+// Nomes e valores fixos. Nada que a pessoa digitou ou que a identifique.
+export type UxEvent =
+  | "exemplo_tocado" | "musica_tocada" | "presente_tocado"
+  | "duvida_aberta" | "suporte_clicado"
+  | "codigo_enviado" | "codigo_reenviado" | "login_falhou"
+  | "historia_iniciada" | "compor_liberado" | "audio_enviado" | "audio_falhou" | "chat_falhou" | "chat_limite"
+  | "pedido_falhou" | "pagamento_retomado"
+  | "pix_gerado" | "pix_falhou" | "pix_copiado" | "pix_expirado"
+  | "cupom_aplicado" | "cupom_recusado" | "primeira_gratis_clicada" | "musica_gratis_usada"
+  | "letra_exibida" | "letra_aprovada" | "letra_ajustada" | "letra_bloqueada"
+  | "geracao_falhou" | "musica_pronta"
+  | "feedback_gostei" | "feedback_nao_gostei"
+  | "musica_baixada" | "whatsapp_clicado" | "convite_copiado" | "video_enviado" | "video_falhou"
+
+export type Ocasiao = "aniversario" | "casamento" | "namoro" | "mae" | "pai" | "formatura" | "natal" | "amizade" | "homenagem" | "outra"
+export type Duvida =
+  | "cupom" | "como_funciona" | "musicas_gratis" | "compartilhar" | "dados_pagamento"
+  | "guarda_musicas" | "musica_travou" | "login" | "onde_estao" | "landing"
+type UxTags = { ocasiao: Ocasiao; duvida: Duvida }
+
+// `onceId` (ex.: id do pedido) conta o evento uma vez; o id fica só no aparelho.
+// Não guardar a referência de `clarity`: o script troca a função a cada rota.
+export function trackUx(event: UxEvent, onceId?: string) {
+  try {
+    if (!consented() || !w().clarity) return
+    const key = onceId ? `um_ux_${event}_${onceId}` : ""
+    if (key && localStorage.getItem(key)) return
+    w().clarity!("event", event)
+    if (key) localStorage.setItem(key, "1")
+  } catch {
+    // medição nunca pode quebrar o fluxo
+  }
+}
+
+export function tagUx<K extends keyof UxTags>(key: K, value: UxTags[K]) {
+  try {
+    if (!consented()) return
+    w().clarity?.("set", key, value)
+  } catch {
+    // idem
+  }
+}

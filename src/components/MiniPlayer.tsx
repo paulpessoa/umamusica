@@ -32,7 +32,7 @@ export default function MiniPlayer() {
       </div>
       <div className="flex items-center gap-3 px-4 py-2.5">
         <VinylDisc spinning={isPlaying} className="h-10 w-10 shrink-0 ring-1 ring-white/20" />
-        <div className="flex-1 min-w-0">
+        <div data-clarity-mask="true" className="flex-1 min-w-0">
           <p className="text-xs font-bold truncate">{currentTrack.title}</p>
           <p className="text-[10px] text-gray-400 truncate">
             Por: {currentTrack.artistName}

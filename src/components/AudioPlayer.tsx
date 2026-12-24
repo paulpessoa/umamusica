@@ -6,6 +6,7 @@ import { useAuth } from "../contexts/AuthContext";
 import { usePlayer, PlayerTrack } from "../contexts/PlayerContext";
 import { apiFetch } from "../lib/api";
 import { parseLyrics } from "../lib/lyrics";
+import { trackUx } from "../lib/analytics";
 import DeleteMusicModal from "./DeleteMusicModal";
 import VinylDisc from "./VinylDisc";
 import { focusRing } from "./landing/CtaLink";
@@ -59,6 +60,7 @@ export default function AudioPlayer({
       a.download = `${metadata.title || "musica"}.mp3`
       document.body.appendChild(a)
       a.click()
+      trackUx("musica_baixada")
       window.URL.revokeObjectURL(url)
       document.body.removeChild(a)
     } catch {
@@ -183,7 +185,7 @@ export default function AudioPlayer({
               className="absolute inset-0 h-full w-full rounded-[14px] bg-[#FFE4E4] object-cover object-[82%_60%] shadow-[0_24px_48px_-20px_rgba(60,30,20,0.55)]"
             />
             {dedication && (
-              <span className="absolute -bottom-3 -left-2 max-w-[calc(var(--capa)*1.1)] rotate-[-4deg] truncate rounded-md bg-[#FF5A5F] px-3 py-1.5 font-display text-[15px] font-semibold text-white shadow-md lg:text-[1.15rem]">
+              <span data-clarity-mask="true" className="absolute -bottom-3 -left-2 max-w-[calc(var(--capa)*1.1)] rotate-[-4deg] truncate rounded-md bg-[#FF5A5F] px-3 py-1.5 font-display text-[15px] font-semibold text-white shadow-md lg:text-[1.15rem]">
                 {/^para\s/i.test(dedication) ? dedication : `Para ${dedication}`}
               </span>
             )}
@@ -191,6 +193,7 @@ export default function AudioPlayer({
 
           <div className="min-w-0">
             <h1
+              data-clarity-mask="true"
               id="titulo-musica"
               className={`break-words font-display font-bold leading-[0.98] tracking-[-0.045em] text-balance ${
                 longTitle
@@ -200,7 +203,7 @@ export default function AudioPlayer({
             >
               {metadata.title}
             </h1>
-            <p className="mt-2 text-[1.05rem] text-[#4B3B36] lg:mt-4 lg:text-[1.25rem]">Por {metadata.artistName}</p>
+            <p data-clarity-mask="true" className="mt-2 text-[1.05rem] text-[#4B3B36] lg:mt-4 lg:text-[1.25rem]">Por {metadata.artistName}</p>
 
             <div
               ref={controlsRef}
@@ -267,7 +270,7 @@ export default function AudioPlayer({
             </div>
 
             <div className="mt-5 flex flex-wrap gap-2.5">
-              <a href={whatsappUrl} target="_blank" rel="noopener noreferrer" className={actionClass}>
+              <a href={whatsappUrl} onClick={() => trackUx("whatsapp_clicado")} target="_blank" rel="noopener noreferrer" className={actionClass}>
                 <Share2 className="h-4 w-4" aria-hidden="true" />
                 Enviar no WhatsApp
               </a>
@@ -287,7 +290,7 @@ export default function AudioPlayer({
 
         {/* no celular a letra vem logo abaixo do título e os detalhes ficam no fim */}
         <div className="order-last lg:order-none lg:col-start-1 lg:row-start-2">
-          <dl className="space-y-4">
+          <dl data-clarity-mask="true" className="space-y-4">
             {details.map(([name, value]) => (
               <div key={name}>
                 <dt className="text-[14px] text-gray-500">{name}</dt>
@@ -308,7 +311,7 @@ export default function AudioPlayer({
           )}
         </div>
 
-        <div className="space-y-8 lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:space-y-9">
+        <div data-clarity-mask="true" className="space-y-8 lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:space-y-9">
           {stanzas.map((stanza, i) => (
             <div key={i}>
               {stanza.label && <h3 className="mb-2 text-[15px] font-semibold text-[#C93A40]">{stanza.label}</h3>}

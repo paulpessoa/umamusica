@@ -4,6 +4,7 @@ import { Plus } from "lucide-react"
 import type { Occasion } from "../../data/occasions"
 import CtaLink, { focusRing } from "./CtaLink"
 import { BrandMark } from "./LandingHeader"
+import { tagUx, trackUx } from "../../lib/analytics"
 import { FIRST_SONG_COUPON, useFirstSongFree } from "../../lib/useFirstSongFree"
 
 export function PriceCall({
@@ -58,7 +59,15 @@ export function LandingFaq({ occasion }: { occasion: Occasion }) {
       </h2>
       <div className="mt-8 divide-y divide-[#F1E4DE] border-y border-[#F1E4DE]">
         {occasion.faq.slice(0, 3).map((f) => (
-          <details key={f.q} className="group">
+          <details
+            key={f.q}
+            onToggle={(e) => {
+              if (!e.currentTarget.open) return
+              trackUx("duvida_aberta")
+              tagUx("duvida", "landing")
+            }}
+            className="group"
+          >
             <summary
               className={`flex cursor-pointer list-none items-center justify-between gap-4 rounded-lg py-5 text-[1.08rem] font-semibold text-[#111827] [&::-webkit-details-marker]:hidden ${focusRing}`}
             >

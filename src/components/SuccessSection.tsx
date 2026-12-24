@@ -19,6 +19,7 @@ import { PriceCall } from "./landing/Closing"
 import { focusRing } from "./landing/CtaLink"
 import { useAuth } from "../contexts/AuthContext"
 import { apiFetch } from "../lib/api"
+import { trackUx } from "../lib/analytics"
 
 interface SuccessSectionProps {
   orderId: string
@@ -68,6 +69,7 @@ function SongFeedback({ orderId }: { orderId: string }) {
       })
       // fetch não rejeita em 4xx/5xx: sem isto o erro passava como sucesso.
       if (!res.ok) throw new Error(`HTTP ${res.status}`)
+      trackUx(value === "like" ? "feedback_gostei" : "feedback_nao_gostei")
       setSent(true)
       try {
         localStorage.setItem(storageKey, "1")
@@ -213,6 +215,10 @@ export default function SuccessSection({
     }
   }, [order?.status])
 
+  // Último status que veio do servidor: o `order` local também recebe status
+  // provisórios, que não podem virar evento.
+  const serverRef = React.useRef<{ orderId: string; status: Order["status"] } | null>(null)
+
   // Fetch order periodically when in paid or processing state
   useEffect(() => {
     let refusals = 0
@@ -222,6 +228,14 @@ export default function SuccessSection({
         const res = await apiFetch(`/api/orders/${orderId}`)
         if (res.ok) {
           const data: Order = await res.json()
+          // A primeira leitura só guarda o status: abrir música antiga não conta.
+          const prev = serverRef.current
+          serverRef.current = { orderId, status: data.status }
+          if (prev?.orderId === orderId && prev.status !== data.status) {
+            if (data.status === "completed") trackUx("musica_pronta", orderId)
+            else if (data.status === "failed") trackUx("geracao_falhou")
+            else if (data.status === "failed_safety") trackUx("letra_bloqueada")
+          }
           setOrder(data)
           setUnavailable(false)
         } else if (!order && [401, 403, 404].includes(res.status)) {
@@ -254,6 +268,13 @@ export default function SuccessSection({
       if (intervalId) clearInterval(intervalId)
     }
   }, [orderId, order?.status])
+
+  // A letra pode chegar depois do status `lyrics_review`.
+  useEffect(() => {
+    if (order?.status === "lyrics_review" && order.song_metadata?.lyrics) {
+      trackUx("letra_exibida", order.id)
+    }
+  }, [order?.status, order?.song_metadata?.lyrics])
 
   // After a successful payment we compose the lyrics draft (no audio yet).
   // Runs once when the order reaches the `paid` state.
@@ -302,10 +323,13 @@ export default function SuccessSection({
         )
         setIsGenerating(false)
       } else {
+        // 400 = outra requisição já está compondo, não é falha
+        if (res.status !== 400) trackUx("geracao_falhou")
         setErrorMessage("Erro ao compor a letra. Tente novamente.")
         setIsGenerating(false)
       }
     } catch {
+      trackUx("geracao_falhou")
       setErrorMessage("Erro de conexão ao compor a letra.")
       setIsGenerating(false)
     }
@@ -320,6 +344,10 @@ export default function SuccessSection({
     if (isGenerating) return
     setIsGenerating(true)
     setErrorMessage(null)
+
+    const statusBefore = serverRef.current?.status
+    const reviewedLyrics =
+      order?.status === "lyrics_review" ? order.song_metadata?.lyrics : undefined
 
     // Set status to processing locally for immediate loader response
     setOrder((prev) => (prev ? { ...prev, status: "processing" } : null))
@@ -350,6 +378,16 @@ export default function SuccessSection({
         if (refetch.ok) {
           const freshData = await refetch.json()
           setOrder(freshData)
+        }
+      } else {
+        // Se o polling já trouxe um status mais novo, não volta atrás.
+        if (serverRef.current && serverRef.current.status === statusBefore) {
+          serverRef.current = { orderId, status: "processing" }
+        }
+        if (reviewedLyrics) {
+          // comparação só no aparelho; a letra nunca é enviada
+          const clean = (text: string) => text.replace(/\r\n/g, "\n").trim()
+          trackUx(clean(editedLyrics) === clean(reviewedLyrics) ? "letra_aprovada" : "letra_ajustada")
         }
       }
     } catch {

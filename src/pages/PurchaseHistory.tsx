@@ -5,6 +5,7 @@ import { useAuth } from "../contexts/AuthContext"
 import MobileFrame from "../components/MobileFrame"
 import { focusRing } from "../components/landing/CtaLink"
 import ScreenHeader from "../components/ScreenHeader"
+import { trackUx } from "../lib/analytics"
 
 function paymentMethodLabel(paymentId: string | undefined, createdAt?: string): {
   label: string
@@ -152,7 +153,7 @@ export default function PurchaseHistory() {
               const action = statusAction(order.status, navigate)
               return (
                 <div key={order.id} className="rounded-[28px] bg-white p-5 ring-1 ring-black/5">
-                  <p className="font-display text-[1.15rem] font-bold leading-tight tracking-[-0.02em] text-[#111827]">
+                  <p data-clarity-mask="true" className="font-display text-[1.15rem] font-bold leading-tight tracking-[-0.02em] text-[#111827]">
                     {title}
                   </p>
                   <p className="mt-1 text-sm text-[#4B3B36]">
@@ -164,7 +165,10 @@ export default function PurchaseHistory() {
                       {status.text}
                     </span>
                     <button
-                      onClick={() => action.action(order.id)}
+                      onClick={() => {
+                        if (order.status === "pending_payment") trackUx("pagamento_retomado")
+                        action.action(order.id)
+                      }}
                       disabled={action.label === "Estornado"}
                       className={`ml-auto min-h-11 cursor-pointer rounded-full px-5 text-[15px] font-semibold transition-colors disabled:cursor-default disabled:opacity-50 ${focusRing} ${action.tone}`}
                     >
