@@ -51,12 +51,22 @@ interface Summary {
   byStage: Record<string, { cost: number; count: number }>
 }
 
+interface Origin {
+  source: string
+  campaign: string
+  accounts: number
+  orders: number
+  delivered: number
+  paid: number
+}
+
 export default function AdminCosts() {
   const navigate = useNavigate()
   const { user } = useAuth()
   const [rows, setRows] = useState<CostRow[]>([])
   const [summary, setSummary] = useState<Summary | null>(null)
   const [funnel, setFunnel] = useState<Funnel | null>(null)
+  const [origins, setOrigins] = useState<Origin[] | null>(null)
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [adminKey, setAdminKey] = useState(
@@ -102,6 +112,7 @@ export default function AdminCosts() {
       const data = await res.json()
       setSummary(data.summary)
       setFunnel(data.funnel || null)
+      setOrigins(data.origins || null)
       setRows(data.rows)
     } catch (e: any) {
       setError(e.message || "Erro ao carregar custos.")
@@ -303,6 +314,27 @@ export default function AdminCosts() {
                 </div>
               )}
             </>
+          )}
+
+          {origins && (
+            <div className="space-y-2">
+              <h2 className="text-xs font-bold text-gray-500 tracking-wider">
+                Origem das contas (todo o histórico)
+              </h2>
+              <div className="bg-white border border-gray-100 rounded-2xl divide-y divide-gray-50">
+                {origins.map((o) => (
+                  <div key={`${o.source}|${o.campaign}`} className="px-4 py-3 text-xs">
+                    <p className="font-bold text-gray-800 break-all">
+                      {o.source}
+                      {o.campaign && <span className="font-normal text-gray-500"> · {o.campaign}</span>}
+                    </p>
+                    <p className="text-gray-500 mt-0.5">
+                      Contas: {o.accounts} · pedidos: {o.orders} · entregues: {o.delivered} · pagos com Pix: {o.paid}
+                    </p>
+                  </div>
+                ))}
+              </div>
+            </div>
           )}
 
           {/* Filters */}

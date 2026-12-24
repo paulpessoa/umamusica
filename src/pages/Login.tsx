@@ -8,6 +8,7 @@ import { DISPLAY_FONT } from "../components/landing/LandingHeader";
 import { focusRing } from "../components/landing/CtaLink";
 import { useBackendReady } from "../components/BackendWakeup";
 import { REFERRAL_KEY } from "../lib/referral"
+import { readUtm } from "../lib/utm"
 import { waitForBackend } from "../lib/api";
 import { track } from "../lib/analytics";
 
@@ -188,7 +189,7 @@ export default function Login() {
       const res = await fetch(`${import.meta.env.VITE_API_URL || ""}/api/verify-otp`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email: activeEmail, code: activeCode, referralCode })
+        body: JSON.stringify({ email: activeEmail, code: activeCode, referralCode, ...readUtm() })
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || "Código inválido");
