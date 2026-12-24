@@ -18,7 +18,7 @@ Hashtags base (usar 5–8 por post): `#1Musica #UmAmigoUmaMusica #MusicaPersonal
 >
 > Você convida 1 amigo pro 1Música. Quando a primeira música paga dele ficar pronta, **vocês dois ganham uma música grátis** — com nome, história e o estilo que a pessoa ama.
 >
-> A sua sai por R$ 1,00 no Pix até 25/12. 💛
+> A sua sai por R$ 1,00 no Pix até 31/12. 💛
 >
 > 👉 Link na bio. Pega seu link de convite em "amigos" no menu.
 
@@ -124,7 +124,7 @@ Hashtags base (usar 5–8 por post): `#1Musica #UmAmigoUmaMusica #MusicaPersonal
 >
 > Dá uma música com o nome, as manias e as histórias da pessoa. Ninguém vai repetir esse presente.
 >
-> R$ 1,00 no Pix até 25/12. Faz até 24/12 que ainda dá tempo.
+> R$ 1,00 no Pix até 31/12. Faz até 24/12 que ainda dá tempo.
 
 **Carrossel sugerido:** "pro chefe" (sertanejo engraçado) · "pra tia do pavê" (forró) · "pro colega que só fala de café" (bossa nova) · "pro crush do RH" (pop romântico).
 

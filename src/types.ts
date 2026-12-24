@@ -58,7 +58,7 @@ export interface Order {
 // ─── Preço ───────────────────────────────────────────────────
 // Um lugar só para site e API. Fica neste arquivo porque o Render só republica
 // quando mudam server.ts, src/types.ts ou package*.json.
-export const PRICE_CHANGE_AT = "2026-12-26T00:00:00-03:00"
+export const PRICE_CHANGE_AT = "2027-01-01T00:00:00-03:00"
 export const PROMO_PRICE = 1
 export const REGULAR_PRICE = 9.9
 
