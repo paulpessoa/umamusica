@@ -19,7 +19,7 @@ export default function PromoBanner() {
 
   return (
     <p className="bg-[#111827] px-3 py-2 text-center text-[13px] leading-snug text-white">
-      <strong>{formatBRL(PROMO_PRICE)}</strong> até 25/12. Depois, {formatBRL(REGULAR_PRICE)}.{" "}
+      <strong>{formatBRL(PROMO_PRICE)}</strong> até 31/12. Depois, {formatBRL(REGULAR_PRICE)}.{" "}
       <span className="whitespace-nowrap font-semibold tabular-nums text-[#FF9B9E]">
         Faltam {days > 0 ? `${days}d ` : ""}{clock}
       </span>

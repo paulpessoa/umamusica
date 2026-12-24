@@ -33,7 +33,7 @@ export default function Terms() {
             <section>
               <h2>4. Compras e Reembolsos</h2>
               <p>
-                Cada criação personalizada custa R$ 1,00 até 25/12/2026 e R$ 9,90 a partir de 26/12/2026, e o pagamento é feito via Pix pelo Mercado Pago. Se a música não for gerada, você pode pedir o reembolso em até 7 dias após o pagamento, pelo e-mail contato@qisites.com.br. Depois de gerada, por ser um produto digital feito sob medida, não há reembolso, exceto em caso de falha técnica comprovada.
+                Cada criação personalizada custa R$ 1,00 até 31/12/2026, às 23:59:59 (horário de Brasília), e R$ 9,90 a partir de 01/01/2027, e o pagamento é feito via Pix pelo Mercado Pago. Se a música não for gerada, você pode pedir o reembolso em até 7 dias após o pagamento, pelo e-mail contato@qisites.com.br. Depois de gerada, por ser um produto digital feito sob medida, não há reembolso, exceto em caso de falha técnica comprovada.
               </p>
             </section>
 

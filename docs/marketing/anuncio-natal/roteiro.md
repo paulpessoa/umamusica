@@ -15,7 +15,7 @@ Uma música, um presente. Uma música, um sonho.
 
 Conte no chat uma história da sua família: a mania da vó, o conselho do pai, a piada que só vocês entendem. Você faz o Pix, revisa a letra e a nossa IA cria a música. Ela chega no seu e-mail em minutos depois que você aprova a letra, pronta para mandar no grupo da família.
 
-Custa R$ 1,00 no Pix até 25/12. E quando um amigo criar a conta pelo seu link e comprar a primeira música dele, vocês dois ganham mais 1. Até 3 amigos por mês, e as músicas grátis têm limite diário.
+Custa R$ 1,00 no Pix até 31/12. E quando um amigo criar a conta pelo seu link e comprar a primeira música dele, vocês dois ganham mais 1. Até 3 amigos por mês, e as músicas grátis têm limite diário.
 
 Toque em Saiba mais e crie a sua.
 
