@@ -3,6 +3,7 @@ import React from "react"
 import { Link } from "react-router-dom"
 import { useAuth } from "../../contexts/AuthContext"
 import { track } from "../../lib/analytics"
+import { useFirstSongFree } from "../../lib/useFirstSongFree"
 
 export const focusRing =
   "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF5A5F] focus-visible:ring-offset-2"
@@ -28,7 +29,14 @@ export default function CtaLink({
   short?: boolean
 }) {
   const { user } = useAuth()
-  const label = user ? "Continuar criação" : short ? "Criar música" : `Criar música por ${formatBRL(priceAt())}`
+  const firstFree = useFirstSongFree()
+  const label = user
+    ? "Continuar criação"
+    : short
+      ? "Criar música"
+      : firstFree
+        ? "Criar primeira música grátis"
+        : `Criar música por ${formatBRL(priceAt())}`
   return (
     <Link
       to={user ? "/chat" : "/login"}

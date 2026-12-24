@@ -4,6 +4,7 @@ import { Plus } from "lucide-react"
 import type { Occasion } from "../../data/occasions"
 import CtaLink, { focusRing } from "./CtaLink"
 import { BrandMark } from "./LandingHeader"
+import { FIRST_SONG_COUPON, useFirstSongFree } from "../../lib/useFirstSongFree"
 
 export function PriceCall({
   occasion,
@@ -12,6 +13,7 @@ export function PriceCall({
   occasion: Pick<Occasion, "hero">
   note?: string
 }) {
+  const firstFree = useFirstSongFree()
   return (
     <section aria-labelledby="preco" className="px-3 sm:px-5 lg:px-8">
       <div className="relative mx-auto max-w-6xl overflow-hidden rounded-[36px] bg-[#FF5A5F] px-7 py-14 text-white lg:px-16 lg:py-20">
@@ -29,6 +31,11 @@ export function PriceCall({
             <span data-price className="block text-[4.6rem] sm:text-[6rem] lg:text-[8.5rem]">{formatBRL(priceAt())}</span>
             <span className="mt-3 block text-[1.5rem] tracking-[-0.03em] lg:text-[2rem]">por música, via Pix</span>
           </h2>
+          {firstFree && (
+            <p className="mt-4 text-[1.15rem] font-semibold lg:text-[1.35rem]">
+              A primeira é grátis com o cupom <span className="whitespace-nowrap">{FIRST_SONG_COUPON}</span>.
+            </p>
+          )}
           <p className="mt-4 text-[1.05rem] text-white/90 lg:text-[1.2rem]">{note}</p>
           <div className="mt-9 flex flex-wrap items-center gap-x-5 gap-y-3">
             <CtaLink variant="light" />
