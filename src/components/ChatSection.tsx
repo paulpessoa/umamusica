@@ -4,6 +4,7 @@ import { motion } from "motion/react"
 import { ChatMessage } from "../types"
 import { useAuth } from "../contexts/AuthContext"
 import { apiFetch } from "../lib/api"
+import { focusRing } from "./landing/CtaLink"
 
 interface ChatSectionProps {
   // email é mantido para compatibilidade; o backend agora usa o e-mail do token.
@@ -314,7 +315,7 @@ export default function ChatSection({
   return (
     <div
       id="chat-container"
-      className="flex-1 flex flex-col min-h-0 relative bg-white"
+      className="flex-1 flex flex-col min-h-0 relative bg-[#FBF1EA]"
     >
       <motion.div
         initial={{ opacity: 0, y: 10 }}
@@ -323,7 +324,7 @@ export default function ChatSection({
       >
             {/* Chat Messages */}
             {/* data-clarity-mask: a conversa é pessoal e não vai para as gravações */}
-            <div data-clarity-mask="true" className="flex-1 overflow-y-auto px-4 py-4 space-y-4 scrollbar-thin scrollbar-thumb-gray-200 bg-white">
+            <div data-clarity-mask="true" className="flex-1 overflow-y-auto px-4 py-3 space-y-3 scrollbar-thin scrollbar-thumb-gray-200">
               {messages.map((msg: ChatMessage, index: number) => (
                 <motion.div
                   key={index}
@@ -333,14 +334,14 @@ export default function ChatSection({
                   className={`flex flex-col ${msg.sender === "user" ? "items-end" : "items-start"}`}
                 >
                   <div
-                    className={`max-w-[85%] rounded-2xl px-4 py-3 text-sm leading-relaxed shadow-sm ${
+                    className={`max-w-[85%] rounded-[22px] px-4 py-3 text-[15px] leading-snug ${
                       msg.sender === "user"
-                        ? "bg-[#FF5A5F] text-white rounded-br-none"
-                        : "bg-gray-50 text-gray-800 rounded-bl-none border border-gray-100"
+                        ? "bg-[#111827] text-white rounded-br-md"
+                        : "bg-white text-[#111827] rounded-bl-md ring-1 ring-black/5"
                     }`}
                   >
                     <p className="whitespace-pre-line">{msg.text}</p>
-                    <span className="block text-[10px] opacity-60 text-right mt-1.5 font-mono">
+                    <span className={`mt-1 block text-right text-[13px] leading-none tabular-nums ${msg.sender === "user" ? "text-white/70" : "text-[#4B3B36]/70"}`}>
                       {msg.timestamp}
                     </span>
                   </div>
@@ -349,13 +350,13 @@ export default function ChatSection({
                     msg.options &&
                     msg.options.length > 0 &&
                     index === messages.length - 1 && (
-                      <div className="flex flex-wrap gap-2 mt-2 max-w-[90%]">
+                      <div className="flex flex-wrap gap-1.5 mt-2">
                         {msg.options.map((opt, oi) => (
                           <button
                             key={oi}
                             onClick={() => handleSendMessage(opt)}
                             disabled={isTyping || isRecording}
-                            className="text-xs bg-white border border-[#FF5A5F]/30 text-[#FF5A5F] font-semibold px-3 py-1.5 rounded-full hover:bg-[#FFF0F0] active:scale-95 transition-all cursor-pointer disabled:opacity-50"
+                            className={`rounded-full bg-white px-3 py-1.5 text-left text-[13px] font-semibold text-[#111827] ring-1 ring-black/10 transition-[box-shadow,transform] hover:ring-[#FF5A5F] active:scale-95 cursor-pointer disabled:opacity-50 ${focusRing}`}
                           >
                             {opt}
                           </button>
@@ -367,7 +368,7 @@ export default function ChatSection({
 
               {isTyping && (
                 <div className="flex justify-start">
-                  <div className="bg-gray-50 text-gray-400 rounded-2xl rounded-bl-none px-4 py-3 flex items-center gap-1.5 border border-gray-100">
+                  <div className="bg-white rounded-[22px] rounded-bl-md px-4 py-3 flex items-center gap-1.5 ring-1 ring-black/5">
                     <span
                       className="w-2 h-2 bg-[#FF5A5F] rounded-full animate-bounce"
                       style={{ animationDelay: "0ms" }}
@@ -387,13 +388,13 @@ export default function ChatSection({
             </div>
 
             {/* Bottom Controls */}
-            <div className="p-4 bg-white border-t border-gray-100 space-y-3">
+            <div className="p-3 bg-white border-t border-black/5 space-y-2.5">
               {isReadyToCompose && (
                 <motion.button
                   initial={{ scale: 0.9, opacity: 0 }}
                   animate={{ scale: 1, opacity: 1 }}
                   onClick={triggerCompose}
-                  className="w-full bg-[#FF5A5F] hover:bg-[#e04f53] text-white font-bold py-3 px-4 rounded-xl shadow-md shadow-[#FF5A5F]/15 flex items-center justify-center gap-2 text-sm tracking-wide transition-all cursor-pointer"
+                  className={`w-full h-12 rounded-full bg-[#FF5A5F] px-4 text-base font-semibold text-white shadow-[0_14px_30px_-14px_rgba(255,90,95,0.8)] transition-colors hover:bg-[#e94b50] flex items-center justify-center gap-2 cursor-pointer ${focusRing}`}
                 >
                   Concluir e Compor Música
                 </motion.button>
@@ -416,7 +417,7 @@ export default function ChatSection({
                         : "Digite sua mensagem..."
                   }
                   disabled={isTyping || isRecording || rateLimited}
-                  className="flex-1 bg-gray-50 border border-gray-200 rounded-xl px-4 py-3 text-sm text-gray-800 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-[#FF5A5F]/15 disabled:opacity-55"
+                  className="flex-1 min-w-0 h-12 rounded-full bg-white border border-black/15 px-5 text-base text-[#111827] placeholder-gray-500 focus:outline-none focus:border-transparent focus:ring-2 focus:ring-[#FF5A5F] disabled:opacity-55"
                 />
 
                 <button
@@ -428,12 +429,12 @@ export default function ChatSection({
                         : toggleRecord()
                   }
                   disabled={isTyping || isProcessingAudio || rateLimited}
-                  className={`p-3 rounded-xl transition-all shadow-sm flex items-center justify-center cursor-pointer shrink-0 ${
+                  className={`h-12 w-12 rounded-full transition-all flex items-center justify-center cursor-pointer shrink-0 disabled:opacity-55 ${focusRing} ${
                     isRecording
                       ? "bg-red-500 text-white animate-pulse scale-110"
                       : inputValue.trim()
-                        ? "bg-[#FF5A5F] hover:bg-[#e04f53] text-white"
-                        : "bg-gray-50 hover:bg-gray-100 text-gray-500 border border-gray-200"
+                        ? "bg-[#FF5A5F] hover:bg-[#e94b50] text-white"
+                        : "bg-[#111827] hover:bg-black text-white"
                   }`}
                   title={
                     isRecording
