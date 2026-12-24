@@ -44,7 +44,7 @@ function fakeDb(tables: Record<string, Row[]>, broken: Set<string>) {
 
 let orders: Row[], rows: Row[], mp: Record<string, Row>
 let composed: string[], alerts: { title: string; lines: string[] }[]
-let calls: { url: string; init: any }[], broken: Set<string>, refundStatus: number
+let calls: { url: string; init: any }[], broken: Set<string>, refundStatus: number, refundBody: Row
 let pay: ReturnType<typeof createPayments>
 
 const at = (hours: number) => new Date(Date.parse(PRICE_CHANGE_AT) + hours * 3600_000).toISOString()
@@ -67,6 +67,7 @@ beforeEach(() => {
   calls = []
   broken = new Set()
   refundStatus = 201
+  refundBody = { status: "approved" }
   pay = createPayments({
     db: fakeDb({ orders, payments: rows }, broken),
     mpToken: () => "token-de-teste",
@@ -74,7 +75,7 @@ beforeEach(() => {
     alertAdmin: async (title, lines) => void alerts.push({ title, lines }),
     fetch: (async (url: string, init: any) => {
       calls.push({ url, init })
-      if (url.endsWith("/refunds")) return new Response("{}", { status: refundStatus })
+      if (url.endsWith("/refunds")) return Response.json(refundBody, { status: refundStatus })
       const found = mp[url.split("/").pop()!.split("?")[0]]
       return found ? Response.json(found) : new Response("", { status: 404 })
     }) as any
@@ -210,9 +211,33 @@ test("estorno recusado avisa o admin e a venda continua contando", async () => {
   await pay.recordPix("111", "o1", REGULAR_PRICE)
   rows[0].status = "approved"
   refundStatus = 400
+  refundBody = { message: "erro" }
   assert.equal(await pay.refund("111", "o1"), false)
   assert.equal(rows[0].status, "approved")
   assert.equal(alerts.length, 1)
+})
+
+for (const status of ["rejected", "cancelled"]) {
+  test(`estorno respondido como ${status} avisa o admin`, async () => {
+    await pay.recordPix("111", "o1", REGULAR_PRICE)
+    rows[0].status = "approved"
+    refundBody = { status }
+    assert.equal(await pay.refund("111", "o1"), false)
+    assert.equal(rows[0].status, "approved")
+    assert.equal(alerts.length, 1)
+  })
+}
+
+test("estorno em análise não avisa e só sai da receita quando confirmado", async () => {
+  await pay.recordPix("111", "o1", REGULAR_PRICE)
+  rows[0].status = "approved"
+  refundBody = { status: "in_process" }
+  assert.equal(await pay.refund("111", "o1"), true)
+  assert.equal(rows[0].status, "approved")
+  assert.equal(alerts.length, 0)
+  mpPix("111", REGULAR_PRICE, { status: "refunded" })
+  await pay.settle("111", "[t]")
+  assert.equal(rows[0].status, "refunded")
 })
 
 test("estorno feito no painel do Mercado Pago tira a venda da receita", async () => {

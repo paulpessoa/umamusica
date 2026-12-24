@@ -180,13 +180,21 @@ export function createPayments(deps: PaymentsDeps) {
           },
           body: JSON.stringify({})
         })
-        if (res.ok) {
-          await markRefunded(paymentId)
-          console.log(`[Refund] MercadoPago refund successful for payment ${paymentId}`)
+        const body = await res.text()
+        let status: string | undefined
+        try {
+          status = JSON.parse(body)?.status
+        } catch {
+          // resposta sem JSON: vale o código HTTP
+        }
+        if (res.ok && status !== "rejected" && status !== "cancelled") {
+          // Em análise, a venda só sai da receita quando o webhook confirmar.
+          if (status !== "in_process" && status !== "authorized") await markRefunded(paymentId)
+          console.log(`[Refund] MercadoPago refund ${status || "ok"} for payment ${paymentId}`)
           return true
         }
-        reason = `resposta ${res.status}`
-        console.error("[Refund] MercadoPago refund failed:", await res.text())
+        reason = status ? `estorno ${status}` : `resposta ${res.status}`
+        console.error("[Refund] MercadoPago refund failed:", body)
       } catch (e: any) {
         reason = "sem conexão com o Mercado Pago"
         console.error("[Refund] Connection error trying to refund:", e?.message || e)
