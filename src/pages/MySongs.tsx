@@ -10,6 +10,7 @@ import VinylDisc from "../components/VinylDisc"
 import { focusRing } from "../components/landing/CtaLink"
 import ScreenHeader from "../components/ScreenHeader"
 import { trackUx } from "../lib/analytics"
+import { songSrc } from "../lib/api"
 
 export default function MySongs() {
   const { user } = useAuth()
@@ -57,7 +58,7 @@ export default function MySongs() {
       orderId: order.id,
       title: order.song_metadata?.title || "Música Personalizada",
       artistName: order.song_metadata?.artistName || "1Música",
-      src: `${import.meta.env.VITE_API_URL || ""}/api/orders/${order.id}/download`,
+      src: songSrc(order.id, order.audioUrl),
       metadata: order.song_metadata
     })
   }

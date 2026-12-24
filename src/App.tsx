@@ -154,7 +154,6 @@ function SuccessRoute() {
   return (
     <SuccessSection
       orderId={id}
-      isSharedView={!user}
       onRestart={() => navigate("/")}
     />
   )

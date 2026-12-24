@@ -1,4 +1,5 @@
 // Server main entrypoint for 1Música platform
+import { audioPath, canDownload, ownsOrder, songView } from "./access"
 import { createPayments, isRealMercadoPagoPayment } from "./payments"
 import { blockedSignupReason, canonicalEmail, gmailLookupPattern } from "./email-guard"
 import {
@@ -217,13 +218,7 @@ async function loadOwnedOrder(
     return null
   }
 
-  const isOwner =
-    ((order as any).user_id &&
-      verified.userId &&
-      (order as any).user_id === verified.userId) ||
-    (order as any).email === verified.email.toLowerCase().trim()
-
-  if (!isOwner) {
+  if (!ownsOrder(order as any, verified)) {
     res.status(403).json({ error: "Acesso proibido" })
     return null
   }
@@ -712,6 +707,9 @@ const supabase = createClient(
   process.env.SUPABASE_URL || "",
   process.env.SUPABASE_SERVICE_ROLE_KEY || ""
 )
+
+// Assina o link de áudio das músicas restritas (access.ts)
+const LINK_SECRET = process.env.SUPABASE_SERVICE_ROLE_KEY || ""
 
 // Returns the authenticated user (email + id) or null WITHOUT writing a
 // response. Routes decide what to do when auth is missing (e.g. allow
@@ -1827,7 +1825,7 @@ app.get("/api/users/me", async (req, res) => {
     const { data: orders } = await supabase
       .from("orders")
       .select(
-        "id, song_metadata, audio_storage_path, status, created_at, user_id, chat_transcript"
+        "id, song_metadata, audio_storage_path, status, plan, created_at, updated_at, user_id, chat_transcript"
       )
       .in("status", [
         "completed",
@@ -1855,7 +1853,17 @@ app.get("/api/users/me", async (req, res) => {
       referralStatus: u.referral_status
     }))
 
-    res.json({ user, orders: orders || [], referredUsers: maskedReferred })
+    // O caminho do arquivo no storage nunca sai do servidor.
+    const visibleOrders = (orders || []).map(({ audio_storage_path, plan, updated_at, ...order }: any) =>
+      order.status === "completed"
+        ? {
+            ...order,
+            ...songView({ ...order, audio_storage_path, plan, updated_at }, true, LINK_SECRET)
+          }
+        : { ...order, hasAudio: !!audio_storage_path }
+    )
+
+    res.json({ user, orders: visibleOrders, referredUsers: maskedReferred })
   } catch (error: any) {
     res.status(500).json({ error: "Erro ao buscar usuário" })
   }
@@ -2522,7 +2530,7 @@ app.get("/api/orders/:id", async (req, res) => {
     const { data: order, error } = await supabase
       .from("orders")
       .select(
-        "id, email, user_id, status, song_metadata, audio_storage_path, payment_id, payment_qr, payment_copia_e_cola, payment_expires_at, created_at"
+        "id, email, user_id, status, plan, song_metadata, audio_storage_path, payment_id, payment_qr, payment_copia_e_cola, payment_expires_at, created_at, updated_at"
       )
       .eq("id", req.params.id)
       .single()
@@ -2531,17 +2539,18 @@ app.get("/api/orders/:id", async (req, res) => {
       return res.status(404).json({ error: "Pedido não encontrado" })
     }
 
-    // Completed songs are publicly viewable so shared links work for
-    // anyone (no login required). Sensitive fields (email, payment data,
-    // storage path) are omitted so nothing private is ever exposed.
+    const isOwner = ownsOrder(order, verified)
+
+    // Música pronta: access.ts decide quem abre e o que vai na resposta. Nunca
+    // saem e-mail, dados de pagamento nem o caminho do arquivo.
     if (order.status === "completed") {
-      return res.json({
-        id: order.id,
-        status: order.status,
-        song_metadata: order.song_metadata,
-        hasAudio: !!order.audio_storage_path,
-        created_at: order.created_at
-      })
+      const view = songView(order, isOwner, LINK_SECRET)
+      if (!view) {
+        return res
+          .status(verified ? 403 : 401)
+          .json({ error: "Só quem criou esta música pode abrir." })
+      }
+      return res.json(view)
     }
 
     if (!verified) {
@@ -2549,11 +2558,6 @@ app.get("/api/orders/:id", async (req, res) => {
         .status(401)
         .json({ error: "Token de sessão ausente ou inválido" })
     }
-
-    // Verify ownership by user_id (preferred) or email (legacy fallback)
-    const isOwner =
-      (order.user_id && verified.userId && order.user_id === verified.userId) ||
-      order.email === verified.email.toLowerCase().trim()
 
     if (!isOwner) {
       return res.status(403).json({ error: "Acesso proibido" })
@@ -2571,8 +2575,8 @@ app.get("/api/orders/:id", async (req, res) => {
     }
 
     // Never expose the internal storage path to the client.
-    const { audio_storage_path, ...safeOrder } = order
-    res.json({ ...safeOrder, hasAudio: !!audio_storage_path })
+    const { audio_storage_path, plan, updated_at, ...safeOrder } = order
+    res.json({ ...safeOrder, hasAudio: !!audio_storage_path, isOwner: true })
   } catch (error: any) {
     res.status(500).json({ error: "Erro ao buscar pedido" })
   }
@@ -3577,7 +3581,7 @@ app.post("/api/orders/:id/generate", async (req, res) => {
 
     // Check current status before starting generation
     if (order.status === "completed") {
-      return res.json(order)
+      return res.json(songView(order, true, LINK_SECRET))
     }
     if (order.status === "processing") {
       return res
@@ -3682,13 +3686,14 @@ app.post("/api/orders/:id/generate", async (req, res) => {
     }
 
     // Save metadata and path, set status to completed
+    const deliveredAt = new Date().toISOString()
     await supabase
       .from("orders")
       .update({
         song_metadata: songMetadata,
         audio_storage_path: audioStoragePath,
         status: "completed",
-        updated_at: new Date().toISOString()
+        updated_at: deliveredAt
       })
       .eq("id", order.id)
 
@@ -3721,7 +3726,7 @@ app.post("/api/orders/:id/generate", async (req, res) => {
         style: songMetadata.style,
         artistName: songMetadata.artistName,
         listenUrl: `${frontendUrl}/musica/${order.id}`,
-        downloadUrl: `${apiUrl}/api/orders/${order.id}/download`
+        downloadUrl: `${apiUrl}${audioPath({ ...order, updated_at: deliveredAt }, LINK_SECRET)}`
       })
     })
 
@@ -3845,7 +3850,7 @@ app.get("/api/orders/:id/download", async (req, res) => {
 
     const { data: order, error: orderErr } = await supabase
       .from("orders")
-      .select("audio_storage_path, song_metadata, status, email, user_id")
+      .select("id, audio_storage_path, song_metadata, status, plan, email, user_id, created_at, updated_at")
       .eq("id", req.params.id)
       .single()
 
@@ -3853,25 +3858,22 @@ app.get("/api/orders/:id/download", async (req, res) => {
       return res.status(404).json({ error: "Música não encontrada" })
     }
 
-    // Completed songs are publicly shareable — anyone with the link can
-    // listen/download without logging in. We only verify ownership for
-    // songs that are still being created.
-    if (order.status !== "completed") {
-      if (!verified) {
+    const isOwner = ownsOrder(order, verified)
+    if (order.status === "completed") {
+      const access = canDownload(order, isOwner, req.query, LINK_SECRET)
+      if (access === "expired") {
+        return res.status(410).json({ error: "O prazo para ouvir e baixar esta música terminou." })
+      }
+      if (access === "private") {
         return res
-          .status(401)
-          .json({ error: "Token de sessão ausente ou inválido" })
+          .status(verified ? 403 : 401)
+          .json({ error: "Só quem criou esta música pode ouvir." })
       }
-
-      const isOwner =
-        (order.user_id &&
-          verified.userId &&
-          order.user_id === verified.userId) ||
-        order.email === verified.email.toLowerCase().trim()
-
-      if (!isOwner) {
-        return res.status(403).json({ error: "Acesso proibido" })
-      }
+    } else if (!isOwner) {
+      // Ainda em criação: só o dono
+      return res
+        .status(verified ? 403 : 401)
+        .json({ error: verified ? "Acesso proibido" : "Token de sessão ausente ou inválido" })
     }
 
     if (!order.audio_storage_path) {

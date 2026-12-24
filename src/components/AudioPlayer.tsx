@@ -4,7 +4,7 @@ import { motion } from "motion/react";
 import { SongMetadata } from "../types";
 import { useAuth } from "../contexts/AuthContext";
 import { usePlayer, PlayerTrack } from "../contexts/PlayerContext";
-import { apiFetch } from "../lib/api";
+import { apiFetch, songSrc } from "../lib/api";
 import { parseLyrics } from "../lib/lyrics";
 import { trackUx } from "../lib/analytics";
 import DeleteMusicModal from "./DeleteMusicModal";
@@ -23,6 +23,9 @@ interface AudioPlayerProps {
   orderId: string;
   metadata: SongMetadata;
   hasAudio: boolean;
+  audioUrl?: string | null;
+  canShare?: boolean;
+  isOwner?: boolean;
   onDeleted?: () => void;
 }
 
@@ -30,6 +33,9 @@ export default function AudioPlayer({
   orderId,
   metadata,
   hasAudio,
+  audioUrl,
+  canShare = true,
+  isOwner = false,
   onDeleted,
 }: AudioPlayerProps) {
   const { user } = useAuth();
@@ -45,7 +51,7 @@ export default function AudioPlayer({
   const duration = active ? player.duration : 0;
   const currentTime = active ? player.currentTime : 0;
 
-  const downloadUrl = `${import.meta.env.VITE_API_URL || ""}/api/orders/${orderId}/download`;
+  const downloadUrl = songSrc(orderId, audioUrl);
 
   const handleDownload = async () => {
     try {
@@ -272,22 +278,26 @@ export default function AudioPlayer({
             </div>
 
             <div className="mt-5 flex flex-wrap gap-2.5">
-              <a href={whatsappUrl} onClick={() => trackUx("whatsapp_clicado")} target="_blank" rel="noopener noreferrer" className={actionClass}>
-                <Share2 className="h-4 w-4" aria-hidden="true" />
-                Enviar no WhatsApp
-              </a>
-              <button
-                type="button"
-                onClick={() => {
-                  trackUx("qr_musica_aberto")
-                  setShowQr(true)
-                }}
-                disabled={!hasAudio}
-                className={`${actionClass} disabled:opacity-50`}
-              >
-                <QrCode className="h-4 w-4" aria-hidden="true" />
-                QR Code
-              </button>
+              {canShare && (
+                <>
+                  <a href={whatsappUrl} onClick={() => trackUx("whatsapp_clicado")} target="_blank" rel="noopener noreferrer" className={actionClass}>
+                    <Share2 className="h-4 w-4" aria-hidden="true" />
+                    Enviar no WhatsApp
+                  </a>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      trackUx("qr_musica_aberto")
+                      setShowQr(true)
+                    }}
+                    disabled={!hasAudio}
+                    className={`${actionClass} disabled:opacity-50`}
+                  >
+                    <QrCode className="h-4 w-4" aria-hidden="true" />
+                    QR Code
+                  </button>
+                </>
+              )}
               <button type="button" onClick={handleDownload} disabled={!hasAudio} className={`${actionClass} disabled:opacity-50`}>
                 <Download className="h-4 w-4" aria-hidden="true" />
                 Baixar
@@ -312,7 +322,7 @@ export default function AudioPlayer({
               </div>
             ))}
           </dl>
-          {user && (
+          {isOwner && (
             <button
               type="button"
               onClick={() => setIsDeleteModalOpen(true)}
