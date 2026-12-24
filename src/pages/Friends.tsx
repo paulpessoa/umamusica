@@ -1,9 +1,11 @@
 import React, { useEffect, useState } from "react"
-import { ArrowLeft, Copy, Check, Gift, Music, Users } from "lucide-react"
+import { Copy, Check } from "lucide-react"
 import { useNavigate } from "react-router-dom"
 import { useAuth } from "../contexts/AuthContext"
 import MobileFrame from "../components/MobileFrame"
 import VideoReaction from "../components/VideoReaction"
+import { focusRing } from "../components/landing/CtaLink"
+import ScreenHeader from "../components/ScreenHeader"
 
 const REFERRAL_LABELS: Record<string, string> = {
   pending: "aguardando a primeira música paga",
@@ -49,113 +51,60 @@ export default function Friends() {
 
   return (
     <MobileFrame>
-      <div className="flex flex-col h-full bg-white overflow-y-auto">
-        <div className="flex items-center p-4 border-b border-gray-100 bg-white sticky top-0 z-10">
-          <button
-            onClick={() => navigate("/menu")}
-            className="p-2 -ml-2 rounded-full hover:bg-gray-50 transition-colors"
-          >
-            <ArrowLeft className="w-5 h-5 text-gray-700" />
-          </button>
-          <h1 className="text-lg font-bold text-gray-900 ml-2">
-            Amigos e Indicações
-          </h1>
-        </div>
+      <div className="flex h-full flex-col overflow-y-auto bg-[#FBF1EA]">
+        <ScreenHeader title="Amigos e Indicações" onBack={() => navigate("/menu")} />
 
-        <div className="p-6 space-y-6">
-          <div className="bg-gradient-to-br from-[#FFF0F0] to-white border border-[#FF5A5F]/20 rounded-2xl p-5 shadow-sm space-y-4">
-            <div className="flex items-center gap-3">
-              <div className="w-10 h-10 bg-[#FF5A5F]/10 rounded-xl flex items-center justify-center text-[#FF5A5F]">
-                <Gift className="w-5 h-5" />
-              </div>
-              <div>
-                <p className="text-sm font-bold text-gray-900">
-                  Ganhe músicas grátis
-                </p>
-                <p className="text-xs text-gray-500">
-                  Você e seu amigo ganham 1 música cada na primeira compra
-                </p>
-              </div>
-            </div>
-
-            <p className="text-xs text-gray-600 leading-relaxed">
+        <div className="space-y-4 px-5 pb-8 pt-2">
+          <section className="rounded-[28px] bg-white p-5 ring-1 ring-black/5">
+            <h2 className="font-display text-[1.5rem] font-bold leading-tight tracking-[-0.04em] text-[#111827]">
+              Ganhe músicas grátis
+            </h2>
+            <p className="mt-2 text-[15px] leading-relaxed text-[#4B3B36]">
               Quando o seu amigo criar a conta pelo seu link e a primeira música
               paga dele ficar pronta,{" "}
-              <strong>você e ele ganham 1 música grátis.</strong> Música com
+              <strong className="text-[#111827]">você e ele ganham 1 música grátis.</strong> Música com
               cupom ou grátis não conta. Até 3 amigos por mês.
             </p>
 
-            <div className="bg-white rounded-xl p-3 border border-gray-200 space-y-3">
-              <p className="text-[10px] font-bold text-gray-500 uppercase tracking-wider">
-                Seu link de convite
-              </p>
-              <div className="flex items-center justify-between gap-3 bg-gray-50 p-2 rounded-lg">
-                <div className="truncate flex-1">
-                  <p className="text-xs font-mono text-gray-500 truncate">
-                    {refLink}
-                  </p>
-                </div>
-                <button
-                  onClick={copyRefLink}
-                  className="w-10 h-10 shrink-0 bg-gray-50 rounded-lg flex items-center justify-center hover:bg-gray-100 transition-colors border border-gray-200"
-                >
-                  {copied ? (
-                    <Check className="w-5 h-5 text-emerald-500" />
-                  ) : (
-                    <Copy className="w-5 h-5 text-gray-600" />
-                  )}
-                </button>
-              </div>
-            </div>
-          </div>
+            <p className="mt-4 text-sm font-semibold text-[#111827]">Seu link de convite</p>
+            <p className="mt-1 break-all rounded-2xl bg-[#FBF1EA] px-4 py-3 text-sm text-[#4B3B36]">
+              {refLink}
+            </p>
+            <button
+              onClick={copyRefLink}
+              className={`mt-3 flex min-h-12 w-full cursor-pointer items-center justify-center gap-2 rounded-full bg-[#FF5A5F] px-6 text-base font-semibold text-white transition-colors hover:bg-[#e94b50] ${focusRing}`}
+            >
+              {copied ? <Check className="h-5 w-5" aria-hidden="true" /> : <Copy className="h-5 w-5" aria-hidden="true" />}
+              <span aria-live="polite">{copied ? "Link copiado" : "Copiar link"}</span>
+            </button>
+          </section>
 
           <VideoReaction />
 
-          <div className="space-y-3">
-            <div className="flex items-center gap-2">
-              <Users className="w-4 h-4 text-gray-400" />
-              <h2 className="text-xs font-bold text-gray-500 tracking-wider">
-                Amigos Cadastrados ({referredUsers.length})
-              </h2>
-            </div>
+          <section className="rounded-[28px] bg-white p-5 ring-1 ring-black/5">
+            <h2 className="text-base font-semibold text-[#111827]">
+              Amigos Cadastrados ({referredUsers.length})
+            </h2>
 
             {referredUsers.length === 0 ? (
-              <div className="bg-gray-50 rounded-2xl p-6 text-center border border-gray-100">
-                <Music className="w-8 h-8 text-gray-300 mx-auto mb-2" />
-                <p className="text-xs text-gray-400">
-                  Ninguém se cadastrou usando seu link ainda.
-                </p>
-                <p className="text-[10px] text-gray-400 mt-1">
-                  Compartilhe o link acima para começar a ganhar músicas grátis!
-                </p>
-              </div>
+              <p className="mt-2 text-[15px] leading-relaxed text-[#4B3B36]">
+                Ninguém se cadastrou usando seu link ainda. Compartilhe o link acima para começar a ganhar músicas grátis!
+              </p>
             ) : (
-              <div className="space-y-2">
+              <ul className="mt-2 divide-y divide-black/5">
                 {referredUsers.map((friend) => (
-                  <div
-                    key={friend.id}
-                    className="bg-white border border-gray-100 rounded-xl p-3 flex items-center justify-between"
-                  >
-                    <div className="flex items-center gap-3">
-                      <div className="w-8 h-8 bg-emerald-50 rounded-lg flex items-center justify-center text-emerald-500">
-                        <Users className="w-4 h-4" />
-                      </div>
-                      <div>
-                        <p className="text-xs font-medium text-gray-700">
-                          {friend.email}
-                        </p>
-                        <p className="text-[10px] text-gray-400">
-                          {new Date(friend.created_at).toLocaleDateString("pt-BR")}
-                          {REFERRAL_LABELS[friend.referralStatus] &&
-                            ` · ${REFERRAL_LABELS[friend.referralStatus]}`}
-                        </p>
-                      </div>
-                    </div>
-                  </div>
+                  <li key={friend.id} className="py-3">
+                    <p className="break-all text-[15px] font-semibold text-[#111827]">{friend.email}</p>
+                    <p className="mt-0.5 text-[13px] text-[#4B3B36]">
+                      {new Date(friend.created_at).toLocaleDateString("pt-BR")}
+                      {REFERRAL_LABELS[friend.referralStatus] &&
+                        ` · ${REFERRAL_LABELS[friend.referralStatus]}`}
+                    </p>
+                  </li>
                 ))}
-              </div>
+              </ul>
             )}
-          </div>
+          </section>
         </div>
       </div>
     </MobileFrame>
