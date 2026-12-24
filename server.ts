@@ -493,7 +493,12 @@ async function logCost(params: {
       provider: params.provider || null,
       input_tokens: params.inputTokens ?? null,
       output_tokens: params.outputTokens ?? null,
-      api_cost: params.apiCost ?? null,
+      // Sem valor fixo (música, transcrição), o custo sai dos tokens cobrados
+      api_cost:
+        params.apiCost ??
+        (params.inputTokens != null || params.outputTokens != null
+          ? tokensToBRL(params.provider, params.inputTokens, params.outputTokens, params.model)
+          : null),
       model: params.model || null,
       notes: params.notes || null,
       entry_mode: params.entryMode || null,
@@ -825,6 +830,15 @@ function normalizeGeminiModel(model: string): string {
   return DEPRECATED_GEMINI_MODELS[model] ?? model
 }
 
+// `outputTokens` é só o texto visível e alimenta o teto diário por pessoa.
+// `billedOutputTokens` inclui o raciocínio do modelo, cobrado como saída, e é o
+// que vai para cost_logs.
+interface TokenUsage {
+  inputTokens: number | null
+  outputTokens: number | null
+  billedOutputTokens: number | null
+}
+
 // ─── Groq call (OpenAI-compatible API) ───────────────────────
 async function callGroq(params: {
   model?: string
@@ -833,7 +847,7 @@ async function callGroq(params: {
   tools?: any
 }): Promise<{
   text: string
-  usage: { inputTokens: number | null; outputTokens: number | null }
+  usage: TokenUsage
   toolCalls?: any
   model: string
 }> {
@@ -896,7 +910,8 @@ async function callGroq(params: {
     toolCalls: data.choices?.[0]?.message?.tool_calls ?? null,
     usage: {
       inputTokens: data.usage?.prompt_tokens ?? null,
-      outputTokens: data.usage?.completion_tokens ?? null
+      outputTokens: data.usage?.completion_tokens ?? null,
+      billedOutputTokens: data.usage?.completion_tokens ?? null // já inclui o raciocínio
     },
     model
   }
@@ -920,13 +935,22 @@ async function callGemini(params: {
       ? { ...params.config, tools: params.tools }
       : params.config
   })
+  const meta = result.usageMetadata
+  const visible = meta?.candidatesTokenCount ?? null
+  // total - entrada = texto + raciocínio
+  const billed =
+    meta?.totalTokenCount != null
+      ? Math.max(visible ?? 0, meta.totalTokenCount - (meta.promptTokenCount ?? 0))
+      : visible
+  const usage: TokenUsage = {
+    inputTokens: meta?.promptTokenCount ?? null,
+    outputTokens: visible,
+    billedOutputTokens: billed
+  }
   return {
     text: result.text || "",
     functionCalls: (result as any).functionCalls ?? null,
-    usage: {
-      inputTokens: result.usageMetadata?.promptTokenCount ?? null,
-      outputTokens: result.usageMetadata?.candidatesTokenCount ?? null
-    },
+    usage,
     model: modelName
   }
 }
@@ -2027,6 +2051,15 @@ Instruções:
               config: { systemInstruction, temperature: 0.8 }
             })
             if (r2.text) aiText = r2.text
+            await logCost({
+              email: email || null,
+              stage: "chat",
+              provider: r2.provider,
+              inputTokens: r2.usage?.inputTokens ?? null,
+              outputTokens: r2.usage?.billedOutputTokens ?? null,
+              model: r2.model,
+              entryMode: "chat"
+            })
             turnCostBRL += tokensToBRL(
               r2.provider,
               r2.usage?.inputTokens,
@@ -2045,7 +2078,7 @@ Instruções:
       stage: "chat",
       provider: response.provider || "groq",
       inputTokens: response.usage?.inputTokens ?? null,
-      outputTokens: response.usage?.outputTokens ?? null,
+      outputTokens: response.usage?.billedOutputTokens ?? null,
       model: response.model || GROQ_CHAT_MODEL,
       entryMode: "chat"
     })
@@ -3183,7 +3216,7 @@ Mantenha os marcadores de seção ([Verso 1], [Refrão] etc.). Devolva APENAS o 
         notes: "revisao-da-letra",
         provider: r.provider,
         inputTokens: r.usage.inputTokens ?? null,
-        outputTokens: r.usage.outputTokens ?? null,
+        outputTokens: r.usage.billedOutputTokens ?? null,
         model: r.model
       })
       await addAICost(order.email, tokensToBRL(r.provider, r.usage.inputTokens, r.usage.outputTokens, r.model))
@@ -3322,7 +3355,7 @@ Responda só com o pedido.`],
         notes: "pedido-de-producao",
         provider: r.provider,
         inputTokens: r.usage.inputTokens ?? null,
-        outputTokens: r.usage.outputTokens ?? null,
+        outputTokens: r.usage.billedOutputTokens ?? null,
         model: r.model
       })
     }
@@ -3420,7 +3453,7 @@ Retorne APENAS um objeto JSON válido (sem markdown, sem texto extra) com EXATAM
       stage: "compose_lyrics",
       provider: modelResponse.provider || "groq",
       inputTokens: modelResponse.usage.inputTokens ?? null,
-      outputTokens: modelResponse.usage.outputTokens ?? null,
+      outputTokens: modelResponse.usage.billedOutputTokens ?? null,
       model: modelResponse.model || GROQ_CHAT_MODEL
     })
     // Contabiliza no acumulado diário (não bloqueia: usuário já pagou).
