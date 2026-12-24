@@ -1,8 +1,8 @@
 // Entrega da música pronta por e-mail, com o MP3 anexado quando cabe. A música já
 // está salva quando isto roda: nada aqui pode lançar erro nem mexer no pedido.
 
-/** Acima disto o e-mail leva só o link (a Brevo pede anexo menor que 4 MB). */
-export const MAX_ATTACHMENT_BYTES = 4_000_000
+/** Acima disto o e-mail leva só o link. Maior anexo já testado de ponta a ponta. */
+export const MAX_ATTACHMENT_BYTES = 4_500_000
 
 // Espera antes de cada nova tentativa, quando o erro é passageiro.
 const RETRY_DELAYS_MS = [5_000, 30_000]
