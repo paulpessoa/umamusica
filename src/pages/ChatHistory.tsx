@@ -101,6 +101,7 @@ export default function ChatHistory() {
                   className="flex items-center gap-2 rounded-[28px] bg-white py-2 pl-2 pr-3 ring-1 ring-black/5 transition-shadow hover:shadow-md"
                 >
                   <button
+                    data-clarity-mask="true"
                     onClick={() =>
                       navigate("/chat", {
                         state: { initialMessages: order.chat_transcript }

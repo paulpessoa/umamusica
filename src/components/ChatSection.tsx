@@ -5,6 +5,13 @@ import { ChatMessage } from "../types"
 import { useAuth } from "../contexts/AuthContext"
 import { apiFetch } from "../lib/api"
 import { focusRing } from "./landing/CtaLink"
+import { tagUx, trackUx, type Ocasiao } from "../lib/analytics"
+
+// Mesma ordem das opções fixas iniciais: o Clarity recebe só o slug.
+const OCASIOES_INICIAIS: Ocasiao[] = [
+  "namoro", "mae", "aniversario", "amizade", "pai", "formatura",
+  "outra", "outra", "outra", "outra", "outra"
+]
 
 interface ChatSectionProps {
   // email é mantido para compatibilidade; o backend agora usa o e-mail do token.
@@ -60,6 +67,9 @@ export default function ChatSection({
   const mediaRecorderRef = useRef<MediaRecorder | null>(null)
   const audioChunksRef = useRef<Blob[]>([])
   const messagesEndRef = useRef<HTMLDivElement>(null)
+  const storyStartedRef = useRef(
+    initialMessages?.some((m) => m.sender === "user") ?? false
+  )
 
   // Scroll to bottom on new messages
   useEffect(() => {
@@ -98,7 +108,10 @@ export default function ChatSection({
   }
 
   // ─── Send Text Message ──────────────────────────────────
-  const handleSendMessage = async (textToSend: string) => {
+  const handleSendMessage = async (
+    textToSend: string,
+    ocasiao: Ocasiao = "outra"
+  ) => {
     if (!textToSend.trim()) return
 
     const userMsg: ChatMessage = {
@@ -126,6 +139,11 @@ export default function ChatSection({
       if (response.ok) {
         if (data.sessionId) setSessionId(data.sessionId)
         const { cleanText, options } = parseAiResponse(data.text)
+        if (!storyStartedRef.current) {
+          storyStartedRef.current = true
+          trackUx("historia_iniciada")
+          tagUx("ocasiao", ocasiao)
+        }
         if (data.nameSaved && data.name) {
           updateUser({ name: data.name })
         }
@@ -145,6 +163,9 @@ export default function ChatSection({
         // Limite diário atingido: bloqueia os inputs e mostra aviso amigável.
         if (data.errorType === "RATE_LIMIT_DAILY") {
           setRateLimited(true)
+          trackUx("chat_limite")
+        } else {
+          trackUx("chat_falhou")
         }
         // Show specific rate limit or server error message directly in chat
         setMessages((prev: ChatMessage[]) => [
@@ -162,6 +183,7 @@ export default function ChatSection({
         ])
       }
     } catch {
+      trackUx("chat_falhou")
       setMessages((prev: ChatMessage[]) => [
         ...prev,
         {
@@ -205,6 +227,7 @@ export default function ChatSection({
       mediaRecorder.start()
       setIsRecording(true)
     } catch {
+      trackUx("audio_falhou")
       alert("Não foi possível acessar seu microfone. Verifique as permissões.")
     }
   }
@@ -232,7 +255,10 @@ export default function ChatSection({
       const reader = new FileReader()
       reader.readAsDataURL(audioBlob)
       reader.onloadend = async () => {
-        if (!reader.result) return
+        if (!reader.result) {
+          trackUx("audio_falhou")
+          return
+        }
         const base64data = (reader.result as string).split(",")[1]
 
         try {
@@ -249,6 +275,7 @@ export default function ChatSection({
 
           if (!response.ok && data.errorType === "RATE_LIMIT_DAILY") {
             setRateLimited(true)
+            trackUx("chat_limite")
             setMessages((prev) => [
               ...prev,
               {
@@ -261,8 +288,10 @@ export default function ChatSection({
               }
             ])
           } else if (transcript) {
+            trackUx("audio_enviado")
             await handleSendMessage(transcript)
           } else {
+            trackUx("audio_falhou")
             setMessages((prev) => [
               ...prev,
               {
@@ -276,6 +305,7 @@ export default function ChatSection({
             ])
           }
         } catch {
+          trackUx("audio_falhou")
           setMessages((prev) => [
             ...prev,
             {
@@ -293,6 +323,7 @@ export default function ChatSection({
         }
       }
     } catch {
+      trackUx("audio_falhou")
       setIsProcessingAudio(false)
       setIsTyping(false)
     }
@@ -311,6 +342,15 @@ export default function ChatSection({
     lastMsg.toLowerCase().includes("finalizar") ||
     lastMsg.toLowerCase().includes("compor") ||
     messages.filter((m) => m.sender === "user").length >= 3
+
+  // Conta uma vez, e só quando o botão aparece durante a conversa.
+  const composeUnlockedRef = useRef(isReadyToCompose)
+  useEffect(() => {
+    if (isReadyToCompose && !composeUnlockedRef.current) {
+      composeUnlockedRef.current = true
+      trackUx("compor_liberado")
+    }
+  }, [isReadyToCompose])
 
   return (
     <div
@@ -354,7 +394,14 @@ export default function ChatSection({
                         {msg.options.map((opt, oi) => (
                           <button
                             key={oi}
-                            onClick={() => handleSendMessage(opt)}
+                            onClick={() =>
+                              handleSendMessage(
+                                opt,
+                                index === 0 && !initialMessages?.length
+                                  ? OCASIOES_INICIAIS[oi]
+                                  : "outra"
+                              )
+                            }
                             disabled={isTyping || isRecording}
                             className={`rounded-full bg-white px-3 py-1.5 text-left text-[13px] font-semibold text-[#111827] ring-1 ring-black/10 transition-[box-shadow,transform] hover:ring-[#FF5A5F] active:scale-95 cursor-pointer disabled:opacity-50 ${focusRing}`}
                           >

@@ -191,7 +191,7 @@ export default function Menu() {
 
           <div className="pt-2 text-center">
             <p className="text-[13px] text-[#4B3B36]">usuário conectado</p>
-            <p className="truncate text-sm font-semibold text-[#111827]">{user.email}</p>
+            <p data-clarity-mask="true" className="truncate text-sm font-semibold text-[#111827]">{user.email}</p>
             <button
               onClick={handleDeleteAccount}
               className={`mt-3 inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-full px-5 text-sm font-semibold text-rose-700 transition-colors hover:bg-white ${focusRing}`}

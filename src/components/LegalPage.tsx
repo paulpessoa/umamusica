@@ -2,6 +2,7 @@ import React from "react"
 import { useNavigate } from "react-router-dom"
 import MobileFrame from "./MobileFrame"
 import ScreenHeader from "./ScreenHeader"
+import { trackUx } from "../lib/analytics"
 import { focusRing } from "./landing/CtaLink"
 
 export const SUPPORT_EMAIL = "contato@qisites.com.br"
@@ -13,6 +14,7 @@ export function SupportCard({ title, text }: { title: string; text: string }) {
       <p className="mt-1 text-[15px] leading-relaxed text-[#4B3B36]">{text}</p>
       <a
         href={`mailto:${SUPPORT_EMAIL}`}
+        onClick={() => trackUx("suporte_clicado")}
         className={`mt-3 inline-flex min-h-12 max-w-full items-center justify-center break-all rounded-full bg-[#111827] px-6 text-[15px] font-semibold text-white transition-colors hover:bg-black ${focusRing}`}
       >
         {SUPPORT_EMAIL}

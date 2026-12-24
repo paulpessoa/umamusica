@@ -11,7 +11,7 @@ export default function Hero({
   gift,
   account = false,
 }: {
-  occasion: Pick<Occasion, "h1" | "tagline" | "hero">
+  occasion: Pick<Occasion, "h1" | "tagline" | "hero" | "maskTagline">
   gift?: React.ReactNode
   /** mostra Menu e Sair para quem já entrou (usado na Home) */
   account?: boolean
@@ -71,7 +71,7 @@ export default function Hero({
           >
             {occasion.h1}
           </h1>
-          <p data-hero-rise className="mt-4 max-w-[34ch] text-balance text-[1.08rem] leading-snug text-[#4B3B36] lg:mt-6 lg:text-[1.3rem]">
+          <p data-hero-rise data-clarity-mask={occasion.maskTagline || undefined} className="mt-4 max-w-[34ch] text-balance text-[1.08rem] leading-snug text-[#4B3B36] lg:mt-6 lg:text-[1.3rem]">
             {occasion.tagline}
           </p>
           <div data-hero-rise className="mt-7 hidden flex-wrap items-center gap-x-5 gap-y-3 lg:flex">

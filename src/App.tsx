@@ -40,6 +40,7 @@ import RouteLoader from "./components/RouteLoader"
 import { LogoScreen } from "./components/AnimatedLogo"
 import { PlayerProvider } from "./contexts/PlayerContext"
 import { saveReferralFromUrl } from "./lib/referral"
+import { trackUx } from "./lib/analytics"
 
 function ChatRoute() {
   const { user } = useAuth()
@@ -70,6 +71,7 @@ function ChatRoute() {
       )
       if (response.ok) {
         const data = await response.json()
+        if (data.status === "paid") trackUx("musica_gratis_usada", data.orderId)
         navigate(`/checkout/${data.orderId}`, {
           state: {
             paymentQr: data.paymentQr,
@@ -79,10 +81,12 @@ function ChatRoute() {
         })
       } else {
         const data = await response.json().catch(() => ({}))
+        trackUx("pedido_falhou")
         alert(data.error || "Erro ao ir para o pagamento.")
       }
     } catch (e) {
       console.error(e)
+      trackUx("pedido_falhou")
       alert("Erro ao ir para o pagamento.")
     }
   }

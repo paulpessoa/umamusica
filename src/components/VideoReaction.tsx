@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from "react"
 import { apiFetch } from "../lib/api"
+import { trackUx } from "../lib/analytics"
 import { focusRing } from "./landing/CtaLink"
 
 const MAX_BYTES = 50 * 1024 * 1024
@@ -24,8 +25,15 @@ export default function VideoReaction() {
     setError("")
     setFile(null)
     if (!chosen) return
-    if (!TYPES.includes(chosen.type)) return setError("Envie um vídeo MP4, MOV ou WebM.")
-    if (chosen.size > MAX_BYTES) return setError("O vídeo precisa ter até 50 MB. Envie um trecho mais curto.")
+    const refused = !TYPES.includes(chosen.type)
+      ? "Envie um vídeo MP4, MOV ou WebM."
+      : chosen.size > MAX_BYTES
+        ? "O vídeo precisa ter até 50 MB. Envie um trecho mais curto."
+        : ""
+    if (refused) {
+      trackUx("video_falhou")
+      return setError(refused)
+    }
     setFile(chosen)
   }
 
@@ -53,8 +61,10 @@ export default function VideoReaction() {
       if (!upload.ok) throw new Error("O envio do arquivo falhou. Confira a internet e tente de novo.")
       await post("/api/videos", { path, consent: true })
       setSent(true)
+      trackUx("video_enviado")
     } catch (err: any) {
       setError(err.message || "Não foi possível enviar. Tente de novo.")
+      trackUx("video_falhou")
     } finally {
       setSending(false)
     }

@@ -168,6 +168,7 @@ export default function DeleteAccountModal({
                   setError(null);
                 }}
                 placeholder={userEmail}
+                data-clarity-mask="true"
                 disabled={isLoading}
                 className={`w-full bg-gray-50 border rounded-xl px-3 py-2.5 text-xs text-gray-800 placeholder-gray-400 focus:outline-none focus:ring-2 ${
                   emailConfirm && !emailMatches

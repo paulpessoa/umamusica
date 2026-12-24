@@ -10,7 +10,7 @@ import {
 import { useNavigate } from "react-router-dom"
 import { apiFetch } from "../lib/api"
 import { useAuth } from "../contexts/AuthContext"
-import { track } from "../lib/analytics"
+import { track, trackUx } from "../lib/analytics"
 import { focusRing } from "./landing/CtaLink"
 
 const card = "w-full rounded-[28px] bg-white p-5 ring-1 ring-black/5"
@@ -101,6 +101,7 @@ export default function CheckoutSection({
           onPaymentConfirmed()
           return
         }
+        trackUx("pix_gerado")
         setLocalQr(data.paymentQr)
         setLocalCopiaCola(data.paymentCopiaCola)
         if (data.paymentExpiresAt) {
@@ -114,9 +115,11 @@ export default function CheckoutSection({
         }
       } else {
         const errData = await res.json().catch(() => ({}))
+        trackUx("pix_falhou")
         setPixError(errData.error || "Erro ao gerar chave Pix. Tente novamente.")
       }
     } catch {
+      trackUx("pix_falhou")
       setPixError("Erro de conexão ao gerar Pix.")
     } finally {
       setIsGeneratingPix(false)
@@ -166,6 +169,7 @@ export default function CheckoutSection({
     if (secondsLeft <= 0) {
       if (localQr) {
         setLocalQr("") // Offer generate new pix
+        trackUx("pix_expirado")
         setPixError("Pix expirado. Por favor, gere um novo.")
       }
       return
@@ -183,7 +187,10 @@ export default function CheckoutSection({
   }
 
   const handleCopy = () => {
-    navigator.clipboard.writeText(localCopiaCola)
+    navigator.clipboard.writeText(localCopiaCola).then(
+      () => trackUx("pix_copiado"),
+      () => {}
+    )
     setCopied(true)
     setTimeout(() => setCopied(false), 2000)
   }
@@ -202,12 +209,14 @@ export default function CheckoutSection({
           }
         )
       if (res.ok) {
+        trackUx("cupom_aplicado")
         const data = await res.json()
         setCouponSuccess(data.message || "Cupom aplicado com sucesso!")
         setTimeout(() => {
           onPaymentConfirmed()
         }, 1200)
       } else {
+        trackUx("cupom_recusado")
         const errData = await res.json()
         setCouponError(errData.error || "Cupom inválido")
       }
@@ -228,6 +237,7 @@ export default function CheckoutSection({
       })
       const data = await res.json().catch(() => ({}))
       if (res.ok) {
+        trackUx("musica_gratis_usada", orderId)
         updateUser({ free_songs_balance: data.freeSongsBalance ?? 0 })
         onPaymentConfirmed()
       } else {
@@ -351,7 +361,7 @@ export default function CheckoutSection({
         </div>
       ) : (
         <div className={`${card} flex flex-col items-center space-y-3`}>
-          <div className="relative w-56 h-56 bg-white rounded-2xl p-3 flex items-center justify-center ring-1 ring-black/10">
+          <div data-clarity-mask="true" className="relative w-56 h-56 bg-white rounded-2xl p-3 flex items-center justify-center ring-1 ring-black/10">
             <img
               src={
                 localQr.startsWith("http")
@@ -418,12 +428,12 @@ export default function CheckoutSection({
           </button>
         </div>
         {couponError && (
-          <p role="alert" className="text-sm leading-snug text-rose-700 mt-1">
+          <p data-clarity-mask="true" role="alert" className="text-sm leading-snug text-rose-700 mt-1">
             {couponError}
           </p>
         )}
         {couponSuccess && (
-          <p role="status" className="text-sm text-emerald-800 mt-1 font-semibold flex items-center gap-1">
+          <p data-clarity-mask="true" role="status" className="text-sm text-emerald-800 mt-1 font-semibold flex items-center gap-1">
             <Check className="w-3.5 h-3.5 text-emerald-500" />
             {couponSuccess}
           </p>

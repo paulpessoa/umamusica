@@ -6,6 +6,7 @@ import MobileFrame from "../components/MobileFrame"
 import VideoReaction from "../components/VideoReaction"
 import { focusRing } from "../components/landing/CtaLink"
 import ScreenHeader from "../components/ScreenHeader"
+import { trackUx } from "../lib/analytics"
 
 const REFERRAL_LABELS: Record<string, string> = {
   pending: "aguardando a primeira música paga",
@@ -44,7 +45,7 @@ export default function Friends() {
   const refLink = `${window.location.origin}/convite/${user.referral_code}`
 
   const copyRefLink = () => {
-    navigator.clipboard.writeText(refLink)
+    navigator.clipboard.writeText(refLink).then(() => trackUx("convite_copiado"))
     setCopied(true)
     setTimeout(() => setCopied(false), 2000)
   }
@@ -67,7 +68,7 @@ export default function Friends() {
             </p>
 
             <p className="mt-4 text-sm font-semibold text-[#111827]">Seu link de convite</p>
-            <p className="mt-1 break-all rounded-2xl bg-[#FBF1EA] px-4 py-3 text-sm text-[#4B3B36]">
+            <p data-clarity-mask="true" className="mt-1 break-all rounded-2xl bg-[#FBF1EA] px-4 py-3 text-sm text-[#4B3B36]">
               {refLink}
             </p>
             <button
@@ -94,7 +95,7 @@ export default function Friends() {
               <ul className="mt-2 divide-y divide-black/5">
                 {referredUsers.map((friend) => (
                   <li key={friend.id} className="py-3">
-                    <p className="break-all text-[15px] font-semibold text-[#111827]">{friend.email}</p>
+                    <p data-clarity-mask="true" className="break-all text-[15px] font-semibold text-[#111827]">{friend.email}</p>
                     <p className="mt-0.5 text-[13px] text-[#4B3B36]">
                       {new Date(friend.created_at).toLocaleDateString("pt-BR")}
                       {REFERRAL_LABELS[friend.referralStatus] &&

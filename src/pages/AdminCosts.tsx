@@ -397,7 +397,7 @@ export default function AdminCosts() {
                       </p>
                     )}
                     {r.email && (
-                      <p className="text-[10px] text-gray-400 mt-0.5 truncate">
+                      <p data-clarity-mask="true" className="text-[10px] text-gray-400 mt-0.5 truncate">
                         {r.email}
                       </p>
                     )}

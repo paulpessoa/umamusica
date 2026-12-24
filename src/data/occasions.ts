@@ -2,6 +2,7 @@
 // (bodas, aniversário...), adicione um item aqui, uma rota em App.tsx e a URL em public/sitemap.xml.
 // Texto na tela é curto de propósito: o produto aparece desenhado, não explicado.
 export interface Occasion {
+  maskTagline?: boolean // a frase traz dado pessoal: não vai para as gravações
   slug: string
   path: string
   /** <title> e meta description: podem ser longos, não aparecem na tela */

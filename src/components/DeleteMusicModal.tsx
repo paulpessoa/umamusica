@@ -96,7 +96,7 @@ export default function DeleteMusicModal({
                         {/* Warning */}
                         <div className="bg-red-50 border border-red-100 rounded-2xl p-3.5 text-xs text-red-700 space-y-1">
                             <p className="leading-relaxed">
-                                Ao excluir <span className="font-semibold">"{songTitle}"</span>, ela será removida
+                                Ao excluir <span data-clarity-mask="true" className="font-semibold">"{songTitle}"</span>, ela será removida
                                 permanentemente da sua biblioteca e não poderá ser recuperada.
                             </p>
                         </div>
