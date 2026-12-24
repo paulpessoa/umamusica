@@ -5,6 +5,7 @@
 - Tipos compartilhados em `src/types.ts`.
 - Custos de IA são registrados via `logCost()` em `server.ts`.
 - Rotas de admin usam `x-admin-key` ou `session_token` de usuário admin.
+- Pagamentos com Pix ficam em `payments.ts` (registro, confirmação e estorno). A tabela `payments` guarda o valor cobrado em cada Pix, e a receita de `/admin/custos` sai dela (`admin_finance`). Teste: `npm run test:server`.
 
 ## Auth model
 O projeto usa um sistema de auth customizado, **não** o `auth.users` do Supabase.

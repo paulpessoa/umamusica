@@ -40,6 +40,9 @@ jobs:
       - name: Lint (tsc --noEmit)
         run: npm run lint
 
+      - name: Testes de pagamento
+        run: npm run test:server
+
       - name: Build (vite + server bundle)
         run: npm run build
 
