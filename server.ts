@@ -1560,11 +1560,12 @@ app.post("/api/send-otp", otpLimitByIp, otpLimitByEmail, otpLimitGlobal, async (
       })()
 
     // Store OTP in Supabase
-    await supabase.from("otp_codes").insert({
+    const { error: insertError } = await supabase.from("otp_codes").insert({
       email: cleanEmail,
       code,
       expires_at: expiresAt.toISOString()
     })
+    if (insertError) throw insertError
 
     // Determine frontend URL for the magic link (same 10-min validity as the code)
     const frontendUrl =
@@ -1576,11 +1577,19 @@ app.post("/api/send-otp", otpLimitByIp, otpLimitByEmail, otpLimitGlobal, async (
     )}&token=${code}`
 
     // Send via Brevo API (no IP restrictions!)
-    await sendEmailViaBrevo({
+    const sent = await sendEmailViaBrevo({
       to: email,
       subject: "Código de verificação",
       htmlContent: otpEmail({ code, magicLink })
     })
+    // Sem chave em desenvolvimento, o código sai só no console
+    const emailRequired =
+      process.env.NODE_ENV === "production" || !!process.env.BREVO_API_KEY
+    if (!sent.success && emailRequired) {
+      return res.status(503).json({
+        error: "Não conseguimos enviar o código agora. Tente de novo em instantes."
+      })
+    }
 
     res.json({ success: true })
   } catch (error: any) {
