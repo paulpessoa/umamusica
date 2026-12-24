@@ -23,10 +23,10 @@ auth ou geração de áudio — o item correspondente já traz diagnóstico, arq
 e critério de aceite. Ao concluir um item, marque-o no arquivo.
 
 ## Modelo de crescimento
-"Um amigo, uma música": indicação dá 1 música grátis **real** (Lyria) para quem indica e para o amigo, só quando a primeira música paga com Pix do amigo fica pronta (`reward_referral`). Vídeo de reação aprovado à mão dá 3 (`approve_video`). Cupons: regras em `claim_coupon`. Pix R$ 1,00 até 25/12/2026, R$ 9,90 depois. Detalhes, custos e riscos em [`docs/MODELO-UM-AMIGO-UMA-MUSICA.md`](docs/MODELO-UM-AMIGO-UMA-MUSICA.md). Flag: `FREE_SONGS_REAL_AUDIO`.
+"Um amigo, uma música": indicação dá 1 música grátis **real** (Lyria) para quem indica e para o amigo, só quando a primeira música paga com Pix do amigo fica pronta (`reward_referral`). Vídeo de reação aprovado à mão dá 3 (`approve_video`). Cupons: regras em `claim_coupon`. Pix R$ 1,00 até 31/12/2026, R$ 9,90 depois. Detalhes, custos e riscos em [`docs/MODELO-UM-AMIGO-UMA-MUSICA.md`](docs/MODELO-UM-AMIGO-UMA-MUSICA.md). Flag: `FREE_SONGS_REAL_AUDIO`.
 
 ## Custo por música
-- Alvo: Lyria ~R$ 0,20/música. Preço de venda: R$ 1,00 até 25/12/2026 e R$ 9,90 a partir de 26/12 (`priceAt()` em `src/types.ts`).
+- Alvo: Lyria ~R$ 0,20/música. Preço de venda: R$ 1,00 até 31/12/2026 às 23:59:59 (Brasília) e R$ 9,90 a partir de 01/01/2027 (`priceAt()` em `src/types.ts`).
 - Instrumentação: `logCost` em `/api/chat`, `/api/speech-to-text`, `/api/orders/:id/compose-lyrics`, `/api/orders/:id/generate`.
 - Dashboard: `/admin/custos` (AdminCosts.tsx) com filtros e breakdown por etapa.
 
