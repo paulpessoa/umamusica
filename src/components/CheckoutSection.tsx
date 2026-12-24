@@ -11,6 +11,13 @@ import { useNavigate } from "react-router-dom"
 import { apiFetch } from "../lib/api"
 import { useAuth } from "../contexts/AuthContext"
 import { track } from "../lib/analytics"
+import { focusRing } from "./landing/CtaLink"
+
+const card = "w-full rounded-[28px] bg-white p-5 ring-1 ring-black/5"
+const pill = `inline-flex min-h-12 items-center justify-center gap-2 rounded-full px-6 text-base font-semibold text-white transition-colors cursor-pointer disabled:cursor-default disabled:opacity-60 ${focusRing}`
+const coralPill = `${pill} bg-[#FF5A5F] hover:bg-[#e94b50]`
+const darkPill = `${pill} bg-[#111827] hover:bg-black`
+const errorText = "text-sm leading-snug text-center text-rose-700"
 
 interface CheckoutSectionProps {
   orderId: string
@@ -259,15 +266,16 @@ export default function CheckoutSection({
   return (
     <div
       id="checkout-container"
-      className="flex-1 overflow-y-auto px-6 py-6 flex flex-col justify-between space-y-6 bg-white"
+      className="flex-1 overflow-y-auto bg-[#FBF1EA] px-4 py-5"
     >
+      <div className="mx-auto flex w-full max-w-md flex-col gap-4">
       {/* Upper Status Header */}
       <div className="text-center space-y-2">
-        <span className="text-[10px] bg-[#FFF0F0] text-[#FF5A5F] font-extrabold px-3 py-1 rounded-full tracking-widest border border-[#FF5A5F]/10">
+        <h1 className="font-display text-[1.75rem] font-bold sm:text-[2rem] leading-[0.98] tracking-[-0.045em] text-[#111827] text-balance">
           Aguardando Pagamento
-        </span>
+        </h1>
 
-        <p className="text-xs pt-4 text-gray-500 max-w-xs mx-auto leading-relaxed">
+        <p className="mx-auto max-w-sm text-[15px] leading-snug text-[#4B3B36]">
           {localQr
             ? "Escaneie o QR Code ou copie a chave Pix abaixo. Sua canção será gerada imediatamente após a confirmação."
             : "Escolha como deseja liberar sua música personalizada para prosseguir."}
@@ -276,8 +284,8 @@ export default function CheckoutSection({
 
       {/* "Um amigo, uma música": free path first, Pix stays as an option */}
       {freeSongsBalance > 0 ? (
-        <div className="bg-emerald-50 border border-emerald-100 rounded-3xl p-5 flex flex-col items-center space-y-3 shadow-sm w-full">
-          <p className="text-xs text-emerald-800 text-center leading-relaxed">
+        <div className={`${card} flex flex-col items-center space-y-3`}>
+          <p className="text-[15px] text-[#111827] text-center leading-snug">
             Você tem <strong>{freeSongsBalance}</strong>{" "}
             {freeSongsBalance === 1 ? "música grátis" : "músicas grátis"} no
             seu saldo.
@@ -285,7 +293,7 @@ export default function CheckoutSection({
           <button
             onClick={handleUseFreeSong}
             disabled={isUsingFreeSong}
-            className="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-4 px-4 rounded-2xl shadow-md transition-all cursor-pointer flex items-center justify-center gap-2 text-sm"
+            className={`${coralPill} w-full min-h-14`}
           >
             {isUsingFreeSong ? (
               <RefreshCw className="w-4 h-4 animate-spin" />
@@ -295,7 +303,7 @@ export default function CheckoutSection({
             <span>Usar minha música grátis</span>
           </button>
           {freeSongError && (
-            <p className="text-[10px] text-rose-500 font-mono text-center">
+            <p className={errorText}>
               {freeSongError}
             </p>
           )}
@@ -303,16 +311,14 @@ export default function CheckoutSection({
       ) : (
         <button
           onClick={() => navigate("/amigos")}
-          className="w-full bg-[#FFF0F0] border border-[#FF5A5F]/20 rounded-3xl p-4 flex items-center gap-3 text-left cursor-pointer hover:bg-[#FFE4E4] transition-all"
+          className={`${card} flex items-center gap-4 text-left cursor-pointer transition-colors hover:bg-[#FFF4F2] ${focusRing}`}
         >
-          <div className="w-10 h-10 bg-white rounded-xl flex items-center justify-center text-[#FF5A5F] shrink-0">
-            <Gift className="w-5 h-5" />
-          </div>
+          <Gift className="w-7 h-7 shrink-0 text-[#FF5A5F]" aria-hidden="true" />
           <div>
-            <p className="text-sm font-bold text-gray-900">
+            <p className="font-display text-[1.15rem] font-bold leading-tight tracking-[-0.02em] text-[#111827]">
               Um amigo, uma música
             </p>
-            <p className="text-xs text-gray-600 leading-snug">
+            <p className="mt-1 text-sm text-[#4B3B36] leading-snug">
               Quando um amigo indicado comprar a primeira música dele, vocês
               dois ganham 1. Esta música fica salva aqui.
             </p>
@@ -322,11 +328,11 @@ export default function CheckoutSection({
 
       {/* Main QR Code Card / Generate Button */}
       {!localQr ? (
-        <div className="bg-gray-50 border border-gray-100 rounded-3xl p-6 flex flex-col items-center justify-center space-y-4 shadow-sm w-full">
+        <div className={`${card} flex flex-col items-center space-y-3`}>
           <button
             onClick={handleGeneratePix}
             disabled={isGeneratingPix}
-            className="w-full bg-[#FF5A5F] hover:bg-[#e04f53] text-white font-bold py-4 px-4 rounded-2xl shadow-md transition-all cursor-pointer flex items-center justify-center gap-2 text-sm"
+            className={`${freeSongsBalance > 0 ? darkPill : coralPill} w-full min-h-14`}
           >
             {isGeneratingPix ? (
               <>
@@ -338,14 +344,14 @@ export default function CheckoutSection({
             )}
           </button>
           {pixError && (
-            <p className="text-[10px] text-rose-500 font-mono text-center">
+            <p role="alert" className={errorText}>
               {pixError}
             </p>
           )}
         </div>
       ) : (
-        <div className="bg-gray-50 border border-gray-100 rounded-3xl p-6 flex flex-col items-center justify-center space-y-4 shadow-sm w-full">
-          <div className="relative w-44 h-44 bg-white rounded-2xl p-2.5 flex items-center justify-center shadow-sm border border-gray-100">
+        <div className={`${card} flex flex-col items-center space-y-3`}>
+          <div className="relative w-56 h-56 bg-white rounded-2xl p-3 flex items-center justify-center ring-1 ring-black/10">
             <img
               src={
                 localQr.startsWith("http")
@@ -360,16 +366,16 @@ export default function CheckoutSection({
             />
           </div>
 
-          <div className="flex items-center gap-1.5 text-[11px] text-gray-500">
-            <AlertCircle className="w-3.5 h-3.5 text-amber-500" />
+          <div className="flex items-center gap-1.5 text-sm text-[#4B3B36]">
+            <AlertCircle className="w-4 h-4 text-amber-600" />
             <span>O Pix expira em: </span>
-            <span className="font-bold text-amber-600 font-mono">
+            <span className="font-bold tabular-nums text-[#111827]">
               {formatCountdown(secondsLeft)}
             </span>
           </div>
           <button
             onClick={handleCopy}
-            className="bg-[#FF5A5F] hover:bg-[#e04f53] text-white px-4 py-3 rounded-xl transition-all duration-200 flex items-center gap-1.5 shrink-0 text-sm font-semibold shadow-sm cursor-pointer"
+            className={`${coralPill} w-full min-h-14`}
           >
             {copied ? (
               <>
@@ -387,8 +393,8 @@ export default function CheckoutSection({
       )}
 
       {/* Coupon input form */}
-      <div className="bg-gray-50 border border-gray-100 p-4.5 rounded-2xl space-y-2 shadow-sm">
-        <label className="text-xs font-bold text-gray-700 tracking-wider block">
+      <div className={`${card} space-y-2`}>
+        <label className="block text-sm font-semibold text-[#111827]">
           Possui um Cupom de Presente?
         </label>
         <div className="flex gap-2">
@@ -401,23 +407,23 @@ export default function CheckoutSection({
               setCouponSuccess(null)
             }}
             placeholder="Digite o código"
-            className="flex-1 bg-white border border-gray-200 rounded-xl px-3 py-2.5 text-xs text-gray-800 uppercase font-mono placeholder-gray-400 focus:outline-none focus:ring-1 focus:ring-[#FF5A5F]"
+            className="h-12 min-w-0 flex-1 rounded-full border border-black/15 bg-white px-5 text-base uppercase text-[#111827] placeholder:normal-case placeholder-gray-500 focus:border-transparent focus:outline-none focus:ring-2 focus:ring-[#FF5A5F]"
           />
           <button
             onClick={handleApplyCoupon}
             disabled={isApplyingCoupon || !couponCode.trim()}
-            className="bg-[#FF5A5F] hover:bg-[#e04f53] text-white px-4 py-3 rounded-xl transition-all duration-200 flex items-center gap-1.5 shrink-0 text-sm font-semibold shadow-sm cursor-pointer"
+            className={`${darkPill} shrink-0`}
           >
             {isApplyingCoupon ? "Aplicando..." : "Aplicar"}
           </button>
         </div>
         {couponError && (
-          <p role="alert" className="text-xs leading-snug text-rose-600 font-medium mt-1">
+          <p role="alert" className="text-sm leading-snug text-rose-700 mt-1">
             {couponError}
           </p>
         )}
         {couponSuccess && (
-          <p role="status" className="text-xs text-emerald-700 mt-1 font-semibold flex items-center gap-1">
+          <p role="status" className="text-sm text-emerald-800 mt-1 font-semibold flex items-center gap-1">
             <Check className="w-3.5 h-3.5 text-emerald-500" />
             {couponSuccess}
           </p>
@@ -445,6 +451,7 @@ export default function CheckoutSection({
           )}
         </div>
       )}
+      </div>
     </div>
   )
 }
