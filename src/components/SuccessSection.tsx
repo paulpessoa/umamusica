@@ -24,7 +24,6 @@ import { trackUx } from "../lib/analytics"
 interface SuccessSectionProps {
   orderId: string
   onRestart: () => void
-  isSharedView?: boolean
 }
 
 // Quick 👍/👎 after the song is delivered — the free phase exists to collect
@@ -151,14 +150,15 @@ function SongFeedback({ orderId }: { orderId: string }) {
 
 export default function SuccessSection({
   orderId,
-  onRestart,
-  isSharedView = false
+  onRestart
 }: SuccessSectionProps) {
   const { user } = useAuth()
   const navigate = useNavigate()
   const location = useLocation()
   const [order, setOrder] = useState<Order | null>(null)
   const [unavailable, setUnavailable] = useState(false)
+  // Quem está logado pode estar ouvindo a música de outra pessoa: vale o que a API diz.
+  const isOwner = order?.isOwner ?? !!user
   const [loadingStep, setLoadingStep] = useState(0)
   const [errorMessage, setErrorMessage] = useState<string | null>(null)
   const [isGenerating, setIsGenerating] = useState(false)
@@ -412,11 +412,14 @@ export default function SuccessSection({
             orderId={order.id}
             metadata={order.song_metadata}
             hasAudio={order.hasAudio ?? false}
+            audioUrl={order.audioUrl}
+            canShare={order.canShare}
+            isOwner={isOwner}
             onDeleted={() => navigate("/minhas-musicas")}
           />
         )}
 
-        {isSharedView ? (
+        {!isOwner ? (
           <div className="pb-16 lg:pb-24">
             <PriceCall
               occasion={{ hero: { src: "", fallback: "", alt: "" } }}

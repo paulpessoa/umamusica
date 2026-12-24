@@ -83,6 +83,12 @@ export function getAuthToken(): string | null {
   return getStoredUser()?.session_token ?? null
 }
 
+// Endereço do áudio. A API manda `audioUrl`; o caminho padrão cobre a resposta
+// de uma API ainda na versão anterior.
+export function songSrc(orderId: string, audioUrl?: string | null): string {
+  return `${API_BASE}${audioUrl || `/api/orders/${orderId}/download`}`
+}
+
 interface ApiFetchOptions extends RequestInit {
   // Skip attaching the Authorization header (e.g. fully public calls).
   skipAuth?: boolean

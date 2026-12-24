@@ -6,6 +6,7 @@
 - Custos de IA são registrados via `logCost()` em `server.ts`.
 - Rotas de admin usam `x-admin-key` ou `session_token` de usuário admin.
 - Pagamentos com Pix ficam em `payments.ts` (registro, confirmação e estorno). A tabela `payments` guarda o valor cobrado em cada Pix, e a receita de `/admin/custos` sai dela (`admin_finance`). Teste: `npm run test:server`.
+- Quem abre, lê e ouve uma música pronta é decidido em `access.ts`. `orders.plan` nulo = público, como sempre foi; plano restrito = só o dono, sem letra, com link de áudio assinado e com prazo. Rota nova que devolva música usa `songView`.
 
 ## Auth model
 O projeto usa um sistema de auth customizado, **não** o `auth.users` do Supabase.

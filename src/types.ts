@@ -49,6 +49,9 @@ export interface Order {
   status: MusicStatus
   audio_storage_path: string | null // Supabase storage path (never exposed to user)
   hasAudio?: boolean // true when audio_storage_path exists
+  audioUrl?: string | null // caminho do áudio na API, com assinatura quando a música é restrita
+  isOwner?: boolean
+  canShare?: boolean
   upsell_paid: boolean
   video_url: string | null
   created_at: string
