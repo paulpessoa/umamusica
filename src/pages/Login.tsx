@@ -5,6 +5,7 @@ import { useAuth } from "../contexts/AuthContext";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import MobileFrame from "../components/MobileFrame";
 import { useBackendReady } from "../components/BackendWakeup";
+import { REFERRAL_KEY } from "../lib/referral"
 import { waitForBackend } from "../lib/api";
 import { track } from "../lib/analytics";
 
@@ -23,7 +24,7 @@ export default function Login() {
   const backendReady = useBackendReady();
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
-  const referralCode = searchParams.get("ref") || localStorage.getItem("umamusica_ref");
+  const referralCode = searchParams.get("ref") || localStorage.getItem(REFERRAL_KEY);
   const magicEmail = searchParams.get("email");
   const magicToken = searchParams.get("token");
 

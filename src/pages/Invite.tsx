@@ -4,11 +4,9 @@ import { Gift } from "lucide-react"
 import MobileFrame from "../components/MobileFrame"
 import AnimatedLogo from "../components/AnimatedLogo"
 import { occasions } from "../data/occasions"
+import { REFERRAL_KEY } from "../lib/referral"
 
 const OccasionPage = lazy(() => import("./OccasionPage"))
-
-/** Lido pelo Login: assim o convite vale mesmo se a pessoa navegar antes de criar a conta. */
-const REFERRAL_KEY = "umamusica_ref"
 
 const RULE =
   "Você chegou por convite: quando a sua primeira música paga ficar pronta, você e seu amigo ganham 1 música grátis cada. Vale para até 3 convidados dele por mês."
