@@ -3936,13 +3936,15 @@ app.delete("/api/orders/:id", async (req, res) => {
     if (!order) return
 
     // Save feedback (required for deletion)
-    await supabase.from("feedback").insert({
+    const { error: feedbackError } = await supabase.from("feedback").insert({
       user_email: verified.email.toLowerCase().trim(),
       category: "deletion",
       related_order_id: id,
       reason_category: reasonCategory || null,
       reason_details: reasonDetails || null
     })
+    // Não bloqueia a exclusão, mas o motivo perdido precisa aparecer no log.
+    if (feedbackError) console.error("[Feedback] Insert error:", feedbackError)
 
     // Soft delete: mark status as 'deleted'
     const { error: updateError } = await supabase
@@ -3977,13 +3979,15 @@ app.delete("/api/orders/:id/chat", async (req, res) => {
     const order = await loadOwnedOrder(res, verified, id, "id, email, user_id")
     if (!order) return
 
-    await supabase.from("feedback").insert({
+    const { error: feedbackError } = await supabase.from("feedback").insert({
       user_email: verified.email.toLowerCase().trim(),
       category: "chat_deletion",
       related_order_id: id,
       reason_category: reasonCategory || null,
       reason_details: reasonDetails || null
     })
+    // Não bloqueia a exclusão, mas o motivo perdido precisa aparecer no log.
+    if (feedbackError) console.error("[Feedback] Insert error:", feedbackError)
 
     const { error: updateError } = await supabase
       .from("orders")

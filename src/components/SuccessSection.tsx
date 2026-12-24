@@ -50,9 +50,14 @@ function SongFeedback({ orderId }: { orderId: string }) {
     }
   })
 
+  const [sending, setSending] = useState(false)
+  const [failed, setFailed] = useState(false)
+
   const submit = async (value: "like" | "dislike", text = "") => {
+    setSending(true)
+    setFailed(false)
     try {
-      await apiFetch("/api/feedback", {
+      const res = await apiFetch("/api/feedback", {
         method: "POST",
         body: JSON.stringify({
           category: "song_rating",
@@ -61,13 +66,19 @@ function SongFeedback({ orderId }: { orderId: string }) {
           reasonDetails: text || null
         })
       })
+      // fetch não rejeita em 4xx/5xx: sem isto o erro passava como sucesso.
+      if (!res.ok) throw new Error(`HTTP ${res.status}`)
+      setSent(true)
+      try {
+        localStorage.setItem(storageKey, "1")
+      } catch {
+        // Storage blocked — the widget just shows again next visit.
+      }
     } catch (e) {
-      console.error("Falha ao enviar feedback (não bloqueia):", e)
-    }
-    try {
-      localStorage.setItem(storageKey, "1")
-    } catch {
-      // Storage blocked — the widget just shows again next visit.
+      console.error("Falha ao enviar feedback:", e)
+      setFailed(true)
+    } finally {
+      setSending(false)
     }
   }
 
@@ -90,11 +101,10 @@ function SongFeedback({ orderId }: { orderId: string }) {
             key={value}
             onClick={() => {
               setRating(value)
-              if (value === "like") {
-                submit(value)
-                setSent(true)
-              }
+              setFailed(false)
+              if (value === "like") submit(value)
             }}
+            disabled={sending}
             className={`w-12 h-12 rounded-full border flex items-center justify-center transition-all cursor-pointer ${
               rating === value
                 ? "bg-[#FF5A5F] border-[#FF5A5F] text-white"
@@ -120,15 +130,18 @@ function SongFeedback({ orderId }: { orderId: string }) {
             className="w-full bg-white border border-gray-200 rounded-xl px-3 py-2 text-base text-gray-800 focus:outline-none focus:ring-2 focus:ring-[#FF5A5F]"
           />
           <button
-            onClick={() => {
-              submit("dislike", details.trim())
-              setSent(true)
-            }}
-            className="rounded-full bg-[#111827] px-6 py-3 text-[15px] font-semibold text-white hover:bg-black"
+            onClick={() => submit("dislike", details.trim())}
+            disabled={sending}
+            className="disabled:opacity-60 rounded-full bg-[#111827] px-6 py-3 text-[15px] font-semibold text-white hover:bg-black"
           >
             Enviar
           </button>
         </div>
+      )}
+      {failed && (
+        <p role="alert" className={inlineError}>
+          Não conseguimos registrar sua opinião agora. Tente de novo em instantes.
+        </p>
       )}
     </div>
   )
