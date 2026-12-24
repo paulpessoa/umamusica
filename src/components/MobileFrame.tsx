@@ -30,7 +30,7 @@ export default function MobileFrame({ children }: { children: React.ReactNode })
     <div
       id="mobile-frame-container"
       style={{ paddingBottom: player, "--player": `${player}px` } as React.CSSProperties}
-      className="min-h-screen bg-white lg:bg-[linear-gradient(90deg,#FBF1EA_50%,#fff_50%)] flex items-stretch selection:bg-[#FF5A5F] selection:text-white font-sans text-gray-800 antialiased overflow-x-clip"
+      className="min-h-screen bg-white lg:bg-[#FBF1EA] flex items-stretch selection:bg-[#FF5A5F] selection:text-white font-sans text-gray-800 antialiased overflow-x-clip"
     >
       <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="" />
       <link rel="stylesheet" href={DISPLAY_FONT} precedence="default" />
