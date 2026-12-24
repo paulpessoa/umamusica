@@ -1,20 +1,14 @@
 import { formatBRL, priceAt } from "../types"
 import React, { useEffect, useState } from "react"
-import {
-  ArrowLeft,
-  ArrowRight,
-  Music,
-  Play,
-  Pause,
-  Trash2
-} from "lucide-react"
+import { Play, Pause, Trash2 } from "lucide-react"
 import { useNavigate } from "react-router-dom"
 import { useAuth } from "../contexts/AuthContext"
 import { usePlayer } from "../contexts/PlayerContext"
 import MobileFrame from "../components/MobileFrame"
 import DeleteMusicModal from "../components/DeleteMusicModal"
 import VinylDisc from "../components/VinylDisc"
-import { DISPLAY_FONT } from "../components/landing/LandingHeader"
+import { focusRing } from "../components/landing/CtaLink"
+import ScreenHeader from "../components/ScreenHeader"
 
 export default function MySongs() {
   const { user } = useAuth()
@@ -100,176 +94,124 @@ export default function MySongs() {
 
   return (
     <MobileFrame>
-      <link rel="stylesheet" href={DISPLAY_FONT} precedence="default" />
-      <div className="flex flex-col h-full bg-white overflow-y-auto">
-        {/* Header */}
-        <div className="flex items-center justify-between p-4 border-b border-gray-100 bg-white sticky top-0 z-10">
-          <div className="flex items-center">
-            <button
-              onClick={() => navigate("/menu")}
-              className="p-2 -ml-2 rounded-full hover:bg-gray-50 transition-colors"
-            >
-              <ArrowLeft className="w-5 h-5 text-gray-700" />
-            </button>
-            <h1 className="ml-2 font-display text-[1.6rem] font-bold leading-none tracking-[-0.04em] text-[#111827]">
-              Minhas Músicas
-            </h1>
-          </div>
-        </div>
+      <div className="flex h-full flex-col overflow-y-auto bg-[#FBF1EA]">
+        <ScreenHeader title="Minhas Músicas" onBack={() => navigate("/menu")} />
 
-        <div className="p-6 flex-1 flex flex-col justify-between">
-          <div className="space-y-6">
-            {loading ? (
-              <div className="text-center py-8 text-sm text-gray-400">
-                Carregando músicas...
-              </div>
-            ) : orders.length === 0 ? (
-              <div className="bg-gray-50 rounded-2xl p-8 text-center border border-gray-100 flex flex-col items-center justify-center space-y-4 my-auto">
-                <div className="w-12 h-12 bg-red-50 rounded-full flex items-center justify-center text-[#FF5A5F]">
-                  <Music className="w-6 h-6" />
-                </div>
-                <div>
-                  <p className="font-bold text-gray-900 text-sm">
-                    Nenhuma música criada
+        <div className="px-5 pb-8 pt-2">
+          {loading ? (
+            <p role="status" className="py-8 text-center text-base text-[#4B3B36]">
+              Carregando músicas...
+            </p>
+          ) : orders.length === 0 ? (
+            <div className="flex flex-col items-center rounded-[28px] bg-white px-6 py-8 text-center ring-1 ring-black/5">
+              <VinylDisc spinning={false} named className="h-32 w-32" />
+              <p className="mt-5 font-display text-[1.5rem] font-bold leading-tight tracking-[-0.04em] text-[#111827]">
+                Nenhuma música criada
+              </p>
+              <p className="mt-2 text-base text-[#4B3B36]">
+                Sua história pode virar uma canção em minutos!
+              </p>
+              <button
+                onClick={() => navigate("/chat")}
+                className={`mt-5 min-h-12 w-full cursor-pointer rounded-full bg-[#FF5A5F] px-6 text-base font-semibold text-white transition-colors hover:bg-[#e94b50] ${focusRing}`}
+              >
+                Começar a Criar
+              </button>
+            </div>
+          ) : (
+            <div className="space-y-3">
+              {/* Aguardando Pagamento */}
+              {pendingOrders.map((order) => (
+                <div key={order.id} className="rounded-[28px] bg-white p-5 ring-1 ring-amber-300">
+                  <p className="text-base font-semibold text-[#111827]">Aguardando Pagamento</p>
+                  <p className="mt-0.5 text-[13px] text-[#4B3B36]">
+                    Pedido de {new Date(order.created_at).toLocaleDateString("pt-BR")}
                   </p>
-                  <p className="text-xs text-gray-500 mt-1">
-                    Sua história pode virar uma canção em minutos!
-                  </p>
+                  <button
+                    onClick={() =>
+                      navigate(`/checkout/${order.id}`, {
+                        state: { from: "my-songs" }
+                      })
+                    }
+                    className={`mt-3 min-h-12 w-full cursor-pointer rounded-full bg-[#FF5A5F] px-6 text-base font-semibold text-white transition-colors hover:bg-[#e94b50] ${focusRing}`}
+                  >
+                    Retomar Pagamento, {formatBRL(priceAt())}
+                  </button>
                 </div>
-                <button
-                  onClick={() => navigate("/chat")}
-                  className="w-full py-3 bg-[#FF5A5F] text-white font-bold rounded-xl text-xs hover:bg-[#e0484d] transition-colors flex items-center justify-center gap-1.5 cursor-pointer"
-                >
-                  Começar a Criar
-                  <ArrowRight className="w-4 h-4" />
-                </button>
-              </div>
-            ) : (
-              <div className="space-y-6">
-                {/* Aguardando Pagamento */}
-                {pendingOrders.length > 0 && (
-                  <div className="space-y-3">
-                    <h2 className="text-xs font-bold text-amber-600 tracking-wider">
-                      Aguardando Pagamento
-                    </h2>
-                    <div className="space-y-3">
-                      {pendingOrders.map((order) => (
-                        <div
-                          key={order.id}
-                          className="bg-amber-50/70 border border-amber-100 rounded-2xl p-4 flex flex-col gap-3"
-                        >
-                          <div className="flex items-center justify-between">
-                            <div>
-                              <p className="font-bold text-amber-900 text-sm">
-                                Pedido Pendente
-                              </p>
-                              <p className="text-[10px] text-amber-700/60 mt-0.5">
-                                {new Date(
-                                  order.created_at
-                                ).toLocaleDateString()}
-                              </p>
-                            </div>
-                          </div>
-                          <button
-                            onClick={() =>
-                              navigate(`/checkout/${order.id}`, {
-                                state: { from: "my-songs" }
-                              })
-                            }
-                            className="self-end px-4 py-2 bg-amber-500 hover:bg-amber-600 text-white font-bold rounded-xl text-xs transition-colors flex items-center gap-2 cursor-pointer"
-                          >
-                            Retomar Pagamento
-                            <span className="text-[10px] opacity-90">
-                              {formatBRL(priceAt())}
-                            </span>
-                            <ArrowRight className="w-3.5 h-3.5" />
-                          </button>
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-                )}
+              ))}
 
-                {/* Finalizadas / Em Andamento */}
-                {completedOrders.length > 0 && (
-                  <div className="space-y-3">
-                    <div className="space-y-3">
-                      {completedOrders.map((order) => (
-                        <div
-                          key={order.id}
-                          onClick={() =>
-                            navigate(`/musica/${order.id}`, {
-                              state: { from: "my-songs" }
-                            })
-                          }
-                          className="bg-white border border-gray-200 rounded-2xl p-3.5 sm:p-4.5 flex items-center justify-between gap-3 hover:border-[#FF5A5F]/30 transition-all hover:shadow-sm cursor-pointer group"
-                        >
-                          <div className="flex min-w-0 items-center gap-3">
-                            <VinylDisc
-                              spinning={player.currentTrack?.orderId === order.id && player.isPlaying}
-                              className="h-12 w-12 shrink-0"
-                            />
-                            <div className="min-w-0">
-                              <p className="line-clamp-2 font-display text-[1.05rem] font-bold leading-tight tracking-[-0.02em] text-[#111827]">
-                                {order.song_metadata?.title ||
-                                  "Música Personalizada"}
-                              </p>
-                              <p className="mt-0.5 text-[13px] text-gray-500">
-                                {order.status === "completed"
-                                  ? "Música Pronta"
-                                  : order.status === "failed_safety"
-                                    ? "Ajustar Letra ⚠️"
-                                    : order.status === "lyrics_review"
-                                      ? "Revisar Letra"
-                                      : order.status === "failed"
-                                        ? "Falha na geração"
-                                        : "Processando..."}{" "}
-                                ·{" "}
-                                {new Date(
-                                  order.created_at
-                                ).toLocaleDateString()}
-                              </p>
-                            </div>
-                          </div>
-                          <div className="flex shrink-0 items-center gap-2">
-                            {order.status === "completed" && (
-                              <button
-                                onClick={(e) => {
-                                  e.stopPropagation()
-                                  playOrder(order)
-                                }}
-                                className="w-9 h-9 rounded-full bg-[#FF5A5F]/10 text-[#FF5A5F] hover:bg-[#FF5A5F] hover:text-white flex items-center justify-center transition-colors shrink-0 cursor-pointer"
-                                title="Tocar"
-                              >
-                                {player.currentTrack?.orderId === order.id &&
-                                player.isPlaying ? (
-                                  <Pause className="w-4 h-4 fill-current" />
-                                ) : (
-                                  <Play className="w-4 h-4 fill-current ml-0.5" />
-                                )}
-                              </button>
-                            )}
-                            <button
-                              onClick={(e) => {
-                                e.stopPropagation()
-                                setDeleteOrderId(order.id)
-                              }}
-                              disabled={isDeleting}
-                              className="w-9 h-9 rounded-full bg-gray-100 text-gray-400 hover:bg-red-50 hover:text-red-500 flex items-center justify-center transition-colors shrink-0 cursor-pointer disabled:opacity-50"
-                              title="Deletar música"
-                            >
-                              <Trash2 className="w-4 h-4" />
-                            </button>
-                            <ArrowRight className="hidden w-4 h-4 text-gray-400 sm:block group-hover:translate-x-0.5 transition-transform" />
-                          </div>
-                        </div>
-                      ))}
+              {/* Finalizadas / Em Andamento */}
+              {completedOrders.map((order) => {
+                const playing = player.currentTrack?.orderId === order.id && player.isPlaying
+                const open = () =>
+                  navigate(`/musica/${order.id}`, {
+                    state: { from: "my-songs" }
+                  })
+                return (
+                  <div
+                    key={order.id}
+                    onClick={open}
+                    className="flex cursor-pointer items-center gap-3 rounded-[28px] bg-white p-4 ring-1 ring-black/5 transition-shadow hover:shadow-md"
+                  >
+                    <VinylDisc spinning={playing} className="h-12 w-12 shrink-0" />
+                    <div className="min-w-0 flex-1">
+                      {/* o título é o link acessível pelo teclado; o cartão todo só amplia o clique */}
+                      <button
+                        onClick={(e) => {
+                          e.stopPropagation()
+                          open()
+                        }}
+                        className={`line-clamp-2 cursor-pointer rounded-md text-left font-display text-[1.1rem] font-bold leading-tight tracking-[-0.02em] text-[#111827] ${focusRing}`}
+                      >
+                        {order.song_metadata?.title || "Música Personalizada"}
+                      </button>
+                      <p className="mt-0.5 text-[13px] text-[#4B3B36]">
+                        {order.status === "completed"
+                          ? "Música Pronta"
+                          : order.status === "failed_safety"
+                            ? "Ajustar Letra ⚠️"
+                            : order.status === "lyrics_review"
+                              ? "Revisar Letra"
+                              : order.status === "failed"
+                                ? "Falha na geração"
+                                : "Processando..."}{" "}
+                        · {new Date(order.created_at).toLocaleDateString("pt-BR")}
+                      </p>
                     </div>
+                    {order.status === "completed" && (
+                      <button
+                        onClick={(e) => {
+                          e.stopPropagation()
+                          playOrder(order)
+                        }}
+                        className={`flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-full bg-[#FF5A5F] text-white transition-colors hover:bg-[#e94b50] ${focusRing}`}
+                        title="Tocar"
+                        aria-label={playing ? "Pausar" : "Tocar"}
+                      >
+                        {playing ? (
+                          <Pause className="h-4 w-4 fill-current" />
+                        ) : (
+                          <Play className="ml-0.5 h-4 w-4 fill-current" />
+                        )}
+                      </button>
+                    )}
+                    <button
+                      onClick={(e) => {
+                        e.stopPropagation()
+                        setDeleteOrderId(order.id)
+                      }}
+                      disabled={isDeleting}
+                      className={`-mx-1.5 flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-full text-[#4B3B36] transition-colors hover:bg-rose-50 hover:text-rose-700 disabled:opacity-50 ${focusRing}`}
+                      title="Deletar música"
+                      aria-label="Deletar música"
+                    >
+                      <Trash2 className="h-4 w-4" />
+                    </button>
                   </div>
-                )}
-              </div>
-            )}
-          </div>
+                )
+              })}
+            </div>
+          )}
         </div>
       </div>
 

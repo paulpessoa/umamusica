@@ -1,8 +1,9 @@
 import React, { useCallback, useEffect, useState } from "react"
-import { ArrowLeft, Ticket } from "lucide-react"
 import { useNavigate } from "react-router-dom"
 import MobileFrame from "../components/MobileFrame"
 import { apiFetch } from "../lib/api"
+import { focusRing } from "../components/landing/CtaLink"
+import ScreenHeader from "../components/ScreenHeader"
 
 type Status = "ativo" | "agendado" | "esgotado" | "expirado"
 interface Coupon {
@@ -56,18 +57,46 @@ export default function Coupons() {
 
   return (
     <MobileFrame>
-      <div className="flex flex-col h-full bg-white overflow-y-auto">
-        <div className="flex items-center p-4 border-b border-gray-100 bg-white sticky top-0 z-10">
-          <button onClick={() => navigate(-1)} aria-label="Voltar" className="p-2 -ml-2 rounded-full hover:bg-gray-50 cursor-pointer">
-            <ArrowLeft className="w-5 h-5 text-gray-700" />
-          </button>
-          <h1 className="text-lg font-bold text-gray-900 ml-2">Cupons</h1>
-        </div>
+      <div className="flex h-full flex-col overflow-y-auto bg-[#FBF1EA]">
+        <ScreenHeader title="Cupons" onBack={() => navigate(-1)} />
 
-        <div className="p-6 space-y-5">
-          <section className="text-sm text-gray-600 leading-relaxed space-y-2">
-            <h2 className="font-bold text-gray-900">Como funciona</h2>
-            <ul className="list-disc pl-5 space-y-1">
+        <div className="space-y-4 px-5 pb-8 pt-2">
+          {failed ? (
+            <div role="alert" className="space-y-3 rounded-[28px] bg-white p-5 text-center ring-1 ring-black/5">
+              <p className="text-[15px] text-[#4B3B36]">Não foi possível carregar os cupons.</p>
+              <button
+                onClick={load}
+                className={`min-h-12 cursor-pointer rounded-full bg-[#FF5A5F] px-6 text-base font-semibold text-white hover:bg-[#e94b50] ${focusRing}`}
+              >
+                Tentar de novo
+              </button>
+            </div>
+          ) : coupons === null ? (
+            <p role="status" className="py-4 text-center text-base text-[#4B3B36]">Carregando cupons...</p>
+          ) : sorted.length === 0 ? (
+            <p className="rounded-[28px] bg-white p-5 text-center text-[15px] text-[#4B3B36] ring-1 ring-black/5">
+              Nenhum cupom no momento.
+            </p>
+          ) : (
+            <ul className="space-y-3">
+              {sorted.map((c) => (
+                <li key={c.code} className={`rounded-[28px] bg-white p-5 ring-1 ring-black/5 ${c.status === "ativo" || c.status === "agendado" ? "" : "opacity-70"}`}>
+                  <div className="flex flex-wrap items-center justify-between gap-3">
+                    <span className="break-all font-display text-[1.2rem] font-bold leading-tight tracking-[0.01em] text-[#111827]">
+                      {c.code}
+                    </span>
+                    <span className={`shrink-0 rounded-full px-3 py-1 text-[13px] font-semibold ${LABELS[c.status].style}`}>{LABELS[c.status].text}</span>
+                  </div>
+                  <p className="mt-2 text-[15px] text-[#4B3B36]">{c.description}</p>
+                  <p className="mt-1 text-[13px] text-[#4B3B36]">{validity(c)}</p>
+                </li>
+              ))}
+            </ul>
+          )}
+
+          <section className="rounded-[28px] bg-white p-5 text-[15px] leading-relaxed text-[#4B3B36] ring-1 ring-black/5">
+            <h2 className="text-base font-semibold text-[#111827]">Como funciona</h2>
+            <ul className="mt-2 list-disc space-y-1 pl-5">
               <li>Cada cupom dá 1 música grátis.</li>
               <li>Cada cupom vale uma vez por conta.</li>
               <li>Alguns cupons são só para a primeira música, outros só para quem já comprou uma.</li>
@@ -76,35 +105,6 @@ export default function Coupons() {
               <li>Se a música não for gerada, o cupom volta para você.</li>
             </ul>
           </section>
-
-          {failed ? (
-            <div role="alert" className="text-center space-y-3">
-              <p className="text-sm text-gray-600">Não foi possível carregar os cupons.</p>
-              <button onClick={load} className="rounded-full bg-[#FF5A5F] px-5 py-2.5 text-sm font-semibold text-white cursor-pointer">
-                Tentar de novo
-              </button>
-            </div>
-          ) : coupons === null ? (
-            <p role="status" className="text-center text-sm text-gray-500">Carregando cupons...</p>
-          ) : sorted.length === 0 ? (
-            <p className="text-center text-sm text-gray-500">Nenhum cupom no momento.</p>
-          ) : (
-            <ul className="space-y-3">
-              {sorted.map((c) => (
-                <li key={c.code} className={`rounded-2xl border border-gray-100 p-4 shadow-sm ${c.status === "ativo" || c.status === "agendado" ? "" : "opacity-70"}`}>
-                  <div className="flex items-center justify-between gap-3">
-                    <span className="flex items-center gap-2 font-mono text-base font-bold text-gray-900">
-                      <Ticket className="w-4 h-4 text-[#FF5A5F]" aria-hidden="true" />
-                      {c.code}
-                    </span>
-                    <span className={`rounded-full px-2.5 py-1 text-xs font-semibold ${LABELS[c.status].style}`}>{LABELS[c.status].text}</span>
-                  </div>
-                  <p className="mt-2 text-sm text-gray-600">{c.description}</p>
-                  <p className="mt-1 text-xs text-gray-500">{validity(c)}</p>
-                </li>
-              ))}
-            </ul>
-          )}
         </div>
       </div>
     </MobileFrame>

@@ -1,17 +1,11 @@
 import React, { useEffect, useState } from "react"
-import {
-  ArrowLeft,
-  Check,
-  Music,
-  Ticket,
-  HelpCircle,
-  ChevronRight,
-  Trash2
-} from "lucide-react"
+import { ChevronRight, Trash2 } from "lucide-react"
 import { useNavigate } from "react-router-dom"
 import { useAuth } from "../contexts/AuthContext"
 import MobileFrame from "../components/MobileFrame"
 import DeleteAccountModal from "../components/DeleteAccountModal"
+import { focusRing } from "../components/landing/CtaLink"
+import ScreenHeader from "../components/ScreenHeader"
 
 export default function Menu() {
   const { user, logout, updateUser } = useAuth()
@@ -142,230 +136,70 @@ export default function Menu() {
   const completedOrders = orders.filter((o) => o.status !== "pending_payment")
   const pendingOrders = orders.filter((o) => o.status === "pending_payment")
 
+  const links = [
+    ["/minhas-musicas", "Minhas Músicas", "Ver histórico e músicas pendentes"],
+    ["/cupons", "Cupons", "Cupons ativos e regras"],
+    ["/faq", "Perguntas Frequentes (FAQ)", "Dúvidas comuns sobre o 1Música"],
+    ["/historico-chats", "Histórico de Chats", "Veja as conversas das suas músicas"],
+    ["/historico-compras", "Histórico de Compras", "Pix, cupons e pagamentos"]
+  ]
+
   return (
     <MobileFrame>
-      <div className="flex flex-col h-full bg-white overflow-y-auto">
-        {/* Header */}
-        <div className="flex items-center p-4 border-b border-gray-100 bg-white sticky top-0 z-10">
+      <div className="flex h-full flex-col overflow-y-auto bg-[#FBF1EA]">
+        <ScreenHeader title="Menu" onBack={() => navigate(-1)} />
+
+        <div className="space-y-4 px-5 pb-8 pt-2">
           <button
-            onClick={() => navigate(-1)}
-            className="p-2 -ml-2 rounded-full hover:bg-gray-50 transition-colors"
+            onClick={() => navigate("/chat")}
+            className={`flex min-h-14 w-full cursor-pointer items-center justify-center rounded-full bg-[#FF5A5F] px-6 text-base font-semibold text-white transition-colors hover:bg-[#e94b50] ${focusRing}`}
           >
-            <ArrowLeft className="w-5 h-5 text-gray-700" />
+            Criar Nova Música
           </button>
-          <h1 className="text-lg font-bold text-gray-900 ml-2">Menu</h1>
-        </div>
 
-        <div className="p-6 space-y-8">
           {/* Programa de Indicação */}
-          <section>
-            <div className="bg-gradient-to-br from-[#FFF0F0] to-white border border-[#FF5A5F]/20 rounded-2xl p-5 shadow-sm space-y-4">
-              <div className="flex items-center justify-between">
-                <div>
-                  <p className="text-3xl font-black text-[#FF5A5F]">
-                    {user.free_songs_balance || 0}{" "}
-                    <span className="text-base font-bold text-gray-500">
-                      músicas grátis
-                    </span>
-                  </p>
-                </div>
-              </div>
+          <button
+            onClick={() => navigate("/amigos")}
+            className={`flex w-full cursor-pointer items-center justify-between gap-3 rounded-[28px] bg-white p-5 text-left ring-1 ring-black/5 transition-colors hover:bg-[#FFF4F2] ${focusRing}`}
+          >
+            <span>
+              <span className="block font-display text-[1.6rem] font-bold leading-none tracking-[-0.04em] text-[#111827]">
+                <span className="text-[#FF5A5F]">{user.free_songs_balance || 0}</span> músicas grátis
+              </span>
+              <span className="mt-2 block text-sm text-[#4B3B36]">
+                {referredUsers.length} amigo(s). Ver lista e compartilhar link
+              </span>
+            </span>
+            <ChevronRight className="h-5 w-5 shrink-0 text-[#4B3B36]" aria-hidden="true" />
+          </button>
 
+          <nav className="divide-y divide-black/5 overflow-hidden rounded-[28px] bg-white ring-1 ring-black/5">
+            {links.map(([to, label, hint]) => (
               <button
-                onClick={() => navigate("/amigos")}
-                className="w-full bg-white rounded-xl p-3 border border-gray-200 flex items-center justify-between hover:border-[#FF5A5F]/30 transition-colors cursor-pointer"
+                key={to}
+                onClick={() => navigate(to)}
+                className={`flex w-full cursor-pointer items-center justify-between gap-3 px-5 py-4 text-left transition-colors hover:bg-[#FFF4F2] ${focusRing} focus-visible:ring-inset focus-visible:ring-offset-0`}
               >
-                <div className="text-left">
-                  <p className="text-xs font-bold text-gray-900">
-                    {referredUsers.length} amigo(s) ·{" "}
-                    {user.free_songs_balance || 0} músicas grátis
-                  </p>
-                  <p className="text-[10px] text-gray-400 mt-0.5">
-                    Ver lista e compartilhar link
-                  </p>
-                </div>
-                <ChevronRight className="w-4 h-4 text-gray-400" />
+                <span>
+                  <span className="block text-base font-semibold text-[#111827]">{label}</span>
+                  <span className="mt-0.5 block text-[13px] text-[#4B3B36]">{hint}</span>
+                </span>
+                <ChevronRight className="h-5 w-5 shrink-0 text-[#4B3B36]" aria-hidden="true" />
               </button>
-            </div>
-          </section>
+            ))}
+          </nav>
 
-          {/* Nome opcional (personalização) */}
-          {/* <section className="space-y-3 pt-2">
-            <div className="bg-white border border-gray-100 hover:border-gray-200 shadow-sm rounded-2xl p-4.5 flex items-center justify-between transition-all group">
-              <div className="flex items-center gap-3 flex-1">
-                <div className="w-9 h-9 bg-indigo-50 rounded-xl flex items-center justify-center text-indigo-500 group-hover:scale-105 transition-transform">
-                  <User className="w-4.5 h-4.5" />
-                </div>
-                <div className="text-left flex-1">
-                  <p className="font-bold text-sm text-gray-900">Seu Nome</p>
-                  <p className="text-[10px] text-gray-400 mt-0.5">
-                    Opcional — usado para personalizar sua experiência
-                  </p>
-                  <input
-                    type="text"
-                    value={nameInput}
-                    onChange={(e) => setNameInput(e.target.value)}
-                    placeholder="Como podemos te chamar?"
-                    className="mt-2 w-full bg-gray-50 border border-gray-200 rounded-xl px-3 py-2 text-xs text-gray-800 placeholder-gray-400 focus:outline-none focus:ring-1 focus:ring-[#FF5A5F]"
-                  />
-                </div>
-              </div>
-            </div>
-            <button
-              onClick={handleSaveName}
-              disabled={isSavingName}
-              className="w-full bg-[#FF5A5F] hover:bg-[#e0484d] disabled:opacity-50 text-white font-bold rounded-xl py-2.5 text-xs transition-colors cursor-pointer"
-            >
-              {isSavingName
-                ? "Salvando..."
-                : nameSaved
-                  ? "Nome salvo! ✓"
-                  : "Salvar Nome"}
-            </button>
-          </section> */}
-
-          {/* Menu de Opções */}
-          <section className="space-y-3 pt-2">
-            <button
-              onClick={() => navigate("/chat")}
-              className="w-full bg-gradient-to-r from-[#FF5A5F] to-[#e0484d] text-white font-bold rounded-2xl p-4.5 flex items-center justify-between transition-all hover:opacity-95 shadow-sm shadow-[#FF5A5F]/20 cursor-pointer group"
-            >
-              <div className="flex items-center gap-3">
-                <div className="w-9 h-9 bg-white/20 rounded-xl flex items-center justify-center text-white">
-                  <Music className="w-4.5 h-4.5" />
-                </div>
-                <div className="text-left">
-                  <p className="font-bold text-sm">Criar Nova Música</p>
-                  <p className="text-[10px] text-white/80 mt-0.5">
-                    Transforme outra história em música
-                  </p>
-                </div>
-              </div>
-              <ChevronRight className="w-4 h-4 text-white group-hover:translate-x-0.5 transition-transform" />
-            </button>
-
-
-            <button
-              onClick={() => navigate("/minhas-musicas")}
-              className="w-full bg-white border border-gray-100 hover:border-gray-200 shadow-sm rounded-2xl p-4.5 flex items-center justify-between transition-all group cursor-pointer"
-            >
-              <div className="flex items-center gap-3">
-                <div className="w-9 h-9 bg-red-50 rounded-xl flex items-center justify-center text-[#FF5A5F] group-hover:scale-105 transition-transform">
-                  <Music className="w-4.5 h-4.5" />
-                </div>
-                <div className="text-left">
-                  <p className="font-bold text-sm text-gray-900">
-                    Minhas Músicas
-                  </p>
-                  <p className="text-[10px] text-gray-400 mt-0.5">
-                    Ver histórico e músicas pendentes
-                  </p>
-                </div>
-              </div>
-              <ChevronRight className="w-4 h-4 text-gray-400 group-hover:translate-x-0.5 transition-transform" />
-            </button>
-
-            <button
-              onClick={() => navigate("/cupons")}
-              className="w-full bg-white border border-gray-100 hover:border-gray-200 shadow-sm rounded-2xl p-4.5 flex items-center justify-between transition-all group cursor-pointer"
-            >
-              <div className="flex items-center gap-3">
-                <div className="w-9 h-9 bg-blue-50 rounded-xl flex items-center justify-center text-blue-500 group-hover:scale-105 transition-transform">
-                  <Ticket className="w-4.5 h-4.5" />
-                </div>
-                <div className="text-left">
-                  <p className="font-bold text-sm text-gray-900">
-                    Cupons
-                  </p>
-                  <p className="text-[10px] text-gray-400 mt-0.5">
-                    Cupons ativos e regras
-                  </p>
-                </div>
-              </div>
-              <ChevronRight className="w-4 h-4 text-gray-400 group-hover:translate-x-0.5 transition-transform" />
-            </button>
-
-            <button
-              onClick={() => navigate("/faq")}
-              className="w-full bg-white border border-gray-100 hover:border-gray-200 shadow-sm rounded-2xl p-4.5 flex items-center justify-between transition-all group cursor-pointer"
-            >
-              <div className="flex items-center gap-3">
-                <div className="w-9 h-9 bg-blue-50 rounded-xl flex items-center justify-center text-blue-500 group-hover:scale-105 transition-transform">
-                  <HelpCircle className="w-4.5 h-4.5" />
-                </div>
-                <div className="text-left">
-                  <p className="font-bold text-sm text-gray-900">
-                    Perguntas Frequentes (FAQ)
-                  </p>
-                  <p className="text-[10px] text-gray-400 mt-0.5">
-                    Dúvidas comuns sobre o 1Música
-                  </p>
-                </div>
-              </div>
-              <ChevronRight className="w-4 h-4 text-gray-400 group-hover:translate-x-0.5 transition-transform" />
-            </button>
-
-            <button
-              onClick={() => navigate("/historico-chats")}
-              className="w-full bg-white border border-gray-100 hover:border-gray-200 shadow-sm rounded-2xl p-4.5 flex items-center justify-between transition-all group cursor-pointer"
-            >
-              <div className="flex items-center gap-3">
-                <div className="w-9 h-9 bg-purple-50 rounded-xl flex items-center justify-center text-purple-500 group-hover:scale-105 transition-transform">
-                  <Music className="w-4.5 h-4.5" />
-                </div>
-                <div className="text-left">
-                  <p className="font-bold text-sm text-gray-900">
-                    Histórico de Chats
-                  </p>
-                  <p className="text-[10px] text-gray-400 mt-0.5">
-                    Veja as conversas das suas músicas
-                  </p>
-                </div>
-              </div>
-              <ChevronRight className="w-4 h-4 text-gray-400 group-hover:translate-x-0.5 transition-transform" />
-            </button>
-
-            <button
-              onClick={() => navigate("/historico-compras")}
-              className="w-full bg-white border border-gray-100 hover:border-gray-200 shadow-sm rounded-2xl p-4.5 flex items-center justify-between transition-all group cursor-pointer"
-            >
-              <div className="flex items-center gap-3">
-                <div className="w-9 h-9 bg-emerald-50 rounded-xl flex items-center justify-center text-emerald-500 group-hover:scale-105 transition-transform">
-                  <Check className="w-4.5 h-4.5" />
-                </div>
-                <div className="text-left">
-                  <p className="font-bold text-sm text-gray-900">
-                    Histórico de Compras
-                  </p>
-                  <p className="text-[10px] text-gray-400 mt-0.5">
-                    Pix, cupons e pagamentos
-                  </p>
-                </div>
-              </div>
-              <ChevronRight className="w-4 h-4 text-gray-400 group-hover:translate-x-0.5 transition-transform" />
-            </button>
-          </section>
-
-          {/* Usuário conectado (discreto) */}
-          <section className="pt-2">
-            <div className="flex flex-col items-center text-center">
-              <p className="text-[11px] text-gray-400">usuário conectado</p>
-              <p className="text-xs font-medium text-gray-500 truncate max-w-full">
-                {user.email}
-              </p>
-            </div>
-          </section>
-
-          {/* Ações da Conta */}
-          <section className="space-y-3 pt-6 border-t border-gray-100">
+          <div className="pt-2 text-center">
+            <p className="text-[13px] text-[#4B3B36]">usuário conectado</p>
+            <p className="truncate text-sm font-semibold text-[#111827]">{user.email}</p>
             <button
               onClick={handleDeleteAccount}
-              className="w-full py-3.5 bg-rose-50/30 hover:bg-rose-50 text-rose-600 font-bold rounded-2xl border border-rose-100/50 hover:border-rose-100 transition-colors flex items-center justify-center gap-2 text-xs cursor-pointer"
+              className={`mt-3 inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-full px-5 text-sm font-semibold text-rose-700 transition-colors hover:bg-white ${focusRing}`}
             >
-              <Trash2 className="w-4 h-4 text-rose-500" />
+              <Trash2 className="h-4 w-4" aria-hidden="true" />
               Excluir minha conta
             </button>
-          </section>
+          </div>
         </div>
       </div>
 

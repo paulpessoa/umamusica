@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from "react"
-import { Video } from "lucide-react"
 import { apiFetch } from "../lib/api"
+import { focusRing } from "./landing/CtaLink"
 
 const MAX_BYTES = 50 * 1024 * 1024
 const TYPES = ["video/mp4", "video/quicktime", "video/webm"]
@@ -63,26 +63,23 @@ export default function VideoReaction() {
   if (!state) return null
 
   return (
-    <section className="border border-gray-200 rounded-2xl p-5 space-y-3">
-      <div className="flex items-center gap-3">
-        <div className="w-10 h-10 bg-[#FF5A5F]/10 rounded-xl flex items-center justify-center text-[#FF5A5F] shrink-0">
-          <Video className="w-5 h-5" />
-        </div>
-        <div>
-          <h2 className="text-sm font-bold text-gray-900">Vídeo da reação vale 3 músicas</h2>
-          <p className="text-xs text-gray-500">Uma vez por conta, depois da nossa análise.</p>
-        </div>
+    <section className="space-y-3 rounded-[28px] bg-white p-5 ring-1 ring-black/5">
+      <div>
+        <h2 className="font-display text-[1.5rem] font-bold leading-tight tracking-[-0.04em] text-[#111827]">
+          Vídeo da reação vale 3 músicas
+        </h2>
+        <p className="mt-1 text-[13px] text-[#4B3B36]">Uma vez por conta, depois da nossa análise.</p>
       </div>
 
       {sent ? (
-        <p role="status" className="text-sm text-emerald-700 bg-emerald-50 rounded-xl p-3">
+        <p role="status" className="rounded-2xl bg-emerald-50 p-4 text-[15px] text-emerald-800">
           Vídeo recebido! Vamos assistir e, se for aprovado, as 3 músicas entram no seu saldo.
         </p>
       ) : state.blocked ? (
-        <p className="text-xs text-gray-600 bg-gray-50 rounded-xl p-3">{state.blocked}</p>
+        <p className="rounded-2xl bg-[#FBF1EA] p-4 text-[15px] text-[#4B3B36]">{state.blocked}</p>
       ) : (
         <>
-          <p className="text-xs text-gray-600 leading-relaxed">
+          <p className="text-[15px] leading-relaxed text-[#4B3B36]">
             Grave a pessoa ouvindo a música pela primeira vez e envie aqui (MP4, MOV ou WebM, até 50 MB).
           </p>
           <input
@@ -90,26 +87,26 @@ export default function VideoReaction() {
             accept={TYPES.join(",")}
             aria-label="Vídeo da reação"
             onChange={(e) => pick(e.target.files?.[0])}
-            className="block w-full text-xs text-gray-600 file:mr-3 file:rounded-lg file:border-0 file:bg-gray-100 file:px-3 file:py-2 file:text-xs file:font-bold file:text-gray-700"
+            className="block w-full text-sm text-[#4B3B36] file:mr-3 file:min-h-11 file:cursor-pointer file:rounded-full file:border-0 file:bg-[#111827] file:px-5 file:text-sm file:font-semibold file:text-white"
           />
-          <label className="flex items-start gap-2 text-xs text-gray-600 leading-relaxed cursor-pointer">
+          <label className="flex cursor-pointer items-start gap-3 text-sm leading-relaxed text-[#4B3B36]">
             <input
               type="checkbox"
               checked={consent}
               onChange={(e) => setConsent(e.target.checked)}
-              className="mt-0.5 w-4 h-4 shrink-0 accent-[#FF5A5F]"
+              className="mt-0.5 h-5 w-5 shrink-0 accent-[#FF5A5F]"
             />
             <span>{state.consentText}</span>
           </label>
           {error && (
-            <p role="alert" className="text-xs text-red-700 bg-red-50 rounded-xl p-3">
+            <p role="alert" className="rounded-2xl bg-rose-50 p-4 text-sm text-rose-700">
               {error}
             </p>
           )}
           <button
             onClick={send}
             disabled={!file || !consent || sending}
-            className="w-full py-3 rounded-xl bg-[#FF5A5F] text-white text-sm font-bold disabled:opacity-40"
+            className={`min-h-12 w-full cursor-pointer rounded-full bg-[#111827] px-6 text-base font-semibold text-white transition-colors hover:bg-black disabled:cursor-default disabled:opacity-40 ${focusRing}`}
           >
             {sending ? "Enviando..." : "Enviar vídeo"}
           </button>
