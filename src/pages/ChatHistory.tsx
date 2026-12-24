@@ -1,9 +1,11 @@
 import React, { useEffect, useState } from "react"
-import { ArrowLeft, Music, MessageSquare, ChevronRight, Trash2 } from "lucide-react"
+import { ChevronRight, Trash2 } from "lucide-react"
 import { useNavigate } from "react-router-dom"
 import { useAuth } from "../contexts/AuthContext"
 import MobileFrame from "../components/MobileFrame"
 import DeleteMusicModal from "../components/DeleteMusicModal"
+import { focusRing } from "../components/landing/CtaLink"
+import ScreenHeader from "../components/ScreenHeader"
 
 export default function ChatHistory() {
   const { user } = useAuth()
@@ -75,35 +77,20 @@ export default function ChatHistory() {
 
   return (
     <MobileFrame>
-      <div className="flex flex-col h-full bg-white overflow-y-auto">
-        <div className="flex items-center p-4 border-b border-gray-100 bg-white sticky top-0 z-10">
-          <button
-            onClick={() => navigate("/menu")}
-            className="p-2 -ml-2 rounded-full hover:bg-gray-50 transition-colors"
-          >
-            <ArrowLeft className="w-5 h-5 text-gray-700" />
-          </button>
-          <h1 className="text-lg font-bold text-gray-900 ml-2">
-            Histórico de Chats
-          </h1>
-        </div>
+      <div className="flex h-full flex-col overflow-y-auto bg-[#FBF1EA]">
+        <ScreenHeader title="Histórico de Chats" onBack={() => navigate("/menu")} />
 
-        <div className="p-6 flex-1 space-y-4">
+        <div className="space-y-3 px-5 pb-8 pt-2">
           {loading ? (
-            <div className="text-center py-8 text-sm text-gray-400">
+            <p role="status" className="py-8 text-center text-base text-[#4B3B36]">
               Carregando...
-            </div>
+            </p>
           ) : orders.length === 0 ? (
-            <div className="bg-gray-50 rounded-2xl p-8 text-center border border-gray-100 flex flex-col items-center justify-center space-y-3 my-auto">
-              <div className="w-12 h-12 bg-red-50 rounded-full flex items-center justify-center text-[#FF5A5F]">
-                <MessageSquare className="w-6 h-6" />
-              </div>
-              <p className="font-bold text-gray-900 text-sm">
+            <div className="rounded-[28px] bg-white px-6 py-8 text-center ring-1 ring-black/5">
+              <p className="font-display text-[1.5rem] font-bold leading-tight tracking-[-0.04em] text-[#111827]">
                 Nenhuma conversa ainda
               </p>
-              <p className="text-xs text-gray-500 mt-1">
-                As entrevistas das suas músicas aparecerão aqui.
-              </p>
+              <p className="mt-2 text-base text-[#4B3B36]">As entrevistas das suas músicas aparecerão aqui.</p>
             </div>
           ) : (
             orders.map((order) => {
@@ -111,7 +98,7 @@ export default function ChatHistory() {
               return (
                 <div
                   key={order.id}
-                  className="bg-white border border-gray-100 rounded-2xl p-4 flex items-center justify-between text-left hover:border-[#FF5A5F]/30 hover:shadow-sm transition-all cursor-pointer group"
+                  className="flex items-center gap-2 rounded-[28px] bg-white py-2 pl-2 pr-3 ring-1 ring-black/5 transition-shadow hover:shadow-md"
                 >
                   <button
                     onClick={() =>
@@ -119,35 +106,28 @@ export default function ChatHistory() {
                         state: { initialMessages: order.chat_transcript }
                       })
                     }
-                    className="flex-1 text-left"
+                    className={`flex min-w-0 flex-1 cursor-pointer items-center justify-between gap-2 rounded-[22px] py-2 pl-3 pr-1 text-left ${focusRing}`}
                   >
-                    <div className="flex items-center gap-3">
-                      <div className="w-9 h-9 bg-red-50 rounded-xl flex items-center justify-center text-[#FF5A5F] shrink-0">
-                        <Music className="w-4.5 h-4.5" />
-                      </div>
-                      <div>
-                        <p className="font-bold text-gray-900 text-sm">{title}</p>
-                        <p className="text-[10px] text-gray-400 mt-0.5">
-                          {new Date(order.created_at).toLocaleDateString()} ·{" "}
-                          {order.chat_transcript.length} mensagens
-                        </p>
-                      </div>
-                    </div>
+                    <span className="min-w-0">
+                      <span className="line-clamp-2 font-display text-[1.1rem] font-bold leading-tight tracking-[-0.02em] text-[#111827]">
+                        {title}
+                      </span>
+                      <span className="mt-0.5 block text-[13px] text-[#4B3B36]">
+                        {new Date(order.created_at).toLocaleDateString("pt-BR")} ·{" "}
+                        {order.chat_transcript.length} mensagens
+                      </span>
+                    </span>
+                    <ChevronRight className="h-5 w-5 shrink-0 text-[#4B3B36]" aria-hidden="true" />
                   </button>
-                  <div className="flex items-center gap-2 ml-3">
-                    <button
-                      onClick={(e) => {
-                        e.stopPropagation()
-                        setDeleteOrderId(order.id)
-                      }}
-                      disabled={isDeleting}
-                      className="w-9 h-9 rounded-full bg-gray-100 text-gray-400 hover:bg-red-50 hover:text-red-500 flex items-center justify-center transition-colors shrink-0 cursor-pointer disabled:opacity-50"
-                      title="Excluir chat"
-                    >
-                      <Trash2 className="w-4 h-4" />
-                    </button>
-                    <ChevronRight className="w-4 h-4 text-gray-400 group-hover:translate-x-0.5 transition-transform shrink-0" />
-                  </div>
+                  <button
+                    onClick={() => setDeleteOrderId(order.id)}
+                    disabled={isDeleting}
+                    className={`flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-full text-[#4B3B36] transition-colors hover:bg-rose-50 hover:text-rose-700 disabled:opacity-50 ${focusRing}`}
+                    title="Excluir chat"
+                    aria-label="Excluir chat"
+                  >
+                    <Trash2 className="h-4 w-4" />
+                  </button>
                 </div>
               )
             })
