@@ -12,6 +12,7 @@ import { apiFetch } from "../lib/api"
 import { useAuth } from "../contexts/AuthContext"
 import { track } from "../lib/analytics"
 import { focusRing } from "./landing/CtaLink"
+import { FIRST_SONG_COUPON, useFirstSongFree } from "../lib/useFirstSongFree"
 
 const card = "w-full rounded-[28px] bg-white p-5 ring-1 ring-black/5"
 const pill = `inline-flex min-h-12 items-center justify-center gap-2 rounded-full px-6 text-base font-semibold text-white transition-colors cursor-pointer disabled:cursor-default disabled:opacity-60 ${focusRing}`
@@ -52,6 +53,7 @@ export default function CheckoutSection({
   const navigate = useNavigate()
   const { user, updateUser } = useAuth()
   const freeSongsBalance = user?.free_songs_balance ?? 0
+  const offerFirstFree = useFirstSongFree() && freeSongsBalance === 0
 
   useEffect(() => {
     track("checkout_aberto", orderId)
@@ -188,8 +190,9 @@ export default function CheckoutSection({
     setTimeout(() => setCopied(false), 2000)
   }
 
-  const handleApplyCoupon = async () => {
-    if (!couponCode.trim()) return
+  const handleApplyCoupon = async (code = couponCode.trim()) => {
+    if (!code) return
+    setCouponCode(code)
     setIsApplyingCoupon(true)
     setCouponError(null)
     setCouponSuccess(null)
@@ -198,7 +201,7 @@ export default function CheckoutSection({
           `/api/orders/${orderId}/apply-coupon`,
           {
             method: "POST",
-            body: JSON.stringify({ coupon: couponCode.trim() })
+            body: JSON.stringify({ coupon: code })
           }
         )
       if (res.ok) {
@@ -282,6 +285,28 @@ export default function CheckoutSection({
         </p>
       </div>
 
+      {offerFirstFree && (
+        <div className={`${card} flex flex-col items-center space-y-3`}>
+          <p className="text-[15px] text-[#111827] text-center leading-snug">
+            <strong>É a sua primeira música?</strong> Ela sai de graça com o cupom{" "}
+            <strong>{FIRST_SONG_COUPON}</strong>.
+          </p>
+          <button
+            onClick={() => handleApplyCoupon(FIRST_SONG_COUPON)}
+            disabled={isApplyingCoupon}
+            className={`${coralPill} w-full min-h-14`}
+          >
+            <Gift className="w-4 h-4" />
+            <span>{isApplyingCoupon ? "Aplicando..." : "Usar minha primeira grátis"}</span>
+          </button>
+          {couponError && (
+            <p role="alert" className={errorText}>
+              {couponError}
+            </p>
+          )}
+        </div>
+      )}
+
       {/* "Um amigo, uma música": free path first, Pix stays as an option */}
       {freeSongsBalance > 0 ? (
         <div className={`${card} flex flex-col items-center space-y-3`}>
@@ -332,7 +357,7 @@ export default function CheckoutSection({
           <button
             onClick={handleGeneratePix}
             disabled={isGeneratingPix}
-            className={`${freeSongsBalance > 0 ? darkPill : coralPill} w-full min-h-14`}
+            className={`${freeSongsBalance > 0 || offerFirstFree ? darkPill : coralPill} w-full min-h-14`}
           >
             {isGeneratingPix ? (
               <>
@@ -410,14 +435,14 @@ export default function CheckoutSection({
             className="h-12 min-w-0 flex-1 rounded-full border border-black/15 bg-white px-5 text-base uppercase text-[#111827] placeholder:normal-case placeholder-gray-500 focus:border-transparent focus:outline-none focus:ring-2 focus:ring-[#FF5A5F]"
           />
           <button
-            onClick={handleApplyCoupon}
+            onClick={() => handleApplyCoupon()}
             disabled={isApplyingCoupon || !couponCode.trim()}
             className={`${darkPill} shrink-0`}
           >
             {isApplyingCoupon ? "Aplicando..." : "Aplicar"}
           </button>
         </div>
-        {couponError && (
+        {couponError && !offerFirstFree && (
           <p role="alert" className="text-sm leading-snug text-rose-700 mt-1">
             {couponError}
           </p>
