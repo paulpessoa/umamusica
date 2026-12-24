@@ -146,7 +146,7 @@ export function songReadyEmail(params: {
   return layout({
     subject: `Sua música "${params.songTitle}" está pronta!`,
     preheader: "É só dar o play e mandar para quem você ama.",
-    photo: { file: "musica-pronta.jpg", alt: "Fones vermelhos dentro de uma caixa de presente" },
+    photo: { file: "musica-pronta.jpg", alt: "Fones vermelhos, cartas e flores secas sobre uma mesa de madeira" },
     content: `<div style="text-align:center;">
       ${title("Sua música ficou pronta")}
       ${paragraph("Dê o play e veja como a sua história soou.")}
