@@ -10,7 +10,8 @@
     "start": "node dist/server.cjs",
     "clean": "rm -rf dist server.js",
     "lint": "tsc --noEmit",
-    "test": "playwright test"
+    "test": "playwright test",
+    "test:server": "node --import tsx --test tests-server/*.test.ts"
   },
   "dependencies": {
     "@google/genai": "^2.32.0",

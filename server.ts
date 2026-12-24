@@ -1,4 +1,5 @@
 // Server main entrypoint for 1Música platform
+import { createPayments, isRealMercadoPagoPayment } from "./payments"
 import { blockedSignupReason, canonicalEmail, gmailLookupPattern } from "./email-guard"
 import {
   adminAlertEmail,
@@ -129,10 +130,6 @@ function removeEmojis(text: string): string {
       ""
     )
     .trim()
-}
-
-function isRealMercadoPagoPayment(paymentId?: string) {
-  return !!paymentId && /^\d+$/.test(paymentId)
 }
 
 // "Um amigo, uma música": songs earned through referrals and videos (payment_id
@@ -1347,6 +1344,12 @@ app.get("/api/admin/cost-logs", async (req, res) => {
     const from = (req.query.from as string | undefined)?.trim()
     const to = (req.query.to as string | undefined)?.trim()
 
+    // O filtro da tela manda só a data: vale o dia inteiro no horário de Brasília
+    const isDay = (v?: string) => !!v && /^\d{4}-\d{2}-\d{2}$/.test(v)
+    const fromAt = isDay(from) ? `${from}T00:00:00-03:00` : from
+    const toAt = isDay(to) ? `${to}T23:59:59.999-03:00` : to
+
+    // A lista mostra só os últimos registros; os totais são somados no banco.
     let query = supabase
       .from("cost_logs")
       .select("*")
@@ -1355,53 +1358,32 @@ app.get("/api/admin/cost-logs", async (req, res) => {
 
     if (stage) query = query.eq("stage", stage)
     if (provider) query = query.eq("provider", provider)
-    if (from) query = query.gte("created_at", from)
-    if (to) query = query.lte("created_at", to)
+    if (fromAt) query = query.gte("created_at", fromAt)
+    if (toAt) query = query.lte("created_at", toAt)
 
-    const { data: rows, error } = await query
+    const [{ data: rows, error }, { data: finance, error: financeError }, delivered] =
+      await Promise.all([
+        query,
+        supabase.rpc("admin_finance", {
+          p_stage: stage || null,
+          p_provider: provider || null,
+          p_from: fromAt || null,
+          p_to: toAt || null
+        }),
+        supabase.from("orders").select("id", { count: "exact", head: true }).eq("status", "completed")
+      ])
 
-    if (error) {
+    if (error || financeError || delivered.error) {
+      console.error(
+        "[Admin Cost Logs]",
+        (error || financeError || delivered.error)?.message
+      )
       return res.status(500).json({ error: "Erro ao ler custos" })
     }
 
-    // Aggregates
-    let totalCost = 0
-    let totalInputTokens = 0
-    let totalOutputTokens = 0
-    let musicGenerations = 0
-    const byStage: Record<string, { cost: number; count: number }> = {}
-    for (const r of rows || []) {
-      const cost = Number(r.api_cost || 0)
-      totalCost += cost
-      totalInputTokens += Number(r.input_tokens || 0)
-      totalOutputTokens += Number(r.output_tokens || 0)
-      if (r.stage === "music_generation") musicGenerations++
-      const s = r.stage || "unknown"
-      if (!byStage[s]) byStage[s] = { cost: 0, count: 0 }
-      byStage[s].cost += cost
-      byStage[s].count += 1
-    }
-
-    // Revenue = only REAL Mercado Pago payments (numeric payment_id).
-    // Coupons, simulated (local) and free-balance orders are 100% off (free).
-    const { data: completedOrders, error: coErr } = await supabase
-      .from("orders")
-      .select("payment_id, created_at")
-      .eq("status", "completed")
-
-    if (coErr) {
-      return res.status(500).json({ error: "Erro ao ler pedidos" })
-    }
-
-    const isMercadoPago = (pid?: string | null) => !!pid && /^\d+$/.test(pid)
-    const paidOrders = (completedOrders || []).filter((o: any) =>
-      isMercadoPago(o.payment_id)
-    ).length
-    const completedCount = (completedOrders || []).length
-
-    const revenue = (completedOrders || [])
-      .filter((o: any) => isMercadoPago(o.payment_id))
-      .reduce((sum: number, o: any) => sum + priceAt(o.created_at), 0)
+    const totalCost = Number(finance.totalCost)
+    const revenue = Number(finance.revenue)
+    const musicGenerations = Number(finance.musicGenerations)
 
     // Funil (P2.5): quantos chats viram checkout, quantos checkouts viram
     // pagamento, quantos pagamentos viram música entregue, e a taxa de
@@ -1430,13 +1412,13 @@ app.get("/api/admin/cost-logs", async (req, res) => {
           musicGenerations > 0
             ? Number((totalCost / musicGenerations).toFixed(4))
             : 0,
-        totalInputTokens,
-        totalOutputTokens,
+        totalInputTokens: finance.totalInputTokens,
+        totalOutputTokens: finance.totalOutputTokens,
         musicGenerations,
-        completedOrders: completedCount || 0,
-        paidOrders,
+        completedOrders: delivered.count || 0,
+        paidOrders: finance.paidOrders,
         targetCostPerSong: LYRIA_API_COST,
-        byStage
+        byStage: finance.byStage
       },
       funnel: allOrdersErr
         ? null
@@ -2396,6 +2378,7 @@ app.post("/api/orders/:id/generate-pix", async (req, res) => {
     let paymentId = "pay_" + Math.random().toString(36).substr(2, 15)
     let paymentQr = ""
     let paymentCopiaCola = ""
+    const amount = priceAt()
     const expiresAt = new Date(Date.now() + 10 * 60 * 1000)
 
     if (mpToken) {
@@ -2413,7 +2396,7 @@ app.post("/api/orders/:id/generate-pix", async (req, res) => {
               "X-Idempotency-Key": `${id}:${order.payment_id}`
             },
             body: JSON.stringify({
-              transaction_amount: priceAt(),
+              transaction_amount: amount,
               description: "Música Personalizada — 1Música",
               payment_method_id: "pix",
               payer: { email: order.email },
@@ -2434,6 +2417,9 @@ app.post("/api/orders/:id/generate-pix", async (req, res) => {
           paymentCopiaCola =
             mpData.point_of_interaction?.transaction_data?.qr_code || ""
           console.log(`[MercadoPago] Pix generated: ${paymentId}`)
+          if (isRealMercadoPagoPayment(paymentId)) {
+            await payments.recordPix(paymentId, id, Number(mpData.transaction_amount ?? amount))
+          }
         } else {
           const errBody = await mpResponse.text()
           console.warn(`[MercadoPago] Error ${mpResponse.status}:`, errBody)
@@ -2982,51 +2968,24 @@ app.post("/api/webhook/mercadopago", async (req, res) => {
 })
 
 // ─── Check a MercadoPago payment and settle the order if approved ─
-// Shared by the webhook above and the post-pause reconciliation job below
-// (P2.4): the webhook can be missed while the Railway service is scaled to
-// zero overnight, so we also poll for it on resume. Idempotent — the
-// `.eq("status", "pending_payment")` update only ever fires once.
-async function settleMercadoPagoPaymentIfApproved(
-  paymentId: string,
-  logPrefix: string
-): Promise<boolean> {
-  const mpToken = process.env.ML_TOKEN || process.env.ML_TOKEN_TEST
-  if (!mpToken) return false
-
-  const paymentRes = await fetch(
-    `https://api.mercadopago.com/v1/payments/${paymentId}`,
-    { headers: { Authorization: `Bearer ${mpToken}` } }
-  )
-  if (!paymentRes.ok) return false
-  const payment: any = await paymentRes.json()
-
-  // Vale o preço de quando o Pix foi criado (com folga de relógio): um Pix
-  // gerado antes da virada e pago depois continua aceito.
-  const expected = priceAt(Date.parse(payment.date_created) - 5 * 60 * 1000)
-  if (!(payment.status === "approved" && payment.transaction_amount >= expected)) {
-    return false
-  }
-
-  const externalRef = payment.external_reference
-  if (!externalRef) return false
-
-  const { data: updatedRows } = await supabase
-    .from("orders")
-    .update({ status: "paid", updated_at: new Date().toISOString() })
-    .eq("id", externalRef)
-    .eq("status", "pending_payment")
-    .select("id")
-
-  if (updatedRows && updatedRows.length > 0) {
-    console.log(`${logPrefix} Order ${externalRef} paid! Starting composition...`)
-    // Sem await: quem chama (cupom, Pix, consulta do pedido) não espera a letra.
-    processComposeLyrics(externalRef).catch((e) =>
-      console.error("Auto-compose error:", e)
-    )
-    return true
-  }
-  return false
-}
+// Webhook, tela de pagamento e reconciliação usam a mesma conferência
+// (payments.ts). A tabela `payments` guarda quanto cada Pix cobrou.
+const payments = createPayments({
+  db: supabase,
+  mpToken: () => process.env.ML_TOKEN || process.env.ML_TOKEN_TEST,
+  // Sem await: quem chama (cupom, Pix, consulta do pedido) não espera a letra.
+  onOrderPaid: (orderId) => {
+    processComposeLyrics(orderId).catch((e) => console.error("Auto-compose error:", e))
+  },
+  alertAdmin: (title, lines) =>
+    sendAdminAlert({
+      subject: `[Pagamento] ${title}`,
+      alertHeader: title,
+      alertColor: "#dd4b39",
+      bodyHtml: `<ul>${lines.map((l) => `<li>${escapeHtml(l)}</li>`).join("")}</ul>`
+    })
+})
+const settleMercadoPagoPaymentIfApproved = payments.settle
 
 // ─── Reconcile pending payments after a pause/restart (P2.4) ─
 // The nightly Railway pause (00 replicas) can swallow MercadoPago webhook
@@ -3803,39 +3762,8 @@ app.post("/api/orders/:id/generate", async (req, res) => {
         await supabase.rpc("release_coupon", { p_order_id: fetchedOrder.id })
       }
 
-      const mpToken = process.env.ML_TOKEN || process.env.ML_TOKEN_TEST
-
-      if (isRealPayment && mpToken) {
-        console.log(
-          `[Refund] Processing refund for order ${fetchedOrder.id} (payment: ${fetchedOrder.payment_id})...`
-        )
-        try {
-          const refundRes = await fetch(
-            `https://api.mercadopago.com/v1/payments/${fetchedOrder.payment_id}/refunds`,
-            {
-              method: "POST",
-              headers: {
-                Authorization: `Bearer ${mpToken}`,
-                "Content-Type": "application/json"
-              },
-              body: JSON.stringify({})
-            }
-          )
-
-          if (refundRes.ok) {
-            console.log(
-              `[Refund] MercadoPago refund successful for payment ${fetchedOrder.payment_id}`
-            )
-          } else {
-            const refundErrText = await refundRes.text()
-            console.error(`[Refund] MercadoPago refund failed:`, refundErrText)
-          }
-        } catch (refundErr: any) {
-          console.error(
-            `[Refund] Connection error trying to refund:`,
-            refundErr.message || refundErr
-          )
-        }
+      if (isRealPayment) {
+        await payments.refund(fetchedOrder.payment_id, fetchedOrder.id)
       }
 
       // Send email explaining the refund/cancellation via Brevo API

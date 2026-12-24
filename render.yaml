@@ -18,6 +18,7 @@ services:
         - server.ts
         - email-guard.ts
         - email-templates.ts
+        - payments.ts
         - src/types.ts
         - package.json
         - package-lock.json
