@@ -2,7 +2,7 @@ import { formatBRL, priceAt } from "../types"
 import React from "react"
 import { useAuth } from "../contexts/AuthContext"
 import { usePlayer } from "../contexts/PlayerContext"
-import { useNavigate } from "react-router-dom"
+import { useLocation, useNavigate } from "react-router-dom"
 import { BrandMark, DISPLAY_FONT } from "./landing/LandingHeader"
 import { focusRing } from "./landing/CtaLink"
 import { MINI_PLAYER_HEIGHT } from "./landing/StickyCta"
@@ -23,6 +23,7 @@ function Brand() {
 export default function MobileFrame({ children }: { children: React.ReactNode }) {
   const { user, logout } = useAuth()
   const navigate = useNavigate()
+  const { pathname } = useLocation()
   const { currentTrack, visiblePlayerId } = usePlayer()
   // mesma condição do MiniPlayer: ele é fixo no rodapé, então a moldura reserva a altura dele
   const player = currentTrack && currentTrack.orderId !== visiblePlayerId ? MINI_PLAYER_HEIGHT : 0
@@ -74,9 +75,12 @@ export default function MobileFrame({ children }: { children: React.ReactNode })
 
               {user && (
                 <div className="flex shrink-0 items-center gap-1 sm:gap-2">
-                  <button type="button" onClick={() => navigate("/menu")} className={accountButton}>
-                    Menu
-                  </button>
+                  {/* na própria tela do menu o botão não levaria a lugar nenhum e repete o título */}
+                  {pathname !== "/menu" && (
+                    <button type="button" onClick={() => navigate("/menu")} className={accountButton}>
+                      Menu
+                    </button>
+                  )}
                   <button type="button" onClick={logout} className={accountButton}>
                     Sair
                   </button>
