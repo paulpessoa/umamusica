@@ -29,6 +29,7 @@ for (const [name, query, saved, expected] of [
     await page.getByRole("button", { name: "Receber Código" }).click()
     const digits = page.locator("input[inputmode=numeric]")
     await expect(digits).toHaveCount(6)
+    await expect(digits.first()).toBeFocused()
     for (let i = 0; i < 6; i++) await digits.nth(i).fill(String(i + 1))
 
     await expect.poll(() => verifyBody?.referralCode).toBe(expected)

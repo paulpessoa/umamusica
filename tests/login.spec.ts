@@ -64,6 +64,8 @@ test.describe("Login Flow - umamusica.vercel.app", () => {
     await expect(page.getByRole("heading", { name: "Digite o código" })).toBeVisible({ timeout: 8000 });
 
     const otpInputs = page.locator("input[inputmode=numeric]");
+    // o foco automático chega 100ms depois: preencher antes disso pode perder um dígito
+    await expect(otpInputs.first()).toBeFocused();
     for (let i = 0; i < 6; i++) {
       await otpInputs.nth(i).fill(String(i + 1));
     }
@@ -87,6 +89,8 @@ test.describe("Login Flow - umamusica.vercel.app", () => {
     await expect(page.getByRole("heading", { name: "Digite o código" })).toBeVisible({ timeout: 8000 });
 
     const otpInputs = page.locator("input[inputmode=numeric]");
+    // o foco automático chega 100ms depois: preencher antes disso pode perder um dígito
+    await expect(otpInputs.first()).toBeFocused();
     for (let i = 0; i < 6; i++) {
       await otpInputs.nth(i).fill("9");
     }

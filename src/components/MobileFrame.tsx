@@ -1,9 +1,11 @@
 import { formatBRL, priceAt } from "../types"
 import React from "react"
 import { useAuth } from "../contexts/AuthContext"
+import { usePlayer } from "../contexts/PlayerContext"
 import { useNavigate } from "react-router-dom"
 import { BrandMark, DISPLAY_FONT } from "./landing/LandingHeader"
 import { focusRing } from "./landing/CtaLink"
+import { MINI_PLAYER_HEIGHT } from "./landing/StickyCta"
 
 const accountButton = `cursor-pointer rounded-full bg-white px-2.5 py-2 text-[15px] sm:px-3.5 font-semibold text-[#111827] ring-1 ring-black/5 transition-colors hover:text-[#FF5A5F] ${focusRing}`
 
@@ -21,16 +23,20 @@ function Brand() {
 export default function MobileFrame({ children }: { children: React.ReactNode }) {
   const { user, logout } = useAuth()
   const navigate = useNavigate()
+  const { currentTrack, visiblePlayerId } = usePlayer()
+  // mesma condição do MiniPlayer: ele é fixo no rodapé, então a moldura reserva a altura dele
+  const player = currentTrack && currentTrack.orderId !== visiblePlayerId ? MINI_PLAYER_HEIGHT : 0
   return (
     <div
       id="mobile-frame-container"
-      className="min-h-screen bg-white flex items-stretch selection:bg-[#FF5A5F] selection:text-white font-sans text-gray-800 antialiased overflow-x-clip"
+      style={{ paddingBottom: player, "--player": `${player}px` } as React.CSSProperties}
+      className="min-h-screen bg-white lg:bg-[linear-gradient(90deg,#FBF1EA_50%,#fff_50%)] flex items-stretch selection:bg-[#FF5A5F] selection:text-white font-sans text-gray-800 antialiased overflow-x-clip"
     >
       <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="" />
       <link rel="stylesheet" href={DISPLAY_FONT} precedence="default" />
-      <div className="flex flex-col lg:flex-row w-full min-h-screen bg-white overflow-visible">
+      <div className="flex flex-col lg:flex-row w-full min-h-[calc(100vh-var(--player))] bg-white overflow-visible">
         {/* Painel da marca (desktop). Fica parado enquanto a coluna do app rola. */}
-        <div className="hidden lg:flex lg:w-1/2 lg:shrink-0 lg:sticky lg:top-0 lg:h-dvh lg:self-start flex-col gap-7 bg-[#FBF1EA] p-10 xl:p-14">
+        <div className="hidden lg:flex lg:w-1/2 lg:shrink-0 lg:sticky lg:top-0 lg:h-[calc(100dvh-var(--player))] lg:self-start flex-col gap-7 bg-[#FBF1EA] p-10 xl:p-14">
           <Brand />
           <div>
             <p className="font-display max-w-[14ch] text-[2.6rem] xl:text-[3.4rem] font-bold leading-[0.98] tracking-[-0.045em] text-[#111827] text-balance">
@@ -52,7 +58,7 @@ export default function MobileFrame({ children }: { children: React.ReactNode })
         </div>
 
         {/* Coluna do app */}
-        <div className="flex-1 min-w-0 lg:w-1/2 lg:shrink-0 flex flex-col bg-white relative min-h-screen lg:min-h-0 lg:h-full">
+        <div className="flex-1 min-w-0 lg:w-1/2 lg:shrink-0 flex flex-col bg-white relative min-h-[calc(100vh-var(--player))] lg:min-h-0 lg:h-full">
           <div
             id="phone-frame"
             className="relative w-full flex-1 flex flex-col overflow-clip transition-all duration-300 min-h-0"
