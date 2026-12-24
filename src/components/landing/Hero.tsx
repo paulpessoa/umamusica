@@ -2,6 +2,7 @@ import React, { useState } from "react"
 import type { Occasion } from "../../data/occasions"
 import CtaLink from "./CtaLink"
 import LandingHeader from "./LandingHeader"
+import { FIRST_SONG_COUPON, useFirstSongFree } from "../../lib/useFirstSongFree"
 
 // Foto em largura total com o assunto à direita. No desktop o texto e o presente
 // ficam na área calma da esquerda; no celular a foto vem depois do título.
@@ -17,6 +18,7 @@ export default function Hero({
   account?: boolean
 }) {
   const [photoOk, setPhotoOk] = useState(true)
+  const firstFree = useFirstSongFree()
 
   const photo = photoOk ? (
     <img
@@ -74,6 +76,12 @@ export default function Hero({
           <p data-hero-rise data-clarity-mask={occasion.maskTagline || undefined} className="mt-4 max-w-[34ch] text-balance text-[1.08rem] leading-snug text-[#4B3B36] lg:mt-6 lg:text-[1.3rem]">
             {occasion.tagline}
           </p>
+          {firstFree && (
+            <p className="mt-4 max-w-[38ch] rounded-2xl bg-white px-4 py-3 text-[0.98rem] leading-snug text-[#111827] ring-1 ring-[#FF5A5F]/40">
+              <strong>Sua primeira música é grátis.</strong> Use o cupom{" "}
+              <strong className="whitespace-nowrap text-[#C42D33]">{FIRST_SONG_COUPON}</strong> no pagamento.
+            </p>
+          )}
           <div data-hero-rise className="mt-7 hidden flex-wrap items-center gap-x-5 gap-y-3 lg:flex">
             <CtaLink />
             <span className="text-[15px] text-[#4B3B36]">Você revisa a letra antes de a música ser criada</span>

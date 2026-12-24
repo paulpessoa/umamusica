@@ -92,7 +92,7 @@ export type UxEvent =
   | "historia_iniciada" | "compor_liberado" | "audio_enviado" | "audio_falhou" | "chat_falhou" | "chat_limite"
   | "pedido_falhou" | "pagamento_retomado"
   | "pix_gerado" | "pix_falhou" | "pix_copiado" | "pix_expirado"
-  | "cupom_aplicado" | "cupom_recusado" | "musica_gratis_usada"
+  | "cupom_aplicado" | "cupom_recusado" | "primeira_gratis_clicada" | "musica_gratis_usada"
   | "letra_exibida" | "letra_aprovada" | "letra_ajustada" | "letra_bloqueada"
   | "geracao_falhou" | "musica_pronta"
   | "feedback_gostei" | "feedback_nao_gostei"
