@@ -1,9 +1,12 @@
 import React from "react"
 import { MotionConfig } from "motion/react"
+import { Link } from "react-router-dom"
 import { usePlayer } from "../contexts/PlayerContext"
 import LandingHeader, { DISPLAY_FONT } from "./landing/LandingHeader"
 import { LandingFooter } from "./landing/Closing"
 import { MINI_PLAYER_HEIGHT } from "./landing/StickyCta"
+import { focusRing } from "./landing/CtaLink"
+import VinylDisc from "./VinylDisc"
 
 /** Moldura da página da música, com cabeçalho, fundo e rodapé da home. Sem GSAP: não importe Hero nem GiftPlayer aqui. */
 export default function SongPage({ children }: { children: React.ReactNode }) {
@@ -39,6 +42,44 @@ export function SongPageSkeleton() {
           </div>
         </div>
       </div>
+    </SongPage>
+  )
+}
+
+/** Link de música que não existe, foi apagada ou ainda não é pública. */
+export function SongUnavailable({ loggedIn }: { loggedIn: boolean }) {
+  const pill = `inline-flex items-center justify-center rounded-full px-7 py-4 text-base font-semibold transition-[background-color,transform] active:scale-[0.98] ${focusRing}`
+  return (
+    <SongPage>
+      <section aria-labelledby="indisponivel" className="bg-[#FBF1EA]">
+        <div className="mx-auto grid max-w-6xl gap-8 px-5 pb-16 pt-4 sm:grid-cols-[auto_1fr] sm:items-center sm:gap-10 lg:gap-16 lg:px-8 lg:pb-28 lg:pt-12">
+          <VinylDisc spinning={false} named className="h-[180px] w-[180px] lg:h-[320px] lg:w-[320px]" />
+          <div role="status" className="min-w-0">
+            <h1
+              id="indisponivel"
+              className="font-display text-[2.2rem] font-bold leading-[0.98] tracking-[-0.045em] text-balance lg:text-[3.8rem]"
+            >
+              Esta música não está disponível
+            </h1>
+            <p className="mt-4 max-w-[42ch] text-[1.05rem] leading-snug text-[#4B3B36] lg:text-[1.2rem]">
+              {loggedIn
+                ? "Ela pode ter sido apagada, ou o link está incompleto. Confira se ela está nas suas músicas."
+                : "Ela pode ter sido apagada, ou o link está incompleto. Se a música é sua, entre na conta para ver."}
+            </p>
+            <div className="mt-7 flex flex-wrap gap-3">
+              <Link to="/" className={`${pill} bg-[#FF5A5F] text-white hover:bg-[#e94b50]`}>
+                Ir para o início
+              </Link>
+              <Link
+                to={loggedIn ? "/minhas-musicas" : "/login"}
+                className={`${pill} bg-white text-[#111827] ring-1 ring-black/5 hover:bg-[#FFF4F2]`}
+              >
+                {loggedIn ? "Minhas músicas" : "Entrar na conta"}
+              </Link>
+            </div>
+          </div>
+        </div>
+      </section>
     </SongPage>
   )
 }
