@@ -17,7 +17,7 @@ interface ChatSectionProps {
   // email é mantido para compatibilidade; o backend agora usa o e-mail do token.
   email?: string
   name?: string
-  onFinishChat: (transcript: ChatMessage[], sessionId: string | null) => void
+  onFinishChat: (transcript: ChatMessage[], sessionId: string | null) => Promise<void>
   initialMessages?: ChatMessage[]
 }
 
@@ -330,11 +330,22 @@ export default function ChatSection({
   }
 
   // ─── Compose Trigger ────────────────────────────────────
-  const triggerCompose = () => {
+  const [composing, setComposing] = useState(false)
+  // o ref trava na hora; o estado só desabilita o botão no próximo render
+  const composingRef = useRef(false)
+  const triggerCompose = async () => {
+    if (composingRef.current) return
+    composingRef.current = true
+    setComposing(true)
     if (!sessionId) {
        console.warn("Aviso: Tentando finalizar compor sem sessionId salvo.")
     }
-    onFinishChat(messages, sessionId)
+    try {
+      await onFinishChat(messages, sessionId)
+    } finally {
+      composingRef.current = false
+      setComposing(false)
+    }
   }
 
   const lastMsg = messages[messages.length - 1]?.text || ""
@@ -441,9 +452,10 @@ export default function ChatSection({
                   initial={{ scale: 0.9, opacity: 0 }}
                   animate={{ scale: 1, opacity: 1 }}
                   onClick={triggerCompose}
-                  className={`w-full h-12 rounded-full bg-[#FF5A5F] px-4 text-base font-semibold text-white shadow-[0_14px_30px_-14px_rgba(255,90,95,0.8)] transition-colors hover:bg-[#e94b50] flex items-center justify-center gap-2 cursor-pointer ${focusRing}`}
+                  disabled={composing}
+                  className={`disabled:cursor-default disabled:opacity-60 w-full h-12 rounded-full bg-[#FF5A5F] px-4 text-base font-semibold text-white shadow-[0_14px_30px_-14px_rgba(255,90,95,0.8)] transition-colors hover:bg-[#e94b50] flex items-center justify-center gap-2 cursor-pointer ${focusRing}`}
                 >
-                  Concluir e Compor Música
+                  {composing ? "Preparando..." : "Concluir e Compor Música"}
                 </motion.button>
               )}
 

@@ -24,6 +24,7 @@ test("deve completar o fluxo: chat, checkout com Pix, revisão da letra e músic
   // Estado do pedido no "servidor". Nenhuma chamada sai para a API real.
   let status = "pending_payment"
   let checkoutBody: any = null
+  let checkoutCalls = 0
   let generateBody: any = null
   let chatTurns = 0
 
@@ -48,6 +49,8 @@ test("deve completar o fluxo: chat, checkout com Pix, revisão da letra e músic
     }
     if (path === "/api/checkout") {
       checkoutBody = body()
+      checkoutCalls++
+      await new Promise((r) => setTimeout(r, 500))
       return route.fulfill({ json: { orderId: ORDER_ID, status } })
     }
     if (path === `/api/orders/${ORDER_ID}/generate-pix`) {
@@ -93,8 +96,9 @@ test("deve completar o fluxo: chat, checkout com Pix, revisão da letra e músic
   }
 
   // 3. Checkout: a conversa precisa ir junto, senão a letra sai do nada
-  await composeButton.click()
+  await composeButton.dblclick() // toque duplo não pode criar dois pedidos
   await expect(page).toHaveURL(new RegExp(`/checkout/${ORDER_ID}`))
+  expect(checkoutCalls).toBe(1)
   expect(checkoutBody.sessionId).toBe("sessao-1")
   expect(
     checkoutBody.messages.filter((m: any) => m.sender === "user").map((m: any) => m.text)

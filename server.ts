@@ -2203,6 +2203,46 @@ app.post(
 // ─── Text-to-Speech route removed: chat TTS moved to native voice call ──
 
 // ─── Checkout (MercadoPago Pix) ────────────────────────────
+// ─── Checkout idempotente ──────────────────────────────────
+// A mesma conversa da mesma conta gera sempre o mesmo id de pedido, e a chave
+// primária recusa a repetição (toque duplo, reenvio, duas abas).
+const CHECKOUT_REPEAT_WINDOW_MS = 10 * 60 * 1000
+
+function checkoutOrderId(userId: string, transcript: any[], attempt: number): string {
+  const h = crypto
+    .createHmac("sha256", process.env.SUPABASE_SERVICE_ROLE_KEY || "")
+    .update(JSON.stringify([userId, transcript.map((m) => [m.sender, m.text]), attempt]))
+    .digest("hex")
+  return `${h.slice(0, 8)}-${h.slice(8, 12)}-${h.slice(12, 16)}-${h.slice(16, 20)}-${h.slice(20, 32)}`
+}
+
+// Cria o pedido ou devolve o que já existe para a mesma conversa. Um pedido
+// aguardando pagamento é sempre reaproveitado; um já pago, só por 10 minutos,
+// para a pessoa poder pedir outra versão da mesma conversa depois.
+async function createOrderOnce(userId: string, transcript: any[], order: Record<string, unknown>) {
+  for (let attempt = 0; attempt < 50; attempt++) {
+    const id = checkoutOrderId(userId, transcript, attempt)
+    const { error } = await supabase.from("orders").insert({ ...order, id })
+    if (!error) return { id, created: true, status: order.status as MusicStatus }
+    if (error.code !== "23505") throw error
+
+    const { data: existing, error: readError } = await supabase
+      .from("orders")
+      .select("status, created_at")
+      .eq("id", id)
+      .single()
+    if (readError) throw readError
+    const recent = Date.now() - Date.parse(existing.created_at) < CHECKOUT_REPEAT_WINDOW_MS
+    if (
+      existing.status === "pending_payment" ||
+      (recent && !["deleted", "failed", "failed_safety"].includes(existing.status))
+    ) {
+      return { id, created: false, status: existing.status as MusicStatus }
+    }
+  }
+  throw new Error("Muitos pedidos para a mesma conversa")
+}
+
 app.post("/api/checkout", async (req, res) => {
   try {
     const verified = await verifySession(req, res)
@@ -2248,61 +2288,53 @@ app.post("/api/checkout", async (req, res) => {
     // Build optimized structured prompt
     const optimizedPrompt = buildStructuredPrompt(chatTranscript)
 
-    const orderId = crypto.randomUUID()
-    let paymentId = "pay_" + Math.random().toString(36).substr(2, 15)
-    let paymentQr = ""
-    let paymentCopiaCola = ""
-    let status: MusicStatus = "pending_payment"
-
     const cleanEmail = email.toLowerCase().trim()
+
+    // Primeiro o pedido, depois o saldo: só quem criou o pedido gasta crédito.
+    // O Pix não é gerado aqui; a pessoa pede na tela de pagamento.
+    const order = await createOrderOnce(String(verified.userId), chatTranscript, {
+      email: cleanEmail,
+      user_id: verified.userId || null,
+      chat_transcript: chatTranscript,
+      structured_prompt: optimizedPrompt, // ✅ Using optimized format
+      payment_id: "pending_mp_" + Math.random().toString(36).substr(2, 9),
+      payment_qr: "",
+      payment_copia_e_cola: "",
+      status: "pending_payment" satisfies MusicStatus
+    })
+
+    const orderId = order.id
+    let status = order.status
+    let paymentId: string | undefined
 
     // Check if user has free balance (above the daily cap the balance is kept
     // and the order goes to Pix)
-    const { data: balanceData, error: balanceError } = (await freeSongCapReached())
-      ? { data: null, error: null }
-      : await supabase.rpc("consume_free_song", { p_user_id: verified.userId })
-
-    const hasBalance = !balanceError && balanceData !== null && balanceData >= 0
-
-    if (hasBalance) {
-      console.log(
-        `[Checkout] User ${cleanEmail} has balance. Using 1 free song.`
-      )
-      // consume_free_song() above already decremented free_songs_balance
-      // atomically — a second, non-atomic update here (against an undefined
-      // `user` variable) would double-decrement and never compiled.
-
-      paymentId = "bonus_balance_" + Math.random().toString(36).substr(2, 9)
-      status = "paid"
-    } else {
-      // Do NOT call MercadoPago here. Let the user choose to generate the Pix on-demand on the checkout screen.
-      paymentId = "pending_mp_" + Math.random().toString(36).substr(2, 9)
-    }
-
-    // Save order in Supabase
-    const newOrder = {
-      id: orderId,
-      email: cleanEmail,
-      user_id: verified.userId || null,
-      chat_transcript: chatTranscript || [],
-      structured_prompt: optimizedPrompt, // ✅ Using optimized format
-      payment_id: paymentId,
-      payment_qr: paymentQr,
-      payment_copia_e_cola: paymentCopiaCola,
-      status: status
-    }
-
-    const { error: insertError } = await supabase
-      .from("orders")
-      .insert(newOrder)
-    if (insertError) {
-      console.error("[Supabase] Insert error:", insertError)
+    if (order.created && !(await freeSongCapReached())) {
+      const { data: balance, error: balanceError } = await supabase.rpc("consume_free_song", {
+        p_user_id: verified.userId
+      })
+      if (!balanceError && balance !== null && balance >= 0) {
+        const bonusId = "bonus_balance_" + Math.random().toString(36).substr(2, 9)
+        const { data: updated } = await supabase
+          .from("orders")
+          .update({ status: "paid", payment_id: bonusId, updated_at: new Date().toISOString() })
+          .eq("id", orderId)
+          .eq("status", "pending_payment")
+          .select("id")
+        if (updated?.length) {
+          console.log(`[Checkout] User ${cleanEmail} has balance. Using 1 free song.`)
+          status = "paid"
+          paymentId = bonusId
+        } else {
+          await supabase.rpc("increment_free_songs", { p_user_id: verified.userId })
+        }
+      }
     }
 
     // Strip sensitive/unnecessary data from response
     res.json({
       orderId,
-      paymentId: hasBalance ? paymentId : undefined,
+      paymentId,
       paymentQr: undefined,
       paymentCopiaCola: undefined,
       status
