@@ -141,6 +141,8 @@ export function songReadyEmail(params: {
   artistName: string
   listenUrl: string
   downloadUrl: string
+  /** O MP3 vai anexado neste mesmo e-mail. */
+  attached: boolean
 }): string {
   const songTitle = escapeHtml(params.songTitle)
   return layout({
@@ -158,6 +160,7 @@ export function songReadyEmail(params: {
         `style="margin:8px 0 14px;"`,
       )}
       ${button(params.listenUrl, "Ouvir e baixar música")}
+      ${params.attached ? small("O MP3 está anexado neste e-mail: salve no celular e mande para quem quiser.") : ""}
       ${small(textLink(params.downloadUrl, "Baixar o MP3 direto"))}
     </div>`,
   })
