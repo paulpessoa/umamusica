@@ -29,7 +29,7 @@ insert into public.payments (id, order_id, amount, status, created_at, approved_
 select
   s.payment_id,
   s.order_id,
-  case when s.pix_at < '2026-12-26 00:00:00-03'::timestamptz then 1.00 else 9.90 end,
+  case when s.pix_at < '2027-01-01 00:00:00-03'::timestamptz then 1.00 else 9.90 end,
   'approved',
   s.pix_at,
   s.pix_at

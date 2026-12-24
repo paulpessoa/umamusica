@@ -3,6 +3,7 @@
 import assert from "node:assert/strict"
 import { beforeEach, test } from "node:test"
 import { createPayments } from "../payments"
+import { PRICE_CHANGE_AT, PROMO_PRICE, REGULAR_PRICE } from "../src/types.js"
 
 type Row = Record<string, any>
 
@@ -46,8 +47,9 @@ let composed: string[], alerts: { title: string; lines: string[] }[]
 let calls: { url: string; init: any }[], broken: Set<string>, refundStatus: number
 let pay: ReturnType<typeof createPayments>
 
-const BEFORE = "2026-12-25T20:00:00-03:00"
-const AFTER = "2026-12-26T10:00:00-03:00"
+const at = (hours: number) => new Date(Date.parse(PRICE_CHANGE_AT) + hours * 3600_000).toISOString()
+const BEFORE = at(-4)
+const AFTER = at(10)
 
 const mpPix = (id: string, amount: number, extra: Row = {}) => {
   mp[id] = {
@@ -80,8 +82,8 @@ beforeEach(() => {
 })
 
 test("Pix aprovado libera o pedido, registra a venda e começa a letra uma vez", async () => {
-  await pay.recordPix("111", "o1", 9.9)
-  mpPix("111", 9.9)
+  await pay.recordPix("111", "o1", REGULAR_PRICE)
+  mpPix("111", REGULAR_PRICE)
   assert.equal(await pay.settle("111", "[t]"), true)
   assert.equal(orders[0].status, "paid")
   assert.equal(rows[0].status, "approved")
@@ -94,7 +96,7 @@ test("Pix aprovado libera o pedido, registra a venda e começa a letra uma vez",
 })
 
 test("webhook e tela ao mesmo tempo não duplicam letra, venda nem alerta", async () => {
-  mpPix("111", 9.9)
+  mpPix("111", REGULAR_PRICE)
   await Promise.all([1, 2, 3, 4].map(() => pay.settle("111", "[t]")))
   assert.deepEqual(composed, ["o1"])
   assert.equal(rows.length, 1)
@@ -102,29 +104,29 @@ test("webhook e tela ao mesmo tempo não duplicam letra, venda nem alerta", asyn
 })
 
 test("Pix ainda não pago não muda nada", async () => {
-  mpPix("111", 9.9, { status: "pending" })
+  mpPix("111", REGULAR_PRICE, { status: "pending" })
   assert.equal(await pay.settle("111", "[t]"), false)
   assert.equal(orders[0].status, "pending_payment")
   assert.equal(rows.length, 0)
 })
 
 test("Pix sem registro (de antes da tabela) é aceito e registrado", async () => {
-  mpPix("111", 9.9)
+  mpPix("111", REGULAR_PRICE)
   assert.equal(await pay.settle("111", "[t]"), true)
-  assert.equal(rows[0].amount, 9.9)
+  assert.equal(rows[0].amount, REGULAR_PRICE)
   assert.equal(rows[0].status, "approved")
 })
 
-test("Pix de R$ 1,00 criado antes da virada e pago depois é aceito", async () => {
-  mpPix("111", 1, { date_created: BEFORE })
+test("Pix no preço antigo criado antes da virada e pago depois é aceito", async () => {
+  mpPix("111", PROMO_PRICE, { date_created: BEFORE })
   assert.equal(await pay.settle("111", "[t]"), true)
-  assert.equal(rows[0].amount, 1)
+  assert.equal(rows[0].amount, PROMO_PRICE)
 })
 
 for (const recorded of [true, false]) {
   test(`valor menor não libera e avisa uma vez (${recorded ? "com" : "sem"} registro)`, async () => {
-    if (recorded) await pay.recordPix("111", "o1", 9.9)
-    mpPix("111", 1)
+    if (recorded) await pay.recordPix("111", "o1", REGULAR_PRICE)
+    mpPix("111", PROMO_PRICE)
     assert.equal(await pay.settle("111", "[t]"), false)
     assert.equal(await pay.settle("111", "[t]"), false)
     assert.equal(orders[0].status, "pending_payment")
@@ -135,14 +137,14 @@ for (const recorded of [true, false]) {
 }
 
 test("QR antigo pago depois da troca: o pedido guarda o Pix que foi pago", async () => {
-  await pay.recordPix("111", "o1", 9.9)
-  await pay.recordPix("222", "o1", 9.9)
+  await pay.recordPix("111", "o1", REGULAR_PRICE)
+  await pay.recordPix("222", "o1", REGULAR_PRICE)
   orders[0].payment_id = "222"
-  mpPix("111", 9.9)
+  mpPix("111", REGULAR_PRICE)
   assert.equal(await pay.settle("111", "[t]"), true)
   assert.equal(orders[0].payment_id, "111")
   // o segundo também foi pago: dinheiro a mais, avisa e não refaz a letra
-  mpPix("222", 9.9)
+  mpPix("222", REGULAR_PRICE)
   assert.equal(await pay.settle("222", "[t]"), false)
   assert.equal(await pay.settle("222", "[t]"), false)
   assert.equal(orders[0].payment_id, "111")
@@ -151,9 +153,9 @@ test("QR antigo pago depois da troca: o pedido guarda o Pix que foi pago", async
 })
 
 test("cupom usado antes do Pix cair: mantém o cupom e avisa", async () => {
-  await pay.recordPix("111", "o1", 9.9)
+  await pay.recordPix("111", "o1", REGULAR_PRICE)
   Object.assign(orders[0], { status: "completed", payment_id: "coupon_X_abc" })
-  mpPix("111", 9.9)
+  mpPix("111", REGULAR_PRICE)
   assert.equal(await pay.settle("111", "[t]"), false)
   assert.equal(orders[0].payment_id, "coupon_X_abc")
   assert.equal(alerts.length, 1)
@@ -162,15 +164,15 @@ test("cupom usado antes do Pix cair: mantém o cupom e avisa", async () => {
 
 test("falha na tabela payments não segura a venda", async () => {
   broken = broken.add("payments:insert").add("payments:select").add("payments:update")
-  await pay.recordPix("111", "o1", 9.9)
-  mpPix("111", 9.9)
+  await pay.recordPix("111", "o1", REGULAR_PRICE)
+  mpPix("111", REGULAR_PRICE)
   assert.equal(await pay.settle("111", "[t]"), true)
   assert.deepEqual(composed, ["o1"])
 })
 
 test("falha ao liberar o pedido é refeita na próxima consulta", async () => {
-  await pay.recordPix("111", "o1", 9.9)
-  mpPix("111", 9.9)
+  await pay.recordPix("111", "o1", REGULAR_PRICE)
+  mpPix("111", REGULAR_PRICE)
   broken.add("orders:update")
   assert.equal(await pay.settle("111", "[t]"), false)
   assert.equal(alerts.length, 0)
@@ -180,7 +182,7 @@ test("falha ao liberar o pedido é refeita na próxima consulta", async () => {
 })
 
 test("id adulterado no webhook é ignorado", async () => {
-  mpPix("111", 9.9)
+  mpPix("111", REGULAR_PRICE)
   for (const id of ["111?x=1", "111/refunds", "../111", "abc"]) {
     assert.equal(await pay.settle(id, "[t]"), false)
   }
@@ -196,7 +198,7 @@ test("Pix de outro sistema na mesma conta não gera registro nem alerta", async 
 })
 
 test("estorno automático envia a chave exigida e marca a venda", async () => {
-  await pay.recordPix("111", "o1", 9.9)
+  await pay.recordPix("111", "o1", REGULAR_PRICE)
   rows[0].status = "approved"
   assert.equal(await pay.refund("111", "o1"), true)
   assert.equal(calls[0].init.headers["X-Idempotency-Key"], "refund:111")
@@ -205,7 +207,7 @@ test("estorno automático envia a chave exigida e marca a venda", async () => {
 })
 
 test("estorno recusado avisa o admin e a venda continua contando", async () => {
-  await pay.recordPix("111", "o1", 9.9)
+  await pay.recordPix("111", "o1", REGULAR_PRICE)
   rows[0].status = "approved"
   refundStatus = 400
   assert.equal(await pay.refund("111", "o1"), false)
@@ -214,10 +216,10 @@ test("estorno recusado avisa o admin e a venda continua contando", async () => {
 })
 
 test("estorno feito no painel do Mercado Pago tira a venda da receita", async () => {
-  await pay.recordPix("111", "o1", 9.9)
-  mpPix("111", 9.9)
+  await pay.recordPix("111", "o1", REGULAR_PRICE)
+  mpPix("111", REGULAR_PRICE)
   await pay.settle("111", "[t]")
-  mpPix("111", 9.9, { status: "refunded" })
+  mpPix("111", REGULAR_PRICE, { status: "refunded" })
   assert.equal(await pay.settle("111", "[t]"), false)
   assert.equal(rows[0].status, "refunded")
   assert.deepEqual(composed, ["o1"])
