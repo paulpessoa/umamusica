@@ -1,15 +1,22 @@
 import React, { useState, useEffect } from "react";
-import { Mail, ArrowLeft, ArrowRight } from "lucide-react";
+import { ArrowLeft, ArrowRight } from "lucide-react";
 import { motion } from "motion/react";
 import { useAuth } from "../contexts/AuthContext";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import MobileFrame from "../components/MobileFrame";
+import { DISPLAY_FONT } from "../components/landing/LandingHeader";
+import { focusRing } from "../components/landing/CtaLink";
 import { useBackendReady } from "../components/BackendWakeup";
 import { REFERRAL_KEY } from "../lib/referral"
 import { waitForBackend } from "../lib/api";
 import { track } from "../lib/analytics";
 
 const journey = ["E-mail", "Conversa", "Música"];
+
+const title = "font-display text-[2.2rem] font-bold leading-[0.98] tracking-[-0.045em] text-[#111827] text-balance";
+const primaryButton = `w-full min-h-14 rounded-full bg-[#FF5A5F] px-7 text-base font-semibold text-white shadow-[0_14px_30px_-12px_rgba(255,90,95,0.8)] transition-[background-color,transform] hover:bg-[#e94b50] active:scale-[0.98] disabled:opacity-60 disabled:shadow-none flex items-center justify-center gap-2 ${focusRing}`;
+const field = "rounded-2xl border border-black/10 bg-white text-[#111827] outline-none transition-shadow focus:border-transparent focus:ring-2 focus:ring-[#FF5A5F]";
+const legalLink = `rounded underline underline-offset-2 ${focusRing}`;
 
 export default function Login() {
   const [email, setEmail] = useState("");
@@ -202,27 +209,25 @@ export default function Login() {
 
   return (
     <MobileFrame>
-      <div className="flex-1 flex flex-col bg-[#FFF4F2] px-4 py-6">
+      <link rel="stylesheet" href={DISPLAY_FONT} precedence="default" />
+      <div className="flex-1 flex flex-col bg-[#FBF1EA] px-4 py-4 sm:px-5 sm:py-6">
         <ol aria-label="Etapas" className="grid grid-cols-3 gap-2 w-full max-w-sm mx-auto">
           {journey.map((label, i) => (
             <li key={label} aria-current={i === 0 ? "step" : undefined}>
-              <span className={`block h-1.5 rounded-full ${i === 0 ? "bg-[#FF5A5F]" : "bg-[#FFD0D0]"}`} />
-              <span className={`mt-1.5 block text-center text-xs ${i === 0 ? "font-bold text-gray-900" : "text-gray-500"}`}>
+              <span className={`block h-1.5 rounded-full ${i === 0 ? "bg-[#FF5A5F]" : "bg-[#EBD5C8]"}`} />
+              <span className={`mt-1.5 block text-center text-[13px] ${i === 0 ? "font-semibold text-[#111827]" : "text-[#4B3B36]"}`}>
                 {label}
               </span>
             </li>
           ))}
         </ol>
 
-        <div className="flex-1 flex flex-col justify-center gap-4 w-full max-w-sm mx-auto py-6">
-          <div className="bg-white rounded-3xl p-5 shadow-[0_10px_30px_rgba(255,90,95,0.10)]">
+        <div className="flex-1 flex flex-col justify-center gap-4 w-full max-w-sm mx-auto py-4 sm:py-6">
+          <div className="rounded-[28px] bg-white p-4 ring-1 ring-black/5 shadow-[0_20px_45px_-28px_rgba(75,59,54,0.45)] sm:p-6">
           {step === "email" ? (
             <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}>
-              <div className="w-12 h-12 bg-[#FFF0F0] rounded-2xl flex items-center justify-center mb-4">
-                <Mail className="w-6 h-6 text-[#FF5A5F]" />
-              </div>
-              <h1 className="text-2xl font-bold text-gray-900 mb-2">Qual seu e-mail?</h1>
-              <p className="text-sm text-gray-500 mb-5">Sem senha: enviamos um código.</p>
+              <h1 className={`${title} mb-2`}>Qual seu e-mail?</h1>
+              <p className="text-base text-[#4B3B36] mb-5">Sem senha: enviamos um código.</p>
 
               <div className="space-y-4">
                  <div>
@@ -238,25 +243,25 @@ export default function Login() {
                        }
                      }}
                      placeholder="exemplo@email.com"
-                     className="w-full px-4 py-4 bg-gray-50 border border-gray-200 rounded-xl focus:ring-2 focus:ring-[#FF5A5F] focus:border-transparent outline-none transition-all"
+                     className={`w-full h-14 px-4 text-base ${field}`}
                    />
-                   {error && <p role="alert" className="text-red-500 text-sm mt-2">{error}</p>}
+                   {error && <p role="alert" className="text-red-700 text-sm mt-2">{error}</p>}
                  </div>
 
                 <button
                   onClick={sendOtp}
                   disabled={loading}
-                  className="w-full max-w-xs mx-auto py-4 bg-[#FF5A5F] text-white rounded-xl font-medium shadow-[0_4px_14px_rgba(255,90,95,0.3)] hover:shadow-[0_6px_20px_rgba(255,90,95,0.4)] active:scale-[0.98] transition-all disabled:opacity-70 flex items-center justify-center gap-2"
+                  className={primaryButton}
                 >
                   {loading ? (backendReady ? "Enviando..." : "Afinando os instrumentos...") : "Receber Código"}
                   {!loading && <ArrowRight className="w-5 h-5" />}
                 </button>
 
-                <p className="text-xs text-gray-500 text-center leading-relaxed">
+                <p className="text-[13px] text-[#4B3B36] text-center leading-relaxed">
                   Ao continuar, você concorda com os{" "}
-                  <a href="/termos" target="_blank" rel="noopener noreferrer" className="underline">Termos de Uso</a>{" "}
+                  <a href="/termos" target="_blank" rel="noopener noreferrer" className={legalLink}>Termos de Uso</a>{" "}
                   e com a{" "}
-                  <a href="/privacidade" target="_blank" rel="noopener noreferrer" className="underline">Política de Privacidade</a>.
+                  <a href="/privacidade" target="_blank" rel="noopener noreferrer" className={legalLink}>Política de Privacidade</a>.
                 </p>
               </div>
             </motion.div>
@@ -265,25 +270,25 @@ export default function Login() {
               <button
                 onClick={() => setStep("email")}
                 aria-label="Voltar para o e-mail"
-                className="w-10 h-10 bg-gray-50 rounded-full flex items-center justify-center mb-4 hover:bg-gray-100 transition-colors"
+                className={`w-11 h-11 rounded-full ring-1 ring-black/10 flex items-center justify-center mb-4 hover:bg-[#FBF1EA] transition-colors ${focusRing}`}
               >
-                <ArrowLeft className="w-5 h-5 text-gray-600" />
+                <ArrowLeft className="w-5 h-5 text-[#111827]" />
               </button>
 
-              <h1 className="text-2xl font-bold text-gray-900 mb-2">Digite o código</h1>
-              <p className="text-sm text-gray-500 mb-4 break-words">
-                Enviado para <strong className="text-gray-900">{email}</strong>
+              <h1 className={`${title} mb-2`}>Digite o código</h1>
+              <p className="text-base text-[#4B3B36] mb-4 break-words">
+                Enviado para <strong className="text-[#111827]">{email}</strong>
               </p>
 
               {/* Countdown Timer */}
-              <div className="flex items-center justify-between text-xs text-gray-500 mb-4 px-1">
+              <div className="flex items-center justify-between text-sm text-[#4B3B36] mb-3 px-1">
                 <span>Expira em</span>
-                <span className={`font-mono font-bold ${timeLeft < 60 ? "text-red-500 animate-pulse" : "text-[#FF5A5F]"}`}>
+                <span className={`tabular-nums font-semibold ${timeLeft < 60 ? "text-red-700 animate-pulse motion-reduce:animate-none" : "text-[#111827]"}`}>
                   {formatTime(timeLeft)}
                 </span>
               </div>
 
-              <div className="space-y-6">
+              <div className="space-y-5">
                 <div className="space-y-4">
                   <div className="flex justify-between gap-1.5" onPaste={handlePaste}>
                     {codeArray.map((digit, index) => (
@@ -301,17 +306,17 @@ export default function Login() {
                         onChange={(e) => handleInputChange(e.target.value, index)}
                         onKeyDown={(e) => handleKeyDown(e, index)}
                         disabled={loading || timeLeft <= 0}
-                        className="flex-1 min-w-0 max-w-12 h-14 bg-gray-50 border border-gray-200 rounded-xl focus:ring-2 focus:ring-[#FF5A5F] focus:border-transparent outline-none transition-all text-center text-xl font-bold text-gray-900 disabled:opacity-50"
+                        className={`flex-1 min-w-0 max-w-12 h-14 text-center text-xl font-bold disabled:opacity-50 ${field}`}
                       />
                     ))}
                   </div>
                   
                   {timeLeft <= 0 && (
                     <div className="text-center">
-                      <p className="text-red-500 text-xs mb-2">Este código de verificação expirou.</p>
+                      <p className="text-red-700 text-sm mb-2">Este código de verificação expirou.</p>
                       <button
                         onClick={sendOtp}
-                        className="text-xs text-[#FF5A5F] font-bold hover:underline"
+                        className={`min-h-11 rounded-full px-5 text-sm font-semibold text-[#111827] ring-1 ring-black/10 hover:bg-[#FBF1EA] ${focusRing}`}
                       >
                         Reenviar novo código
                       </button>
@@ -319,7 +324,7 @@ export default function Login() {
                   )}
 
                   {error && (
-                    <div role="alert" className="bg-red-50 border border-red-100/50 rounded-xl p-3.5 text-center text-xs text-red-600 font-semibold shadow-sm">
+                    <div role="alert" className="bg-red-50 rounded-2xl p-3.5 text-center text-sm text-red-700 font-semibold">
                       {error}
                     </div>
                   )}
@@ -328,7 +333,7 @@ export default function Login() {
                 <button
                   onClick={() => verifyOtp()}
                   disabled={loading || code.length !== 6 || timeLeft <= 0}
-                  className="w-full max-w-xs mx-auto py-4 bg-[#FF5A5F] text-white rounded-xl font-medium shadow-[0_4px_14px_rgba(255,90,95,0.3)] hover:shadow-[0_6px_20px_rgba(255,90,95,0.4)] active:scale-[0.98] transition-all disabled:opacity-70 flex items-center justify-center disabled:shadow-none"
+                  className={primaryButton}
                 >
                   {loading ? (backendReady ? "Verificando..." : "Afinando os instrumentos...") : "Entrar"}
                 </button>
@@ -336,7 +341,7 @@ export default function Login() {
             </motion.div>
           )}
           </div>
-          <p className="text-xs text-gray-600 text-center">Você revisa a letra antes de a música ser criada.</p>
+          <p className="text-[13px] text-[#4B3B36] text-center">Você revisa a letra antes de a música ser criada.</p>
         </div>
       </div>
     </MobileFrame>
