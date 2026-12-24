@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react"
-import { Copy, Check } from "lucide-react"
+import { Copy, Check, QrCode } from "lucide-react"
 import { useNavigate } from "react-router-dom"
 import { useAuth } from "../contexts/AuthContext"
 import MobileFrame from "../components/MobileFrame"
@@ -7,6 +7,7 @@ import VideoReaction from "../components/VideoReaction"
 import { focusRing } from "../components/landing/CtaLink"
 import ScreenHeader from "../components/ScreenHeader"
 import { trackUx } from "../lib/analytics"
+import QrShare from "../components/QrShare"
 
 const REFERRAL_LABELS: Record<string, string> = {
   pending: "aguardando a primeira música paga",
@@ -18,6 +19,7 @@ export default function Friends() {
   const { user } = useAuth()
   const navigate = useNavigate()
   const [copied, setCopied] = useState(false)
+  const [showQr, setShowQr] = useState(false)
   const [referredUsers, setReferredUsers] = useState<any[]>([])
 
   useEffect(() => {
@@ -78,6 +80,25 @@ export default function Friends() {
               {copied ? <Check className="h-5 w-5" aria-hidden="true" /> : <Copy className="h-5 w-5" aria-hidden="true" />}
               <span aria-live="polite">{copied ? "Link copiado" : "Copiar link"}</span>
             </button>
+            <button
+              type="button"
+              onClick={() => {
+                trackUx("qr_convite_aberto")
+                setShowQr(true)
+              }}
+              className={`mt-2 flex min-h-12 w-full cursor-pointer items-center justify-center gap-2 rounded-full bg-white px-6 text-base font-semibold text-[#111827] ring-1 ring-black/10 transition-colors hover:bg-[#FFF4F2] ${focusRing}`}
+            >
+              <QrCode className="h-5 w-5" aria-hidden="true" />
+              Mostrar QR Code
+            </button>
+            {showQr && (
+              <QrShare
+                link={refLink}
+                title="Seu convite"
+                hint="Peça para o seu amigo apontar a câmera do celular."
+                onClose={() => setShowQr(false)}
+              />
+            )}
           </section>
 
           <VideoReaction />

@@ -96,7 +96,7 @@ export type UxEvent =
   | "letra_exibida" | "letra_aprovada" | "letra_ajustada" | "letra_bloqueada"
   | "geracao_falhou" | "musica_pronta"
   | "feedback_gostei" | "feedback_nao_gostei"
-  | "musica_baixada" | "whatsapp_clicado" | "convite_copiado" | "video_enviado" | "video_falhou"
+  | "musica_baixada" | "whatsapp_clicado" | "convite_copiado" | "qr_musica_aberto" | "qr_convite_aberto" | "video_enviado" | "video_falhou"
 
 export type Ocasiao = "aniversario" | "casamento" | "namoro" | "mae" | "pai" | "formatura" | "natal" | "amizade" | "homenagem" | "outra"
 export type Duvida =
