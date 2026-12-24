@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from "react";
-import { Play, Pause, Download, Volume2, Trash2, Share2 } from "lucide-react";
+import { Play, Pause, Download, Volume2, Trash2, Share2, QrCode } from "lucide-react";
 import { motion } from "motion/react";
 import { SongMetadata } from "../types";
 import { useAuth } from "../contexts/AuthContext";
@@ -8,6 +8,7 @@ import { apiFetch } from "../lib/api";
 import { parseLyrics } from "../lib/lyrics";
 import { trackUx } from "../lib/analytics";
 import DeleteMusicModal from "./DeleteMusicModal";
+import QrShare from "./QrShare";
 import VinylDisc from "./VinylDisc";
 import { focusRing } from "./landing/CtaLink";
 
@@ -100,6 +101,7 @@ export default function AudioPlayer({
     };
   }, [orderId]);
 
+  const [showQr, setShowQr] = useState(false);
   const shareUrl = `${window.location.origin}/musica/${orderId}`;
   const referralParam = user?.referral_code
     ? `?ref=${encodeURIComponent(user.referral_code)}`
@@ -274,6 +276,18 @@ export default function AudioPlayer({
                 <Share2 className="h-4 w-4" aria-hidden="true" />
                 Enviar no WhatsApp
               </a>
+              <button
+                type="button"
+                onClick={() => {
+                  trackUx("qr_musica_aberto")
+                  setShowQr(true)
+                }}
+                disabled={!hasAudio}
+                className={`${actionClass} disabled:opacity-50`}
+              >
+                <QrCode className="h-4 w-4" aria-hidden="true" />
+                QR Code
+              </button>
               <button type="button" onClick={handleDownload} disabled={!hasAudio} className={`${actionClass} disabled:opacity-50`}>
                 <Download className="h-4 w-4" aria-hidden="true" />
                 Baixar
@@ -327,6 +341,15 @@ export default function AudioPlayer({
           ))}
         </div>
       </section>
+
+      {showQr && (
+        <QrShare
+          link={`${shareUrl}${referralParam}`}
+          title="Música em QR Code"
+          hint="Aponte a câmera do celular para abrir e ouvir."
+          onClose={() => setShowQr(false)}
+        />
+      )}
 
       <DeleteMusicModal
         isOpen={isDeleteModalOpen}
