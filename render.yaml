@@ -20,6 +20,7 @@ services:
         - email-templates.ts
         - payments.ts
         - access.ts
+        - song-delivery.ts
         - src/types.ts
         - package.json
         - package-lock.json

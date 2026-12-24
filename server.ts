@@ -1,6 +1,7 @@
 // Server main entrypoint for 1Música platform
 import { audioPath, canDownload, ownsOrder, songView } from "./access"
 import { createPayments, isRealMercadoPagoPayment } from "./payments"
+import { deliverSong, type EmailAttachment, type SendResult } from "./song-delivery"
 import { blockedSignupReason, canonicalEmail, gmailLookupPattern } from "./email-guard"
 import {
   adminAlertEmail,
@@ -76,7 +77,8 @@ async function sendEmailViaBrevo(params: {
   htmlContent: string
   fromEmail?: string
   fromName?: string
-}) {
+  attachment?: EmailAttachment[]
+}): Promise<SendResult & { messageId?: string }> {
   const apiKey = process.env.BREVO_API_KEY
   const fromEmail =
     params.fromEmail ||
@@ -100,8 +102,10 @@ async function sendEmailViaBrevo(params: {
         to: [{ email: params.to }],
         sender: { email: fromEmail, name: fromName },
         subject: params.subject,
-        htmlContent: params.htmlContent
-      })
+        htmlContent: params.htmlContent,
+        ...(params.attachment ? { attachment: params.attachment } : {})
+      }),
+      signal: AbortSignal.timeout(60_000)
     })
 
     if (!response.ok) {
@@ -110,12 +114,12 @@ async function sendEmailViaBrevo(params: {
         `[Brevo] Email send failed (${response.status}):`,
         errorBody
       )
-      return { success: false, error: errorBody }
+      return { success: false, status: response.status, error: errorBody }
     }
 
     const data = await response.json()
     console.log(`[Brevo] Email sent successfully to ${params.to}`)
-    return { success: true, messageId: data.messageId }
+    return { success: true, status: response.status, messageId: data.messageId }
   } catch (error: any) {
     console.error("[Brevo] Email send error:", error.message || error)
     return { success: false, error: error.message }
@@ -3083,9 +3087,10 @@ app.post("/api/admin/reconcile-pending-payments", async (req, res) => {
 async function generateLyriaForOrder(
   order: any,
   metadata: SongMetadata
-): Promise<string> {
+): Promise<{ audioStoragePath: string; audio: Buffer | null }> {
   const isMockPayment = !shouldUseRealLyria(order.payment_id)
   let audioStoragePath: string | null = null
+  let audio: Buffer | null = null // vai anexado no e-mail
 
   if (isMockPayment) {
     console.log(
@@ -3136,6 +3141,7 @@ async function generateLyriaForOrder(
         throw new Error(`Storage upload failed: ${uploadError.message}`)
       }
       audioStoragePath = filePath
+      audio = fileBuffer
     } else {
       throw new Error(`Example audio not found: ${localFileName}`)
     }
@@ -3168,6 +3174,7 @@ async function generateLyriaForOrder(
         })
       if (!uploadError) {
         audioStoragePath = filePath
+        audio = audioBuffer
       } else {
         throw new Error(`Storage upload failed: ${uploadError.message}`)
       }
@@ -3179,7 +3186,7 @@ async function generateLyriaForOrder(
   if (!audioStoragePath) {
     throw new Error("Audio generation failed: file path is null")
   }
-  return audioStoragePath
+  return { audioStoragePath, audio }
 }
 
 // ─── Revisão da letra antes de o cliente ler ───────────────
@@ -3670,7 +3677,7 @@ app.post("/api/orders/:id/generate", async (req, res) => {
       throw new Error("Falha ao estruturar os metadados ou letras da música.")
     }
 
-    const audioStoragePath = await generateLyriaForOrder(order, songMetadata)
+    const { audioStoragePath, audio } = await generateLyriaForOrder(order, songMetadata)
 
     // Cost logging: flat API cost per Lyria music generation (~R$ 0,20).
     // Sandbox/demo generations cost nothing and would inflate /admin/custos.
@@ -3687,7 +3694,7 @@ app.post("/api/orders/:id/generate", async (req, res) => {
 
     // Save metadata and path, set status to completed
     const deliveredAt = new Date().toISOString()
-    await supabase
+    const { error: saveError } = await supabase
       .from("orders")
       .update({
         song_metadata: songMetadata,
@@ -3696,6 +3703,7 @@ app.post("/api/orders/:id/generate", async (req, res) => {
         updated_at: deliveredAt
       })
       .eq("id", order.id)
+    if (saveError) throw new Error(`Falha ao salvar a música pronta: ${saveError.code}`)
 
     if (isRealMercadoPagoPayment(order.payment_id)) {
       await rewardReferral(order.email).catch((e) =>
@@ -3703,7 +3711,8 @@ app.post("/api/orders/:id/generate", async (req, res) => {
       )
     }
 
-    // Send email with download link via Brevo API
+    // A partir daqui a música está pronta e salva: problema no e-mail não pode
+    // cair no catch abaixo, que mexe no pedido e estorna.
     const isProduction = process.env.NODE_ENV === "production"
     const frontendUrl =
       process.env.FRONTEND_URL ||
@@ -3718,17 +3727,38 @@ app.post("/api/orders/:id/generate", async (req, res) => {
         ? "https://umamusica-369350924489.us-east1.run.app"
         : `http://localhost:${PORT}`)
 
-    await sendEmailViaBrevo({
-      to: order.email,
-      subject: `Sua música "${songMetadata.title}" está pronta!`,
-      htmlContent: songReadyEmail({
-        songTitle: songMetadata.title,
-        style: songMetadata.style,
-        artistName: songMetadata.artistName,
-        listenUrl: `${frontendUrl}/musica/${order.id}`,
-        downloadUrl: `${apiUrl}${audioPath({ ...order, updated_at: deliveredAt }, LINK_SECRET)}`
-      })
-    })
+    const { title, style, artistName } = songMetadata
+    const delivery = await deliverSong(
+      { title, audio },
+      {
+        send: ({ attachment }) =>
+          sendEmailViaBrevo({
+            to: order.email,
+            subject: `Sua música "${title}" está pronta!`,
+            htmlContent: songReadyEmail({
+              songTitle: title,
+              style,
+              artistName,
+              listenUrl: `${frontendUrl}/musica/${order.id}`,
+              downloadUrl: `${apiUrl}${audioPath({ ...order, updated_at: deliveredAt }, LINK_SECRET)}`,
+              attached: !!attachment
+            }),
+            attachment
+          })
+      }
+    )
+    if (delivery.delivered === true) {
+      console.log(`[Song Delivery] Pedido ${order.id}: ${delivery.attached ? "MP3 anexado" : "só o link"}`)
+    } else {
+      console.error(`[Song Delivery] Pedido ${order.id} sem e-mail:`, delivery.error)
+      await sendAdminAlert({
+        subject: "[1Música] Música pronta, mas o e-mail não saiu",
+        alertHeader: "A pessoa não recebeu o e-mail da música",
+        bodyHtml: `<p>Pedido: <strong>${escapeHtml(order.id)}</strong></p>
+          <p>A música está pronta e aparece em Minhas Músicas. Só o e-mail falhou.</p>
+          <p>Erro: ${escapeHtml(delivery.error.slice(0, 500))}</p>`
+      }).catch((e) => console.error("[Song Delivery] Alerta não enviado:", e?.message || e))
+    }
 
     // Removed synchronous res.json as we already responded 202
   } catch (error: any) {

@@ -647,7 +647,7 @@ export default function SuccessSection({
                 {!isGenerating && <ChevronRight className="w-4 h-4" />}
               </button>
               <p className="text-[13px] text-[#4B3B36]">
-                Ao gerar, você receberá o link por e-mail e poderá compartilhar.
+                Ao gerar, você receberá a música por e-mail e poderá compartilhar.
               </p>
             </div>
           </motion.div>
