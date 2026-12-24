@@ -1292,6 +1292,50 @@ app.post("/api/admin/migrate-orders-userid", async (req, res) => {
 })
 
 // ─── Admin: Cost Logs (revenue vs spend monitor) ───────────
+// Contas, pedidos e Pix por origem da visita. Devolve null se a consulta falhar
+// (por exemplo, antes da migration das colunas utm_*), sem derrubar o painel.
+async function originsReport() {
+  const [users, orders, total] = await Promise.all([
+    supabase.from("users").select("id, email, utm_source, utm_campaign")
+      .or("utm_source.not.is.null,utm_campaign.not.is.null"),
+    supabase.from("orders").select("user_id, email, status, payment_id, audio_storage_path"),
+    supabase.from("users").select("id", { count: "exact", head: true })
+  ])
+  const error = users.error || orders.error || total.error
+  if (error) {
+    console.error("[UTM] Falha no relatório de origens:", error.message)
+    return null
+  }
+
+  const empty = (source: string, campaign: string) =>
+    ({ source, campaign, accounts: 0, orders: 0, delivered: 0, paid: 0 })
+  const none = empty("sem origem", "")
+  const rows = new Map<string, ReturnType<typeof empty>>()
+  const byUser = new Map<string, ReturnType<typeof empty>>()
+  for (const u of users.data || []) {
+    const key = JSON.stringify([u.utm_source, u.utm_campaign])
+    const row = rows.get(key) || empty(u.utm_source || "?", u.utm_campaign || "")
+    rows.set(key, row)
+    row.accounts++
+    byUser.set(String(u.id), row)
+    byUser.set(u.email, row)
+  }
+  none.accounts = (total.count || 0) - (users.data || []).length
+
+  for (const o of orders.data || []) {
+    const row = byUser.get(String(o.user_id)) || byUser.get(o.email) || none
+    const delivered = o.status === "completed" || (o.status === "deleted" && !!o.audio_storage_path)
+    row.orders++
+    if (delivered) row.delivered++
+    // o Pix gerado e não pago também tem payment_id numérico: conferir o status
+    if (/^\d+$/.test(o.payment_id || "") && (delivered || ["paid", "lyrics_review", "processing"].includes(o.status))) {
+      row.paid++
+    }
+  }
+
+  return [...[...rows.values()].sort((a, b) => b.accounts - a.accounts), none]
+}
+
 app.get("/api/admin/cost-logs", async (req, res) => {
   try {
     if (!(await isAuthorizedAdmin(req))) {
@@ -1405,6 +1449,7 @@ app.get("/api/admin/cost-logs", async (req, res) => {
             failureRate: totalOrders > 0 ? Number((failedCount / totalOrders).toFixed(4)) : 0,
             byStatus
           },
+      origins: await originsReport(),
       rows: rows || []
     })
   } catch (error: any) {
@@ -1598,6 +1643,11 @@ app.post("/api/send-otp", otpLimitByIp, otpLimitByEmail, otpLimitGlobal, async (
   }
 })
 
+function cleanUtm(value: unknown): string | null {
+  if (typeof value !== "string") return null
+  return value.trim().toLowerCase().slice(0, 80) || null
+}
+
 app.post("/api/verify-otp", async (req, res) => {
   try {
     const { email, code } = req.body
@@ -1721,6 +1771,16 @@ app.post("/api/verify-otp", async (req, res) => {
           if (referralError) {
             console.error("[Referral] Falha ao registrar indicação:", referralError.message)
           }
+        }
+        // Também separado: sem as colunas utm_*, o cadastro não pode quebrar.
+        const utmSource = cleanUtm(req.body.utmSource)
+        const utmCampaign = cleanUtm(req.body.utmCampaign)
+        if (utmSource || utmCampaign) {
+          const { error: utmError } = await supabase
+            .from("users")
+            .update({ utm_source: utmSource, utm_campaign: utmCampaign })
+            .eq("id", newUser.id)
+          if (utmError) console.error("[UTM] Falha ao gravar a origem:", utmError.message)
         }
       }
     }

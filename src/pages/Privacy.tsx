@@ -31,6 +31,9 @@ export default function Privacy() {
                   <li>
                     <strong>umamusica_cookie_consent (Local Storage):</strong> Guarda a sua preferência de cookies (se aceitou ou recusou o rastreamento do Microsoft Clarity).
                   </li>
+                  <li>
+                    <strong>umamusica_utm (Local Storage):</strong> Guarda de qual link ou campanha veio a sua primeira visita. Se você criar uma conta, essa origem é gravada nela para medirmos a nossa divulgação.
+                  </li>
                 </ul>
 
                 <p><strong>Cookies de Análise e Desempenho (Opcionais):</strong></p>
